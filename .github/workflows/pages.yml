@@ -22,11 +22,15 @@ jobs:
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v6
 
+      - name: Verify report and filters
+        run: |
+          python3 scripts/build_report.py --check
+          node scripts/smoke_report.mjs
+
       - name: Assemble site
         shell: bash
         run: |
           mkdir -p _site
-          grep -q '</html>' public/index.html
           cp public/index.html public/robots.txt _site/
           touch _site/.nojekyll
 

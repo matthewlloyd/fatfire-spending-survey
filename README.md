@@ -9,20 +9,30 @@ The page covers:
 - spending categories such as housing, travel and kids, and how their shares shift with net worth;
 - the net worth at which people report business class, second homes, household staff, private schools, private aviation and boats;
 - how net worth changed for 274 people who reported it more than once, years apart, compared with the S&P 500 over the same dates;
-- how spending compares with 622 households from the neighbouring r/ChubbyFIRE forum at the same net worth;
+- how spending compares with households from the neighbouring r/ChubbyFIRE forum at the same net worth;
 - how net worth and income vary with age, and how posters compare with the *Millionaire Next Door* benchmark.
 
-Charts, tables and summary figures can be filtered by single or married, kids or no kids, and working or retired.
+Charts, tables and summary figures can be filtered by household, kids, work status and archived r/fatFIRE moderator verification. The verification filter uses explicit evidence on source posts and comments. Spending and other survey figures are self-reported.
 
 ## Data
 
-The survey draws on 2,188 self-reported households from public r/fatFIRE posts and comments between 2016 and October 2026, collected through the [Arctic Shift](https://github.com/ArthurHeitmann/arctic_shift) Reddit archive. 1,041 of them give both a net worth and an annual spend. Language models extracted each author's own figures from the text; each Reddit account counts once. Every dollar figure is restated in 2026 dollars using the CPI-U for the year of the post.
+The survey draws on public posts and comments collected through the [Arctic Shift](https://github.com/ArthurHeitmann/arctic_shift) Reddit archive. The reviewed October baseline has 2,181 r/fatFIRE households, including 1,039 with both net worth and annual spending. The November 27, 2026 snapshot adds 9 r/fatFIRE households and 8 r/ChubbyFIRE households. The page shows the current counts and explains the coverage of each analysis. All dollar figures are in 2026 dollars.
 
 The sample is self-selected and the extraction is imperfect. The page's **Method** section explains the sources, definitions and limitations in detail.
 
-## Publishing
+## Rebuilding and publishing
 
-`public/index.html` is a single self-contained page: the data, charts and styles are inline, and only the IBM Plex fonts load from Google Fonts. The included `.github/workflows/pages.yml` workflow deploys `public/` to GitHub Pages on every push to `main`, or manually from the repository's **Actions** tab. In **Settings → Pages**, the source must be set to **GitHub Actions**.
+Run from the repository root with Python 3.10 or newer:
+
+```sh
+python3 scripts/build_report.py
+python3 scripts/build_report.py --check
+node scripts/smoke_report.mjs
+```
+
+`report.html` is the editable template, including the Google Search Console verification tag. The builder combines the reviewed public extracts in `data/2026-10-31/` with the additions in `data/snapshots/` and the flair assignments in `data/mod_verification.json`, then writes `public/index.html`. The baseline includes a few early-November observations carried forward from the original release. Snapshot filenames specify the last included UTC day. Render an earlier data cutoff with the current template and corrections using `--through YYYY-MM-DD --output /tmp/survey.html`. The build uses the Python standard library and local files. The smoke test uses Node and Chrome, with `CHROME_BIN` available to select the executable.
+
+`public/index.html` is self-contained except for the IBM Plex web fonts. The GitHub Pages workflow checks that the file matches a clean rebuild and that the figures render across all 54 filter combinations, then deploys `public/` on pushes to `main` or a manual run from **Actions**. The Pages source is **GitHub Actions**.
 
 ## Copyright and reuse
 

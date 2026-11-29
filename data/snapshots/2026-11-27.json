@@ -1,0 +1,227 @@
+{
+  "from": "2026-11-01",
+  "cpi_through": "2026-10",
+  "fatfire": [
+    {
+      "nw": 37.0,
+      "sp": 300.0,
+      "inc": null,
+      "rel": null,
+      "kids": null,
+      "work": null,
+      "liq": true,
+      "plan": false,
+      "age": null,
+      "col": null,
+      "hh": null,
+      "date": "2026-11",
+      "sum": "This household reported $37M in liquid net worth and about $300K of annual spending in years with less travel.",
+      "url": "https://www.reddit.com/r/fatFIRE/comments/1xmxdno/comment/19s3asak4ha4h/"
+    },
+    {
+      "nw": 14.0,
+      "sp": 182.0,
+      "inc": null,
+      "rel": "couple",
+      "kids": true,
+      "work": null,
+      "liq": false,
+      "plan": false,
+      "age": null,
+      "col": null,
+      "hh": "family",
+      "date": "2026-11",
+      "sum": "Parents reported about $182K in yearly spending after one partner left work, with property taxes and insurance among their biggest fixed bills.",
+      "url": "https://www.reddit.com/r/fatFIRE/comments/1xqdciq/",
+      "cat": {
+        "housing": 26.0,
+        "healthcare": 22.0,
+        "insurance": 18.0
+      }
+    },
+    {
+      "nw": 3.2,
+      "sp": 80.0,
+      "inc": 360.0,
+      "rel": "couple",
+      "kids": false,
+      "work": "working",
+      "liq": false,
+      "plan": false,
+      "age": 32,
+      "col": null,
+      "hh": "couple",
+      "date": "2026-11",
+      "sum": "A working couple in their early 30s reported an $80K budget while saving for a home and a family.",
+      "url": "https://www.reddit.com/r/fatFIRE/comments/1xu23r9/"
+    },
+    {
+      "nw": 7.6,
+      "sp": 197.5,
+      "inc": 480.0,
+      "rel": "couple",
+      "kids": true,
+      "work": "working",
+      "liq": false,
+      "plan": false,
+      "age": 43,
+      "col": null,
+      "hh": "family",
+      "date": "2026-11",
+      "sum": "A married parent in their early 40s stayed at work after reaching financial independence. Their budget includes travel and private school.",
+      "url": "https://www.reddit.com/r/fatFIRE/comments/1xupjio/"
+    },
+    {
+      "nw": 11.7,
+      "sp": 100.0,
+      "inc": 120.0,
+      "rel": "couple",
+      "kids": true,
+      "work": "working",
+      "liq": true,
+      "plan": false,
+      "age": 37,
+      "col": null,
+      "hh": "family",
+      "date": "2026-11",
+      "sum": "A parent consulting part time reported about $100K in yearly expenses and was weighing a home purchase.",
+      "url": "https://www.reddit.com/r/fatFIRE/comments/1xw5e9z/"
+    },
+    {
+      "nw": 6.0,
+      "sp": 100.0,
+      "inc": null,
+      "rel": null,
+      "kids": null,
+      "work": "working",
+      "liq": false,
+      "plan": false,
+      "age": 27,
+      "col": null,
+      "hh": null,
+      "date": "2026-11",
+      "sum": "A business owner in their late 20s reported about $100K in yearly spending and helps support their parents.",
+      "url": "https://www.reddit.com/r/fatFIRE/comments/1xwc1kq/"
+    },
+    {
+      "nw": 5.8,
+      "sp": 180.0,
+      "inc": null,
+      "rel": null,
+      "kids": null,
+      "work": "working",
+      "liq": false,
+      "plan": false,
+      "age": 54,
+      "col": null,
+      "hh": null,
+      "date": "2026-11",
+      "sum": "A worker in their mid-50s with rental properties reported monthly expenses of about $15K and was considering scaling back work.",
+      "url": "https://www.reddit.com/r/fatFIRE/comments/1xxa5qp/"
+    },
+    {
+      "nw": 5.0,
+      "sp": 132.0,
+      "inc": 500.0,
+      "rel": "couple",
+      "kids": false,
+      "work": "working",
+      "liq": false,
+      "plan": false,
+      "age": null,
+      "col": "VHCOL",
+      "hh": "couple",
+      "date": "2026-11",
+      "sum": "A working couple in a very high-cost area reported about $132K in recurring spending before starting a family, with rent their largest expense.",
+      "url": "https://www.reddit.com/r/fatFIRE/comments/1y61f23/",
+      "cat": {
+        "housing": 60.0,
+        "food": 19.0,
+        "travel": 20.0,
+        "personal": 8.0
+      }
+    },
+    {
+      "nw": 15.0,
+      "sp": 336.0,
+      "inc": null,
+      "rel": "couple",
+      "kids": true,
+      "work": "retired",
+      "liq": false,
+      "plan": false,
+      "age": null,
+      "col": "VHCOL",
+      "hh": "family",
+      "date": "2026-11",
+      "sum": "A retired parent in their late 50s reported about $28K in monthly household spending in a very high-cost area.",
+      "url": "https://www.reddit.com/r/fatFIRE/comments/1y74upt/"
+    }
+  ],
+  "chubbyfire": [
+    {
+      "nw": 3.4,
+      "sp": 174.0,
+      "inc": 450.0,
+      "rel": "single",
+      "kids": true,
+      "work": "working"
+    },
+    {
+      "nw": 8.0,
+      "sp": 180.0,
+      "inc": null,
+      "rel": "couple",
+      "kids": false,
+      "work": "retired"
+    },
+    {
+      "nw": 5.0,
+      "sp": 120.0,
+      "inc": null,
+      "rel": "single",
+      "kids": null,
+      "work": "working"
+    },
+    {
+      "nw": 3.2,
+      "sp": 150.0,
+      "inc": 650.0,
+      "rel": "couple",
+      "kids": false,
+      "work": "working"
+    },
+    {
+      "nw": 0.577,
+      "sp": 100.0,
+      "inc": 420.0,
+      "rel": "couple",
+      "kids": false,
+      "work": "working"
+    },
+    {
+      "nw": 8.4,
+      "sp": 120.0,
+      "inc": 450.0,
+      "rel": "couple",
+      "kids": null,
+      "work": "working"
+    },
+    {
+      "nw": 3.8,
+      "sp": 120.0,
+      "inc": null,
+      "rel": "single",
+      "kids": false,
+      "work": "working"
+    },
+    {
+      "nw": 6.0,
+      "sp": 300.0,
+      "inc": 500.0,
+      "rel": "couple",
+      "kids": true,
+      "work": "working"
+    }
+  ]
+}
