@@ -16,6 +16,8 @@ The page covers:
 
 Charts, tables and summary figures can be filtered by household, kids, work status, cost of living and archived r/fatFIRE moderator verification. The verification filter uses explicit evidence on source posts and comments. Spending and other survey figures are self-reported.
 
+Readers can enter their own net worth, spending, income, age, primary-home value and investable assets to see where they fall against the selected survey households. The figures live in the open tab and have no effect on the survey statistics.
+
 ## Data
 
 The survey draws on public posts and comments collected through the [Arctic Shift](https://github.com/ArthurHeitmann/arctic_shift) Reddit archive. The reviewed October baseline has 2,181 r/fatFIRE households, including 1,039 with both net worth and annual spending. The November 27, 2026 snapshot adds 9 r/fatFIRE households and 8 r/ChubbyFIRE households. The page shows the current counts and explains the coverage of each analysis. All dollar figures are in 2026 dollars.

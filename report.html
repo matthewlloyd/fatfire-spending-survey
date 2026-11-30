@@ -35,6 +35,8 @@ img { max-width: 100%; }
   --accent: #0045ac;
   --accent-wash: #e6edfa;
   --orangered: #d93a00;
+  --compare: #75288b;
+  --compare-wash: #f3e9f6;
   --deemph: #b3bec3;
   --row-hover: #f0f4f5;
   --pill: #e5ebee;
@@ -52,6 +54,7 @@ img { max-width: 100%; }
     --bg: #0b1416; --surface: #05090a; --ink: #eef1f3; --ink-2: #b7cad4; --muted: #8ba2ad; --rule: #223034;
     --grid: #172226; --axis: #364349; --accent: #8ab0ff; --accent-wash: #1a2440; --orangered: #ff4500; --deemph: #4f5f66; --row-hover: #101c20;
     --pill: #1b272c; --pill-hover: #24343a; --shade: rgba(0, 0, 0, 0.85);
+    --compare: #ecadff; --compare-wash: #302038;
     --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #008300;
     --q1: #1c2a3c; --q2: #173a66; --q3: #184f95; --q4: #1c5cab; --q5: #256abf; --q6: #2a78d6;
     color-scheme: dark;
@@ -61,6 +64,7 @@ img { max-width: 100%; }
   --bg: #0b1416; --surface: #05090a; --ink: #eef1f3; --ink-2: #b7cad4; --muted: #8ba2ad; --rule: #223034;
   --grid: #172226; --axis: #364349; --accent: #8ab0ff; --accent-wash: #1a2440; --orangered: #ff4500; --deemph: #4f5f66; --row-hover: #101c20;
   --pill: #1b272c; --pill-hover: #24343a; --shade: rgba(0, 0, 0, 0.85);
+  --compare: #ecadff; --compare-wash: #302038;
   --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #008300;
   --q1: #1c2a3c; --q2: #173a66; --q3: #184f95; --q4: #1c5cab; --q5: #256abf; --q6: #2a78d6;
   color-scheme: dark;
@@ -140,7 +144,7 @@ section > .sec-head > .eyebrow { color: var(--orangered); }
 
 /* scatter */
 #scatter { width: 100%; min-height: 340px; }
-#scatter svg { display: block; width: 100%; height: auto; overflow: visible; }
+#scatter svg, #age-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
 .tick { font-family: var(--font-data); font-size: 11px; fill: var(--muted); }
 .axis-title { font-size: 12px; fill: var(--ink-2); }
 .guide-label { font-family: var(--font-data); font-size: 10.5px; fill: var(--muted); paint-order: stroke; stroke: var(--surface); stroke-width: 4px; }
@@ -260,7 +264,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .fbtn:focus-visible, .freset:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .fstatus { margin-left: auto; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; font-family: var(--font-data); font-size: 12px; color: var(--ink-2); }
 .freset { font: inherit; background: none; border: none; color: var(--accent); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; padding: 0; }
-.fnote { max-width: 1040px; margin: 10px auto 44px; font-size: 12px; color: var(--muted); }
+.fnote { max-width: 1040px; margin: 10px auto 18px; font-size: 12px; color: var(--muted); }
 body.filtered #fcount { color: var(--ink); font-weight: 500; }
 .empty { color: var(--muted); font-size: var(--step--1); padding: 24px 0; margin: 0; }
 .stack-empty { font-size: 12px; color: var(--muted); align-self: center; }
@@ -268,6 +272,30 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
   .filterbar { position: static; }
   .fstatus { margin-left: 0; }
 }
+
+/* The comparison reads like another entry in the survey ledger. */
+.compare { max-width: 1040px; margin: 0 auto 40px; border-block: 1px solid var(--rule); background: var(--surface); }
+.compare > summary { cursor: pointer; padding: 13px 16px; color: var(--ink); font-weight: 600; }
+.compare > summary:hover { background: var(--row-hover); }
+.compare > summary:focus-visible, .compare input:focus-visible { outline: 2px solid var(--compare); outline-offset: 2px; }
+.compare-form { padding: 0 16px 16px; display: grid; gap: 14px; }
+.compare-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 16px; }
+.compare-fields label { display: grid; grid-template-rows: 1fr auto; gap: 4px; color: var(--ink-2); font-size: var(--step--1); }
+.compare-fields input { width: 100%; min-width: 0; min-height: 40px; padding: 6px 9px; border: 1px solid var(--axis); border-radius: 4px; background: var(--bg); color: var(--ink); font: 1rem var(--font-data); }
+.compare-fields input[aria-invalid="true"] { border-color: var(--orangered); }
+.compare-actions, .compare-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.compare-actions button { font: inherit; cursor: pointer; }
+.compare-submit { padding: 6px 12px; border: 1px solid var(--compare); border-radius: 4px; background: var(--compare-wash); color: var(--compare); font-weight: 600; }
+.compare-clear { padding: 4px 0; border: 0; background: none; color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+.compare-error { color: var(--orangered); }
+.compare-note { display: flex; align-items: baseline; gap: 8px; color: var(--ink-2); font-size: var(--step--1); }
+.compare-key, .compare-range-point { display: inline-block; width: 9px; height: 9px; background: var(--compare); transform: rotate(45deg); flex: none; }
+.compare-range-point { position: absolute; top: 50%; transform: translate(-50%, -50%) rotate(45deg); outline: 1px solid var(--surface); }
+.compare-plot-label { fill: var(--compare); stroke: var(--surface); stroke-width: 3px; paint-order: stroke; font: 500 12px var(--font-data); }
+.compare-band { color: var(--compare); background: var(--compare-wash); border-radius: 3px; }
+#income-comparison { display: grid; gap: 10px; }
+#income-ranges { --range-value-width: 106px; }
+@media (max-width: 640px) { .compare-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>
 
 </head>
@@ -345,6 +373,27 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
   </div>
 </div>
 <p class="fnote">Charts, tables and summary figures follow the filters. The written findings describe the original survey. <span id="verification-note">Archived r/fatFIRE moderator flair is available for {{COUNT_VERIFIED}} households. Their survey figures are self-reported.</span></p>
+<details class="compare" id="household-comparison">
+  <summary>Compare your household</summary>
+  <form class="compare-form" id="compare-form" autocomplete="off" novalidate>
+    <p class="small muted" id="compare-hint">Fill in any figures you want to plot. Use US dollars in 2026 terms. K and M shorthand works. Your figures stay in this tab.</p>
+    <div class="compare-fields" role="group" aria-label="Household figures" aria-describedby="compare-hint">
+      <label for="compare-nw">Total net worth<input id="compare-nw" data-compare="nw" type="text" inputmode="decimal" placeholder="$5M"></label>
+      <label for="compare-sp">Annual household spending<input id="compare-sp" data-compare="sp" type="text" inputmode="decimal" placeholder="$200K"></label>
+      <label for="compare-inc">Annual household income before tax<input id="compare-inc" data-compare="inc" type="text" inputmode="decimal" placeholder="$600K"></label>
+      <label for="compare-age">Your age<input id="compare-age" data-compare="age" type="text" inputmode="numeric" placeholder="45"></label>
+      <label for="compare-home">Primary-home market value<input id="compare-home" data-compare="home" type="text" inputmode="decimal" placeholder="$2M"></label>
+      <label for="compare-investable">Investable assets<input id="compare-investable" data-compare="investable" type="text" inputmode="decimal" placeholder="$4M"></label>
+    </div>
+    <div class="compare-actions">
+      <button type="submit" class="compare-submit">Plot my figures</button>
+      <button type="button" class="compare-clear" id="compare-clear" hidden>Clear my figures</button>
+    </div>
+    <p class="small compare-error" id="compare-error" role="alert" hidden></p>
+    <p class="small" id="compare-status" role="status" hidden></p>
+    <nav class="compare-links small" id="compare-links" aria-label="Your comparisons" hidden></nav>
+  </form>
+</details>
 
 <div class="wrap">
   <section aria-labelledby="h-summary">
@@ -408,6 +457,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
         <span class="small muted">Hover a dot for that household</span>
       </div>
       <div id="scatter"></div>
+      <p class="compare-note" id="scatter-comparison" hidden></p>
     </div>
     <div class="exhibit">
       <div class="exhibit-cap"><span class="eyebrow">Spend by net-worth band</span><span class="small muted">Withdrawal rate = annual spend ÷ net worth</span></div>
@@ -429,6 +479,10 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     <div class="stack-ex">
       <div class="exhibit">
         <div class="exhibit-cap"><span class="eyebrow">By household income</span><span class="small muted">People who gave net worth, spend and income</span></div>
+        <div id="income-comparison" hidden>
+          <p class="compare-note" id="income-comparison-note"></p>
+          <div class="hb asset-ranges" id="income-ranges" aria-hidden="true"></div>
+        </div>
         <div class="table-wrap">
           <table id="income-table">
             <thead><tr><th>Income</th><th class="num">People</th><th class="num">Median NW</th><th class="num">Median spend</th><th class="num">Spend ÷ NW</th><th class="num">Spend ÷ income</th></tr></thead>
@@ -611,6 +665,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
         <span class="small muted">Hover a dot for that household</span>
       </div>
       <div id="age-chart"></div>
+      <p class="compare-note" id="age-comparison" hidden></p>
     </div>
     <div class="exhibit">
       <div class="exhibit-cap"><span class="eyebrow">By age</span><span class="small muted">Income and the multiple use working households that gave both</span></div>
@@ -657,8 +712,9 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     </div>
     <p class="small muted" id="asset-near-ten"></p>
     <div class="exhibit">
-      <div class="exhibit-cap"><span class="eyebrow">Investable share by total net worth</span><span class="small muted">Marker = median, bar = middle half</span></div>
+      <div class="exhibit-cap"><span class="eyebrow">Investable share by total net worth</span><span class="small muted">Line = median, bar = middle half</span></div>
       <div class="hb asset-ranges" id="asset-ranges" aria-hidden="true"></div>
+      <p class="compare-note" id="asset-comparison" hidden></p>
     </div>
     <div class="exhibit">
       <div class="exhibit-cap"><span class="eyebrow">Assets and spending by total net worth</span><span class="small muted" id="asset-budget-count"></span></div>
@@ -696,8 +752,9 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       <div><span class="fig" id="home-doubling">–</span><span class="lab">Change in home value associated with twice the net worth</span></div>
     </div>
     <div class="exhibit">
-      <div class="exhibit-cap"><span class="eyebrow">Primary-home value by total net worth</span><span class="small muted">Marker = median, bar = middle half</span></div>
+      <div class="exhibit-cap"><span class="eyebrow">Primary-home value by total net worth</span><span class="small muted">Line = median, bar = middle half</span></div>
       <div class="hb asset-ranges" id="home-ranges" aria-hidden="true"></div>
+      <p class="compare-note" id="home-comparison" hidden></p>
       <div class="table-wrap">
         <table id="home-table" aria-label="Primary-home market values by total net worth">
           <thead><tr><th scope="col">Total net worth</th><th scope="col" class="num">Homeowners</th><th scope="col" class="num">Median home value</th><th scope="col" class="num">Middle half</th><th scope="col" class="num">Home value ÷ net worth<small>median</small></th></tr></thead>
@@ -798,9 +855,9 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
   }
   const wr = (r) => (r.sp / (r.nw * 1000)) * 100;
 
-  const NW_BANDS = [[0, 3, "<$3M"], [3, 5, "$3–5M"], [5, 10, "$5–10M"], [10, 20, "$10–20M"], [20, 50, "$20–50M"], [50, 1e9, "$50M+"]];
-  const SP_BANDS = [[0, 150, "<$150K"], [150, 250, "$150–250K"], [250, 400, "$250–400K"], [400, 600, "$400–600K"], [600, 1000, "$600K–1M"], [1000, 1e9, "$1M+"]];
-  const INC_BANDS = [[0, 300, "<$300K"], [300, 600, "$300–600K"], [600, 1200, "$600K–1.2M"], [1200, 1e9, "$1.2M+"]];
+  const NW_BANDS = [[0, 3, "<$3M"], [3, 5, "$3–5M"], [5, 10, "$5–10M"], [10, 20, "$10–20M"], [20, 50, "$20–50M"], [50, Infinity, "$50M+"]];
+  const SP_BANDS = [[0, 150, "<$150K"], [150, 250, "$150–250K"], [250, 400, "$250–400K"], [400, 600, "$400–600K"], [600, 1000, "$600K–1M"], [1000, Infinity, "$1M+"]];
+  const INC_BANDS = [[0, 300, "<$300K"], [300, 600, "$300–600K"], [600, 1200, "$600K–1.2M"], [1200, Infinity, "$1.2M+"]];
   const CAT_BANDS = [[0, 5, "<$5M"], [5, 10, "$5–10M"], [10, 20, "$10–20M"], [20, 1e9, "$20M+"]];
   const bandOf = (v, bands) => (bands.find(([lo, hi]) => v >= lo && v < hi) || [])[2];
   const CATS = [["housing", "Housing"], ["travel", "Travel"], ["kids", "Kids & school"], ["staff", "Household staff"], ["food", "Food & dining"],
@@ -821,6 +878,53 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     (state.work === "all" || r.work === state.work) &&
     (state.col === "all" || r.col === state.col) && (!verifiedOnly() || r.verified === true);
 
+  // Keep the comparison separate from the survey records and saved filters.
+  let comparison = {};
+  const comparisonBand = (value, bands) => value == null ? null : bandOf(Math.max(0, value), bands);
+  const comparisonAxes = (x, y) => x > 0 && y > 0;
+  const comparisonMoney = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 0, maximumFractionDigits: 2 });
+  function plotMoney(amount, unit) {
+    const dollars = amount * unit;
+    if (dollars < 1000) return comparisonMoney.format(dollars);
+    return unit === 1e3 || dollars < 100000 ? fmtK(dollars / 1000) : fmtM(dollars / 1000000);
+  }
+
+  function comparisonNote(id, text) {
+    const node = document.getElementById(id);
+    node.replaceChildren();
+    node.hidden = !text;
+    if (!text) return;
+    h("span", "compare-key", null, node).setAttribute("aria-hidden", "true");
+    h("span", null, text, node);
+  }
+
+  function comparisonPoint(svg, x, y, width, text) {
+    const point = el("g", { "data-comparison-marker": "", "aria-label": text, role: "img" }, svg);
+    el("title", {}, point).textContent = text;
+    el("path", {
+      d: `M ${x} ${y - 9} l 9 9 -9 9 -9 -9 Z`,
+      fill: css("--compare"), stroke: css("--surface"), "stroke-width": 2.5,
+    }, point);
+    const onRight = x > width - 62;
+    el("text", {
+      x: x + (onRight ? -14 : 14), y: y + 4,
+      "text-anchor": onRight ? "end" : "start", class: "compare-plot-label",
+    }, point).textContent = "You";
+  }
+
+  function logLimits(low, high, point) {
+    return [
+      point > 0 && point < low ? 10 ** Math.floor(Math.log10(point)) : low,
+      point > high ? 10 ** Math.ceil(Math.log10(point)) : high,
+    ];
+  }
+
+  function extendedTicks(ticks, limits, low, high) {
+    return [...new Set([
+      ...(limits[0] < low ? [limits[0]] : []), ...ticks, ...(limits[1] > high ? [limits[1]] : []),
+    ])];
+  }
+
   function compute(recs) {
     const S = {};
     const withNW = recs.filter((r) => r.nw), withSp = recs.filter((r) => r.sp), both = recs.filter((r) => r.nw && r.sp);
@@ -840,7 +944,8 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     const inc = both.filter((r) => r.inc > 0);
     S.byInc = INC_BANDS.map(([lo, hi, band]) => {
       const g = inc.filter((r) => r.inc >= lo && r.inc < hi); if (!g.length) return null;
-      return { band, n: g.length, nwMed: med(g.map((r) => r.nw)), spMed: med(g.map((r) => r.sp)), wrMed: med(g.map(wr)), siMed: med(g.map((r) => (r.sp / r.inc) * 100)) };
+      const spends = g.map((r) => r.sp);
+      return { band, n: g.length, nwMed: med(g.map((r) => r.nw)), spMed: med(spends), sp25: quant(spends, .25), sp75: quant(spends, .75), wrMed: med(g.map(wr)), siMed: med(g.map((r) => (r.sp / r.inc) * 100)) };
     }).filter(Boolean);
     if (inc.length >= 40) {
       const y = inc.map((r) => Math.log(r.sp));
@@ -903,13 +1008,15 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     set("n-nw", fmtN(S.nNW)); set("n-sp", fmtN(S.nSp)); set("n-item", fmtN(S.nItem)); set("n-priced", fmtN(S.nPriced));
   }
 
-  function hbars(id, rows) {
+  function hbars(id, rows, ownBand) {
     const root = document.getElementById(id); if (!root) return;
     root.replaceChildren();
     const max = Math.max(1, ...rows.map((r) => r.n)), total = rows.reduce((a, r) => a + r.n, 0) || 1;
     rows.forEach((r) => {
       const row = h("div", "hb-row", null, root);
-      h("span", "hb-label", r.band, row);
+      const own = r.band === ownBand;
+      const label = h("span", own ? "hb-label compare-band" : "hb-label", own ? r.band + " (you)" : r.band, row);
+      if (own) label.setAttribute("data-comparison-marker", "");
       const bar = h("span", "hb-bar", null, h("span", "hb-track", null, row));
       bar.style.width = (r.n / max) * 100 + "%";
       h("span", "hb-val", `${r.n} (${Math.round((r.n / total) * 100)}%)`, row);
@@ -918,24 +1025,30 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
 
   function scatter(S) {
     const root = document.getElementById("scatter"); if (!root) return;
-    const pts = S.both.filter((p) => p.nw >= 0.5 && p.nw <= 120 && p.sp >= 30 && p.sp <= 3000);
-    if (pts.length < 5) return empty(root);
+    const own = comparisonAxes(comparison.nw, comparison.sp);
+    const wealthLimits = logLimits(0.5, 120, own ? comparison.nw : null);
+    const spendLimits = logLimits(30, 3000, own ? comparison.sp : null);
+    const matches = S.both.filter((p) => p.nw >= wealthLimits[0] && p.nw <= wealthLimits[1] && p.sp >= spendLimits[0] && p.sp <= spendLimits[1]);
+    const pts = matches.length >= 5 ? matches : [];
+    const ownText = own ? `Your ${comparisonMoney.format(comparison.sp * 1000)} annual spending is ${pct(wr(comparison))} of your ${comparisonMoney.format(comparison.nw * 1000000)} net worth.` : "";
+    comparisonNote("scatter-comparison", ownText + (own && !pts.length ? " Too few selected households to draw survey points." : ""));
+    if (!pts.length && !own) return empty(root);
     root.replaceChildren();
-    const W = Math.max(300, root.clientWidth), H = Math.min(560, Math.max(330, W * 0.62));
-    const m = { l: 56, r: 16, t: 14, b: 44 };
+    const W = Math.max(150, root.clientWidth), H = Math.min(560, Math.max(330, W * 0.62));
+    const m = { l: W < 480 ? 68 : 56, r: 16, t: 14, b: 44 };
     const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": "Annual spend against net worth, log scales" }, root);
-    const x0 = Math.log10(0.5), x1 = Math.log10(120), y0 = Math.log10(30), y1 = Math.log10(3000);
+    const [x0, x1] = wealthLimits.map(Math.log10), [y0, y1] = spendLimits.map(Math.log10);
     const X = (nw) => m.l + ((Math.log10(nw) - x0) / (x1 - x0)) * (W - m.l - m.r);
     const Y = (k) => H - m.b - ((Math.log10(k) - y0) / (y1 - y0)) * (H - m.t - m.b);
     const grid = css("--grid"), axis = css("--axis"), ink = css("--ink"), surf = css("--surface");
-    [0.5, 1, 2, 5, 10, 20, 50, 100].forEach((t) => {
+    extendedTicks([0.5, 1, 2, 5, 10, 20, 50, 100], wealthLimits, 0.5, 120).forEach((t) => {
       el("line", { x1: X(t), x2: X(t), y1: m.t, y2: H - m.b, stroke: grid, "stroke-width": 1 }, svg);
       if (W < 480 && (t === 0.5 || t === 2 || t === 20)) return;
-      el("text", { x: X(t), y: H - m.b + 18, "text-anchor": "middle", class: "tick" }, svg).textContent = "$" + t + "M";
+      el("text", { x: X(t), y: H - m.b + 18, "text-anchor": "middle", class: "tick" }, svg).textContent = plotMoney(t, 1e6);
     });
-    [50, 100, 200, 500, 1000, 2000].forEach((t) => {
+    extendedTicks([50, 100, 200, 500, 1000, 2000], spendLimits, 30, 3000).forEach((t) => {
       el("line", { x1: m.l, x2: W - m.r, y1: Y(t), y2: Y(t), stroke: grid, "stroke-width": 1 }, svg);
-      el("text", { x: m.l - 8, y: Y(t) + 4, "text-anchor": "end", class: "tick" }, svg).textContent = fmtK(t);
+      el("text", { x: m.l - 8, y: Y(t) + 4, "text-anchor": "end", class: "tick" }, svg).textContent = plotMoney(t, 1e3);
     });
     el("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, stroke: axis, "stroke-width": 1 }, svg);
     el("text", { x: (m.l + W - m.r) / 2, y: H - 6, "text-anchor": "middle", class: "axis-title" }, svg).textContent = "Net worth (log scale)";
@@ -945,9 +1058,10 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     el("rect", { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b }, clip);
     const g = el("g", { "clip-path": "url(#plotclip)" }, svg);
     [[1, "1%"], [2, "2%"], [4, "4%"], [8, "8%"]].forEach(([r, lab]) => {
-      el("line", { x1: X(0.5), y1: Y(0.5 * 10 * r), x2: X(120), y2: Y(120 * 10 * r), stroke: axis, "stroke-width": 1 }, g);
-      const nwL = Math.min(95, (Math.pow(10, y1) / (10 * r)) * 0.8);
-      el("text", { x: X(nwL), y: Y(nwL * 10 * r) - 6, "text-anchor": "middle", class: "guide-label" }, g).textContent = lab + " of NW";
+      const [lo, hi] = wealthLimits;
+      el("line", { x1: X(lo), y1: Y(lo * 10 * r), x2: X(hi), y2: Y(hi * 10 * r), stroke: axis, "stroke-width": 1 }, g);
+      const nwL = Math.min(hi * 95 / 120, (spendLimits[1] / (10 * r)) * 0.8);
+      el("text", { x: X(nwL), y: Y(nwL * 10 * r) - 6, "text-anchor": "middle", class: "guide-label" }, g).textContent = W < 480 ? lab : lab + " of NW";
     });
     const colors = { working: css("--s1"), retired: css("--s2") }, other = css("--deemph");
     const order = (p) => (p.work === "working" ? 1 : p.work === "retired" ? 2 : 0);
@@ -978,6 +1092,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
         [null, [p.work, p.hh, p.col, p.age ? "age " + p.age : null, p.date, p.verified ? "Verified by Mods" : null].filter(Boolean).join(" · ")], [null, p.sum || ""]]);
     });
     hit.addEventListener("pointerleave", () => { hideTip(); if (ring) { ring.remove(); ring = null; } });
+    if (own) comparisonPoint(svg, X(comparison.nw), Y(comparison.sp), W, ownText);
   }
 
   function bandTable(S) {
@@ -997,14 +1112,40 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
 
   function incomeTables(S) {
     const tb = document.querySelector("#income-table tbody");
+    const ownBand = comparisonBand(comparison.inc, INC_BANDS);
     if (tb) {
       tb.replaceChildren();
       S.byInc.forEach((r) => {
         const tr = h("tr", null, null, tb);
-        h("th", null, r.band, tr).scope = "row";
+        const own = r.band === ownBand;
+        h("th", own ? "compare-band" : null, own ? r.band + " (you)" : r.band, tr).scope = "row";
         [String(r.n), fmtM(r.nwMed), fmtK(r.spMed), pct(r.wrMed), pct(r.siMed, 0)].forEach((v, i) => h("td", "num" + (i === 2 ? " strong" : ""), v, tr));
       });
       if (!S.byInc.length) { const td = h("td", "muted", "No households match.", h("tr", null, null, tb)); td.colSpan = 6; }
+    }
+    const comparisonBox = document.getElementById("income-comparison");
+    const incomeChart = document.getElementById("income-ranges");
+    comparisonBox.hidden = ownBand == null;
+    incomeChart.hidden = comparisonBox.hidden || comparison.sp == null;
+    incomeChart.replaceChildren();
+    if (ownBand) {
+      let summary = `Your ${comparisonMoney.format(comparison.inc * 1000)} annual income is in the ${ownBand} band.`;
+      if (!incomeChart.hidden) {
+        summary += ` You spend ${comparisonMoney.format(comparison.sp * 1000)} a year.`;
+        const groups = INC_BANDS.map(([, , label]) => {
+          const row = S.byInc.find((r) => r.band === label);
+          return { label, count: row?.n ?? 0, median: row?.spMed, lower: row?.sp25, upper: row?.sp75 };
+        });
+        const marker = { label: ownBand, value: comparison.sp };
+        rangeBars("income-ranges", groups, rangeTicks(groups, marker, 50), fmtK, marker);
+        const peers = groups.find((r) => r.label === ownBand);
+        summary += peers.count >= MIN_ASSET_GROUP
+          ? ` The middle half of the ${fmtN(peers.count)} selected households in that income band spent ${fmtK(peers.lower)} to ${fmtK(peers.upper)}.`
+          : " Fewer than five selected households reported spending in this income band.";
+      }
+      comparisonNote("income-comparison-note", summary);
+    } else {
+      comparisonNote("income-comparison-note", "");
     }
     const fit = document.getElementById("income-fit");
     if (fit) fit.textContent = S.incFit
@@ -1427,23 +1568,31 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     }
 
     const root = document.getElementById("age-chart"); if (!root) return;
-    const pts = A.filter((r) => r.nw >= 0.3 && r.nw <= 100 && r.age >= 20 && r.age <= 75);
-    if (pts.length < 5) return empty(root, "Too few households with an age match these filters to draw this.");
+    const own = comparisonAxes(comparison.age, comparison.nw);
+    const wealthLimits = logLimits(0.3, 100, own ? comparison.nw : null);
+    const ageLimits = own ? [Math.min(20, comparison.age), Math.max(75, comparison.age)] : [20, 75];
+    const matches = A.filter((r) => r.nw >= wealthLimits[0] && r.nw <= wealthLimits[1] && r.age >= ageLimits[0] && r.age <= ageLimits[1]);
+    const pts = matches.length >= 5 ? matches : [];
+    const income = comparison.inc == null ? "" : ` You reported ${comparisonMoney.format(comparison.inc * 1000)} in annual household income.`;
+    const ownText = own ? `At age ${comparison.age}, your net worth is ${comparisonMoney.format(comparison.nw * 1000000)}.` + income : "";
+    comparisonNote("age-comparison", ownText + (own && !pts.length ? " Too few selected households with an age to draw survey points." : ""));
+    if (!pts.length && !own) return empty(root, "Too few households with an age match these filters to draw this.");
     root.replaceChildren();
-    const W = Math.max(300, root.clientWidth), H = Math.min(520, Math.max(320, W * 0.58));
-    const m = { l: 56, r: 16, t: 14, b: 44 };
+    const W = Math.max(150, root.clientWidth), H = Math.min(520, Math.max(320, W * 0.58));
+    const m = { l: W < 480 ? 68 : 56, r: 16, t: 14, b: 44 };
     const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": "Net worth against age, one dot per household, coloured by income" }, root);
-    const y0 = Math.log10(0.3), y1 = Math.log10(100);
-    const X = (a) => m.l + ((a - 20) / 55) * (W - m.l - m.r);
+    const [y0, y1] = wealthLimits.map(Math.log10);
+    const X = (a) => m.l + ((a - ageLimits[0]) / (ageLimits[1] - ageLimits[0])) * (W - m.l - m.r);
     const Y = (nw) => H - m.b - ((Math.log10(nw) - y0) / (y1 - y0)) * (H - m.t - m.b);
     const grid = css("--grid"), axis = css("--axis"), ink = css("--ink"), surf = css("--surface");
-    [20, 30, 40, 50, 60, 70].forEach((t) => {
+    extendedTicks([20, 30, 40, 50, 60, 70], ageLimits, 20, 75).forEach((t) => {
       el("line", { x1: X(t), x2: X(t), y1: m.t, y2: H - m.b, stroke: grid, "stroke-width": 1 }, svg);
+      if (t === 20 && ageLimits[0] > 16 && ageLimits[0] < 20) return;
       el("text", { x: X(t), y: H - m.b + 18, "text-anchor": "middle", class: "tick" }, svg).textContent = String(t);
     });
-    [0.3, 1, 3, 10, 30, 100].forEach((t) => {
+    extendedTicks([0.3, 1, 3, 10, 30, 100], wealthLimits, 0.3, 100).forEach((t) => {
       el("line", { x1: m.l, x2: W - m.r, y1: Y(t), y2: Y(t), stroke: grid, "stroke-width": 1 }, svg);
-      el("text", { x: m.l - 8, y: Y(t) + 4, "text-anchor": "end", class: "tick" }, svg).textContent = fmtM(t);
+      el("text", { x: m.l - 8, y: Y(t) + 4, "text-anchor": "end", class: "tick" }, svg).textContent = plotMoney(t, 1e6);
     });
     el("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, stroke: axis, "stroke-width": 1 }, svg);
     el("text", { x: (m.l + W - m.r) / 2, y: H - 6, "text-anchor": "middle", class: "axis-title" }, svg).textContent = "Age when posting";
@@ -1478,6 +1627,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
         [null, [r.work, r.hh, r.date].filter(Boolean).join(" · ")]]);
     });
     hit.addEventListener("pointerleave", () => { hideTip(); if (ring) { ring.remove(); ring = null; } });
+    if (own) comparisonPoint(svg, X(comparison.age), Y(comparison.nw), W, ownText);
   }
 
   // ---------- Exhibit 10: investable assets ----------
@@ -1486,9 +1636,15 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
   const investableShare = (r) => 100 * r.investable / r.total;
   const spendShare = (r, field) => r.spend / (10 * r[field]);
 
-  function rangeBars(id, groups, ticks, formatValue) {
+  function rangeTicks(groups, marker, unit = 1) {
+    const upper = groups.filter((r) => r.count >= MIN_ASSET_GROUP).map((r) => r.upper);
+    const step = unit * Math.ceil(Math.max(unit, marker?.value ?? 0, ...upper) / (2 * unit));
+    return [0, step, 2 * step];
+  }
+
+  function rangeBars(id, groups, ticks, formatValue, marker) {
     const root = document.getElementById(id);
-    const plotted = groups.filter((r) => r.count >= MIN_ASSET_GROUP);
+    const plotted = groups.filter((r) => r.count >= MIN_ASSET_GROUP || r.label === marker?.label);
     if (!plotted.length) return empty(root, "No net-worth band has five matching households.");
     root.replaceChildren();
     const axis = h("div", "hb-row", null, root);
@@ -1500,11 +1656,20 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       const row = h("div", "hb-row", null, root);
       h("span", "hb-label", r.label, row);
       const track = h("span", "hb-track asset-track", null, row);
-      const middle = h("span", "asset-iqr", null, track);
-      middle.style.left = position(r.lower);
-      middle.style.width = position(r.upper - r.lower);
-      h("span", "asset-median", null, track).style.left = position(r.median);
-      h("span", "hb-val", `${formatValue(r.median)} · n=${fmtN(r.count)}`, row);
+      if (r.count >= MIN_ASSET_GROUP) {
+        const middle = h("span", "asset-iqr", null, track);
+        middle.style.left = position(r.lower);
+        middle.style.width = position(r.upper - r.lower);
+        h("span", "asset-median", null, track).style.left = position(r.median);
+      }
+      if (r.label === marker?.label) {
+        const point = h("span", "compare-range-point", null, track);
+        point.style.left = position(marker.value);
+        point.title = `You · ${formatValue(marker.value)}`;
+        point.setAttribute("data-comparison-marker", "");
+      }
+      const label = r.count >= MIN_ASSET_GROUP ? `${formatValue(r.median)} · ` : "";
+      h("span", "hb-val", label + `n=${fmtN(r.count)}`, row);
     }
   }
 
@@ -1522,7 +1687,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     set("asset-spend-investable", medianSpend(budgets, "investable"));
     set("asset-budget-count", `${fmtN(budgets.length)} with actual spending`);
 
-    const groups = ASSET_BANDS.map(([lo, hi, label]) => {
+    const allGroups = ASSET_BANDS.map(([lo, hi, label]) => {
       const group = rows.filter((r) => lo <= r.total && r.total < hi);
       const shares = group.map(investableShare);
       return {
@@ -1530,7 +1695,8 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
         budgets: group.filter((r) => r.spend),
         median: med(shares), lower: quant(shares, 0.25), upper: quant(shares, 0.75),
       };
-    }).filter((r) => r.count);
+    });
+    const groups = allGroups.filter((r) => r.count);
 
     const near = groups.find((r) => r.label === "$8–12M");
     const nearNote = document.getElementById("asset-near-ten");
@@ -1540,7 +1706,16 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       nearNote.textContent = `Among ${fmtN(near.count)} households at $8M to under $12M in total net worth, the median investable balance was ${fmtM(med(amounts))}. Reported investable balances ranged from ${fmtM(Math.min(...amounts))} to ${fmtM(Math.max(...amounts))}.`;
     }
 
-    rangeBars("asset-ranges", groups, [0, 50, 100], (value) => pct(value, 0));
+    const marker = comparison.nw > 0 && comparison.investable != null
+      ? { label: comparisonBand(comparison.nw, ASSET_BANDS), value: 100 * comparison.investable / comparison.nw }
+      : null;
+    const ticks = marker?.value > 100 ? rangeTicks(groups, marker, 50) : [0, 50, 100];
+    rangeBars("asset-ranges", allGroups, ticks, (value) => pct(value, 0), marker);
+    const ownBand = marker ? allGroups.find((r) => r.label === marker.label) : null;
+    comparisonNote("asset-comparison", marker
+      ? `Your ${comparisonMoney.format(comparison.investable * 1000000)} investable assets are ${pct(marker.value)} of your net worth.` +
+        (ownBand.count < MIN_ASSET_GROUP ? " Fewer than five selected households reported both balances in your net-worth band." : "")
+      : "");
 
     const table = document.querySelector("#asset-table tbody");
     table.replaceChildren();
@@ -1604,16 +1779,24 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       fit.textContent = `The log–log fit uses ${fmtN(homes.length)} homeowners across locations and years. It describes differences between households.`;
     }
 
-    const groups = ASSET_BANDS.map(([lo, hi, label]) => {
+    const allGroups = ASSET_BANDS.map(([lo, hi, label]) => {
       const group = homes.filter((r) => lo <= r.total && r.total < hi);
       const values = group.map((r) => r.value);
       return {
         label, count: group.length, median: med(values),
         lower: quant(values, 0.25), upper: quant(values, 0.75), share: med(group.map(valueShare)),
       };
-    }).filter((r) => r.count);
-    const step = Math.ceil(Math.max(1, ...groups.filter((r) => r.count >= MIN_ASSET_GROUP).map((r) => r.upper)) / 2);
-    rangeBars("home-ranges", groups, [0, step, 2 * step], (value) => value === 0 ? "$0" : fmtM(value));
+    });
+    const groups = allGroups.filter((r) => r.count);
+    const marker = comparison.nw > 0 && comparison.home != null
+      ? { label: comparisonBand(comparison.nw, ASSET_BANDS), value: comparison.home }
+      : null;
+    rangeBars("home-ranges", allGroups, rangeTicks(groups, marker), (value) => plotMoney(value, 1e6), marker);
+    const ownBand = marker ? allGroups.find((r) => r.label === marker.label) : null;
+    comparisonNote("home-comparison", marker
+      ? `Your ${comparisonMoney.format(comparison.home * 1000000)} primary-home value is ${pct(100 * comparison.home / comparison.nw)} of your net worth.` +
+        (ownBand.count < MIN_ASSET_GROUP ? " Fewer than five selected homeowners reported a value in your net-worth band." : "")
+      : "");
 
     const table = document.querySelector("#home-table tbody");
     table.replaceChildren();
@@ -1634,6 +1817,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
 
   // ---------- filter bar ----------
   function render() {
+    hideTip();
     const recs = active() ? ALL.filter(match) : ALL;
     current = compute(recs);
     const S = current;
@@ -1643,11 +1827,119 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       : `All ${fmtN(ALL.length)} households · ${fmtN(S.both.length)} give net worth and spend`;
     const rs = document.getElementById("freset"); if (rs) rs.hidden = !active();
     document.body.classList.toggle("filtered", active());
-    ledger(S); hbars("nw-hist", S.nwHist); hbars("spend-hist", S.spHist);
+    ledger(S);
+    hbars("nw-hist", S.nwHist, comparisonBand(comparison.nw, NW_BANDS));
+    hbars("spend-hist", S.spHist, comparisonBand(comparison.sp, SP_BANDS));
     scatter(S); bandTable(S); incomeTables(S); categories(S); luxRange(S); profiles(S); panel(); decomp(); chubby(S.both); ageExhibit();
     assetsExhibit(recs);
     primaryHomeExhibit(recs);
   }
+
+  // ---------- household comparison form ----------
+  const compareForm = document.getElementById("compare-form");
+  const compareInputs = [...compareForm.querySelectorAll("[data-compare]")];
+  const compareError = document.getElementById("compare-error");
+  const compareStatus = document.getElementById("compare-status");
+  const compareLinks = document.getElementById("compare-links");
+  const compareClear = document.getElementById("compare-clear");
+  const moneyUnits = { nw: 1e6, sp: 1e3, inc: 1e3, home: 1e6, investable: 1e6 };
+
+  function submittedAmount(text) {
+    const match = text.match(/^([+-]?)\s*\$?\s*((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+)\s*([KMB])?$/i);
+    if (!match) return NaN;
+    const [, sign, digits, suffix] = match;
+    const scale = { K: 1e3, M: 1e6, B: 1e9 }[suffix?.toUpperCase()] ?? 1;
+    return Number(sign + digits.replaceAll(",", "")) * scale;
+  }
+
+  function clearComparisonError() {
+    compareError.hidden = true;
+    compareError.textContent = "";
+    for (const input of compareInputs) {
+      input.removeAttribute("aria-invalid");
+      input.removeAttribute("aria-describedby");
+    }
+  }
+
+  function showComparisonError(message, input) {
+    compareError.textContent = message;
+    compareError.hidden = false;
+    if (input) {
+      input.setAttribute("aria-invalid", "true");
+      input.setAttribute("aria-describedby", "compare-error");
+      input.focus();
+    }
+  }
+
+  function syncComparisonLinks() {
+    const { nw, sp, inc, age, home, investable } = comparison;
+    compareLinks.replaceChildren();
+    const links = [
+      ["#h-dist", "Net worth and spending bands", nw != null || sp != null],
+      ["#h-scatter", "Spending vs net worth", comparisonAxes(nw, sp)],
+      ["#h-income", "Income and spending", inc != null],
+      ["#h-age", "Net worth by age", comparisonAxes(age, nw)],
+      ["#h-investable", "Investable assets", nw > 0 && investable != null],
+      ["#h-primary-home", "Primary-home value", nw > 0 && home != null],
+    ];
+    for (const [target, label, available] of links) {
+      if (available) h("a", null, label, compareLinks).href = target;
+    }
+    compareLinks.hidden = !compareLinks.childElementCount;
+    compareStatus.hidden = !Object.keys(comparison).length;
+    const needsNetWorth = !(nw > 0) && [age, home, investable].some((value) => value != null);
+    const needsPositiveSpending = nw != null && sp != null && !comparisonAxes(nw, sp);
+    const guidance = needsNetWorth ? "Enter positive net worth to plot age, home value or investable assets."
+      : needsPositiveSpending ? "The spending scatterplot uses positive net worth and annual spending." : "";
+    compareStatus.textContent = (compareLinks.hidden ? "" : "Your figures are marked on these exhibits. ") + guidance;
+    compareClear.hidden = compareStatus.hidden && compareInputs.every((input) => !input.value.trim());
+  }
+
+  compareForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    clearComparisonError();
+    const figures = {};
+    for (const input of compareInputs) {
+      const field = input.dataset.compare;
+      const text = input.value.trim();
+      if (!text) continue;
+      if (field === "age") {
+        const age = Number(text);
+        if (!/^\d{1,3}$/.test(text) || age < 1 || age > 130) {
+          return showComparisonError("Enter an age from 1 to 130 in whole years.", input);
+        }
+        figures.age = age;
+        continue;
+      }
+      const dollars = submittedAmount(text);
+      if (!Number.isFinite(dollars) || Math.abs(dollars) > Number.MAX_SAFE_INTEGER) {
+        return showComparisonError("Enter a US dollar amount such as 200,000, 200K or 0.2M.", input);
+      }
+      if (field !== "nw" && dollars < 0) {
+        return showComparisonError("Enter zero or a positive amount for this figure.", input);
+      }
+      figures[field] = dollars / moneyUnits[field];
+    }
+    if (!Object.keys(figures).length) {
+      return showComparisonError("Enter at least one figure to compare.", compareInputs[0]);
+    }
+    comparison = figures;
+    render();
+    syncComparisonLinks();
+  });
+  compareForm.addEventListener("input", () => {
+    clearComparisonError();
+    compareClear.hidden = !Object.keys(comparison).length && compareInputs.every((input) => !input.value.trim());
+  });
+  compareClear.addEventListener("click", () => {
+    compareForm.reset();
+    comparison = {};
+    clearComparisonError();
+    render();
+    syncComparisonLinks();
+    compareInputs[0].focus();
+  });
+
   const filterButtons = document.querySelectorAll(".fbtn");
   const syncButtons = () => filterButtons.forEach((x) => x.setAttribute("aria-pressed", String(state[x.dataset.f] === x.dataset.v)));
   filterButtons.forEach((b) => b.addEventListener("click", () => {
