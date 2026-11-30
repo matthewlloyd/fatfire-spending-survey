@@ -100,8 +100,11 @@ header.mast { padding-top: 48px; display: grid; gap: 20px; border-bottom: 2px so
 .toc a { display: grid; grid-template-columns: 3.2rem 1fr; gap: 6px; padding: 8px 0; color: var(--ink); text-decoration: none; line-height: 1.35; }
 .toc a:hover span:last-child { text-decoration: underline; text-underline-offset: 2px; }
 .toc .tn { font-family: var(--font-data); font-size: var(--step--1); color: var(--orangered); padding-top: 2px; }
-h2[id] { scroll-margin-top: 110px; }
-@media (max-width: 640px) { h2[id] { scroll-margin-top: 20px; } }
+:root {
+  --report-toolbar-bottom: calc(env(safe-area-inset-top, 0px) + var(--report-toolbar-height, 0px));
+  scroll-padding-top: var(--report-toolbar-bottom);
+}
+h2[id], #report-contents, section[id] { scroll-margin-top: 16px; }
 
 /* summary ledger */
 .ledger { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); border-top: 1px solid var(--rule); }
@@ -113,6 +116,12 @@ section { display: grid; gap: 22px; }
 .sec-head { display: grid; gap: 10px; }
 section > .sec-head { border-top: 1px solid var(--ink); padding-top: 14px; }
 section > .sec-head > .eyebrow { color: var(--orangered); }
+section > .exhibit-heading {
+  position: sticky; top: var(--report-toolbar-bottom); z-index: 5; background: var(--bg);
+  grid-template-columns: max-content minmax(0, 1fr) max-content; align-items: center; column-gap: clamp(8px, 2vw, 14px);
+  padding-block: 10px; border-bottom: 1px solid var(--ink);
+}
+.exhibit-intro { margin-top: -12px; }
 .sub { color: var(--orangered); }
 .findings { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; counter-reset: f; }
 .findings li { display: grid; grid-template-columns: 2.2rem 1fr; gap: 8px; max-width: 76ch; }
@@ -121,6 +130,15 @@ section > .sec-head > .eyebrow { color: var(--orangered); }
 .exhibit { background: var(--surface); border: 1px solid var(--rule); border-radius: 14px; padding: 20px; display: grid; gap: 14px; min-width: 0; }
 .exhibit-cap { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: baseline; }
 .exhibit-cap .eyebrow { color: var(--ink-2); }
+.view-set { display: grid; gap: 10px; min-width: 0; }
+.chart-viewbar { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 6px 18px; }
+.chart-view-buttons { display: inline-flex; border: 1px solid var(--rule); border-radius: 5px; background: var(--surface); padding: 3px; }
+.chart-view-buttons button { border: 0; padding: 6px 12px; border-radius: 3px; background: transparent; color: var(--ink-2); font: inherit; font-size: var(--step--1); cursor: pointer; }
+.chart-view-buttons button:hover { background: var(--pill); }
+.chart-view-buttons button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.view-set > .compare-note { padding: 0 2px; }
+.point-plot { width: 100%; min-width: 0; }
+.point-plot svg { display: block; width: 100%; height: auto; overflow: visible; }
 .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
 .two > * { min-width: 0; }
 
@@ -138,6 +156,7 @@ section > .sec-head > .eyebrow { color: var(--orangered); }
 .asset-ranges .hb-row { grid-template-columns: 92px minmax(0, 1fr) var(--range-value-width, 84px); }
 .asset-ranges .hb-val { white-space: nowrap; }
 #home-ranges { --range-value-width: 106px; margin-bottom: 16px; }
+#spending-ranges, #age-ranges, #panel-ranges { --range-value-width: 106px; }
 @media (max-width: 560px) {
   .asset-ranges .hb-row { grid-template-columns: 70px minmax(0, 1fr) var(--range-value-width, 82px); }
 }
@@ -229,6 +248,7 @@ thead th small { display: block; text-transform: none; letter-spacing: 0; color:
 
 @media (max-width: 560px) {
   h1 { font-size: 2.3rem; } h2 { font-size: 1.7rem; }
+  .exhibit-heading h2 { font-size: var(--step-1); }
   .hb-row { grid-template-columns: 76px 1fr 70px; }
   .stack-row { grid-template-columns: 1fr; gap: 6px; }
   .exhibit { padding: 14px; }
@@ -246,31 +266,44 @@ thead th small { display: block; text-transform: none; letter-spacing: 0; color:
 .val-label { font-family: var(--font-data); font-size: 11px; fill: var(--ink-2); }
 </style>
 <style>
-/* filter bar: full-bleed sticky strip under the masthead */
+/* Sticky report controls and current exhibit title */
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--bg); }
-.filterbar {
+.report-toolbar {
   position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--bg);
-  border-bottom: 1px solid var(--rule); margin-top: 20px;
+  margin-top: 20px;
   margin-left: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); margin-right: calc(-1 * max(16px, env(safe-area-inset-right, 0px)));
-  padding-top: 10px; padding-bottom: 8px;
-  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
 }
-.filterbar-inner { max-width: 1040px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; }
+.filterbar {
+  border-bottom: 1px solid var(--rule);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 6px;
+}
+.filterbar-inner { max-width: 1040px; margin: 0 auto; display: flex; align-items: center; gap: 6px 12px; }
+.contents-link { font-size: var(--step--1); line-height: 24px; white-space: nowrap; text-decoration-skip-ink: none; }
+.filter-toggle { display: none; min-height: 44px; align-items: center; padding: 0 10px; border: 1px solid var(--axis); border-radius: 4px; background: var(--surface); color: var(--ink); font: inherit; font-size: var(--step--1); white-space: nowrap; cursor: pointer; }
+.filter-toggle:hover { background: var(--row-hover); }
+.filter-toggle[aria-expanded="true"] { background: var(--pill); }
+.filter-controls { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; }
 .fgroup { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
 .flabel { font-family: var(--font-data); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-right: 4px; }
 .fbtn { font: inherit; font-size: 13px; line-height: 1.3; padding: 4px 11px; border-radius: 999px; border: 1px solid transparent; background: var(--pill); color: var(--ink); cursor: pointer; }
 .fbtn:hover { background: var(--pill-hover); }
 .fbtn[aria-pressed="true"], .fbtn[aria-pressed="true"]:hover { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 .fbtn:focus-visible, .freset:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.fstatus { margin-left: auto; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; font-family: var(--font-data); font-size: 12px; color: var(--ink-2); }
-.freset { font: inherit; background: none; border: none; color: var(--accent); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; padding: 0; }
+.fstatus { margin-left: auto; display: flex; flex-wrap: wrap; gap: 2px 12px; align-items: center; font-family: var(--font-data); font-size: 12px; color: var(--ink-2); }
+.freset { font: inherit; background: none; border: none; color: var(--accent); text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; cursor: pointer; padding: 0; }
 .fnote { max-width: 1040px; margin: 10px auto 18px; font-size: 12px; color: var(--muted); }
 body.filtered #fcount { color: var(--ink); font-weight: 500; }
 .empty { color: var(--muted); font-size: var(--step--1); padding: 24px 0; margin: 0; }
 .stack-empty { font-size: 12px; color: var(--muted); align-self: center; }
-@media (max-width: 640px) {
-  .filterbar { position: static; }
-  .fstatus { margin-left: 0; }
+@media (max-width: 640px), (max-height: 500px) {
+  .filterbar { padding-block: 4px; }
+  .filterbar-inner { flex-wrap: wrap; }
+  .filter-toggle { display: inline-flex; }
+  .filterbar-inner:not(.is-open) .fgroup { display: none; }
+  .filterbar-inner.is-open .filter-controls { flex-basis: 100%; max-height: 40dvh; overflow: auto; overscroll-behavior: contain; padding: 4px 3px; }
+  .filterbar-inner:not(.is-open) .fstatus { justify-content: flex-end; }
+  .filterbar-inner.is-open .fstatus { flex-basis: 100%; margin-left: 0; }
 }
 
 /* The comparison reads like another entry in the survey ledger. */
@@ -293,6 +326,14 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
 .compare-range-point { position: absolute; top: 50%; transform: translate(-50%, -50%) rotate(45deg); outline: 1px solid var(--surface); }
 .compare-plot-label { fill: var(--compare); stroke: var(--surface); stroke-width: 3px; paint-order: stroke; font: 500 12px var(--font-data); }
 .compare-band { color: var(--compare); background: var(--compare-wash); border-radius: 3px; }
+.you-badge { display: inline-block; padding: 0 5px; border-radius: 3px; background: var(--compare-wash); color: var(--compare); font: 500 11px/1.6 var(--font-data); }
+.age-income-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.age-band-button { display: inline-flex; align-items: center; gap: 5px; min-height: 32px; padding: 4px 9px; border: 1px solid var(--rule); border-radius: 4px; background: var(--surface); color: var(--muted); font: inherit; font-size: var(--step--1); cursor: pointer; }
+.age-band-button[aria-pressed="true"] { border-color: var(--axis); background: var(--pill); color: var(--ink); }
+.age-band-button .legend-dot { background: var(--band-color); }
+.age-band-button[aria-pressed="false"] .legend-dot { background: transparent; border: 1px solid var(--axis); }
+.age-band-button:enabled:hover { border-color: var(--ink); }
+.age-band-button:disabled { cursor: default; opacity: .65; }
 #income-comparison { display: grid; gap: 10px; }
 #income-ranges { --range-value-width: 106px; }
 @media (max-width: 640px) { .compare-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -312,7 +353,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       <span>All figures in 2026 dollars, adjusted for inflation</span>
     </div>
     {{REFRESH_NOTE}}
-    <nav class="toc" aria-labelledby="toc-h">
+    <nav class="toc" id="report-contents" aria-labelledby="toc-h" tabindex="-1">
       <span class="eyebrow" id="toc-h">Contents</span>
       <ol>
         <li><a href="#h-summary"><span class="tn">—</span><span>The short version</span></a></li>
@@ -333,50 +374,55 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
   </header>
 </div>
 
-<div class="filterbar" role="region" aria-label="Filters">
-  <div class="filterbar-inner">
-    <div class="fgroup" role="group" aria-labelledby="fl-rel">
-      <span class="flabel" id="fl-rel">Household</span>
-      <button type="button" class="fbtn" data-f="rel" data-v="all" aria-pressed="true">All</button>
-      <button type="button" class="fbtn" data-f="rel" data-v="single" aria-pressed="false">Single</button>
-      <button type="button" class="fbtn" data-f="rel" data-v="couple" aria-pressed="false">Married or partnered</button>
-    </div>
-    <div class="fgroup" role="group" aria-labelledby="fl-kids">
-      <span class="flabel" id="fl-kids">Kids</span>
-      <button type="button" class="fbtn" data-f="kids" data-v="all" aria-pressed="true">All</button>
-      <button type="button" class="fbtn" data-f="kids" data-v="yes" aria-pressed="false">With kids</button>
-      <button type="button" class="fbtn" data-f="kids" data-v="no" aria-pressed="false">No kids</button>
-    </div>
-    <div class="fgroup" role="group" aria-labelledby="fl-work">
-      <span class="flabel" id="fl-work">Work</span>
-      <button type="button" class="fbtn" data-f="work" data-v="all" aria-pressed="true">All</button>
-      <button type="button" class="fbtn" data-f="work" data-v="working" aria-pressed="false">Working</button>
-      <button type="button" class="fbtn" data-f="work" data-v="retired" aria-pressed="false">Retired</button>
-    </div>
-    <div class="fgroup" role="group" aria-labelledby="fl-col">
-      <span class="flabel" id="fl-col">Cost of living</span>
-      <button type="button" class="fbtn" data-f="col" data-v="all" aria-pressed="true">All</button>
-      <button type="button" class="fbtn" data-f="col" data-v="LCOL" aria-pressed="false">Low</button>
-      <button type="button" class="fbtn" data-f="col" data-v="MCOL" aria-pressed="false">Medium</button>
-      <button type="button" class="fbtn" data-f="col" data-v="HCOL" aria-pressed="false">High</button>
-      <button type="button" class="fbtn" data-f="col" data-v="VHCOL" aria-pressed="false">Very high</button>
-    </div>
-    <div class="fgroup" role="group" aria-labelledby="fl-verified">
-      <span class="flabel" id="fl-verified">Verification</span>
-      <button type="button" class="fbtn" data-f="verification" data-v="all" aria-pressed="true">All</button>
-      <button type="button" class="fbtn" data-f="verification" data-v="verified" aria-pressed="false" aria-describedby="verification-note">Verified by Mods</button>
-    </div>
-    <div class="fstatus">
-      <span id="fcount" aria-live="polite"></span>
-      <button type="button" class="freset" id="freset" hidden>Clear filters</button>
+<div class="report-toolbar" id="report-toolbar">
+  <div class="filterbar" role="region" aria-label="Report controls">
+    <div class="filterbar-inner">
+      <button class="filter-toggle" id="filter-toggle" type="button" aria-expanded="false" aria-controls="report-filters">Filters</button>
+      <div class="filter-controls" id="report-filters" role="group" aria-label="Survey filters and match count">
+        <div class="fgroup" role="group" aria-labelledby="fl-rel">
+          <span class="flabel" id="fl-rel">Household</span>
+          <button type="button" class="fbtn" data-f="rel" data-v="all" aria-pressed="true">All</button>
+          <button type="button" class="fbtn" data-f="rel" data-v="single" aria-pressed="false">Single</button>
+          <button type="button" class="fbtn" data-f="rel" data-v="couple" aria-pressed="false">Married or partnered</button>
+        </div>
+        <div class="fgroup" role="group" aria-labelledby="fl-kids">
+          <span class="flabel" id="fl-kids">Kids</span>
+          <button type="button" class="fbtn" data-f="kids" data-v="all" aria-pressed="true">All</button>
+          <button type="button" class="fbtn" data-f="kids" data-v="yes" aria-pressed="false">With kids</button>
+          <button type="button" class="fbtn" data-f="kids" data-v="no" aria-pressed="false">No kids</button>
+        </div>
+        <div class="fgroup" role="group" aria-labelledby="fl-work">
+          <span class="flabel" id="fl-work">Work</span>
+          <button type="button" class="fbtn" data-f="work" data-v="all" aria-pressed="true">All</button>
+          <button type="button" class="fbtn" data-f="work" data-v="working" aria-pressed="false">Working</button>
+          <button type="button" class="fbtn" data-f="work" data-v="retired" aria-pressed="false">Retired</button>
+        </div>
+        <div class="fgroup" role="group" aria-labelledby="fl-col">
+          <span class="flabel" id="fl-col">Cost of living</span>
+          <button type="button" class="fbtn" data-f="col" data-v="all" aria-pressed="true">All</button>
+          <button type="button" class="fbtn" data-f="col" data-v="LCOL" aria-pressed="false">Low</button>
+          <button type="button" class="fbtn" data-f="col" data-v="MCOL" aria-pressed="false">Medium</button>
+          <button type="button" class="fbtn" data-f="col" data-v="HCOL" aria-pressed="false">High</button>
+          <button type="button" class="fbtn" data-f="col" data-v="VHCOL" aria-pressed="false">Very high</button>
+        </div>
+        <div class="fgroup" role="group" aria-labelledby="fl-verified">
+          <span class="flabel" id="fl-verified">Verification</span>
+          <button type="button" class="fbtn" data-f="verification" data-v="all" aria-pressed="true">All</button>
+          <button type="button" class="fbtn" data-f="verification" data-v="verified" aria-pressed="false" aria-describedby="verification-note">Verified by Mods</button>
+        </div>
+        <div class="fstatus">
+          <span id="fcount" aria-live="polite"></span>
+          <button type="button" class="freset" id="freset" hidden>Clear filters</button>
+        </div>
+      </div>
     </div>
   </div>
 </div>
-<p class="fnote">Charts, tables and summary figures follow the filters. The written findings describe the original survey. <span id="verification-note">Archived r/fatFIRE moderator flair is available for {{COUNT_VERIFIED}} households. Their survey figures are self-reported.</span></p>
+<p class="fnote"><span id="f-paired"></span> Charts, tables and summary figures follow the filters. The written findings describe the original survey. <span id="verification-note">Archived r/fatFIRE moderator flair is available for {{COUNT_VERIFIED}} households. Their survey figures are self-reported.</span></p>
 <details class="compare" id="household-comparison">
   <summary>Compare your household</summary>
   <form class="compare-form" id="compare-form" autocomplete="off" novalidate>
-    <p class="small muted" id="compare-hint">Fill in any figures you want to plot. Use US dollars in 2026 terms. K and M shorthand works. Your figures stay in this tab.</p>
+    <p class="small muted" id="compare-hint">Fill in any figures you want to plot. Use US dollars in 2026 terms. K and M shorthand works. This browser remembers plotted figures. Use Clear my figures to remove them.</p>
     <div class="compare-fields" role="group" aria-label="Household figures" aria-describedby="compare-hint">
       <label for="compare-nw">Total net worth<input id="compare-nw" data-compare="nw" type="text" inputmode="decimal" placeholder="$5M"></label>
       <label for="compare-sp">Annual household spending<input id="compare-sp" data-compare="sp" type="text" inputmode="decimal" placeholder="$200K"></label>
@@ -396,10 +442,10 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
 </details>
 
 <div class="wrap">
-  <section aria-labelledby="h-summary">
-    <div class="sec-head">
+  <section id="h-summary" aria-labelledby="title-summary" tabindex="-1">
+    <div class="sec-head exhibit-heading">
       <span class="eyebrow">Summary</span>
-      <h2 id="h-summary">The short version</h2>
+      <h2 id="title-summary">The short version</h2>
     </div>
     <div class="ledger">
       <div><span class="fig" id="k-nw">–</span><span class="lab">Median net worth of people who post their numbers</span></div>
@@ -422,12 +468,12 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
 </ol>
   </section>
 
-  <section aria-labelledby="h-dist">
-    <div class="sec-head">
+  <section class="report-exhibit" id="h-dist" aria-labelledby="title-dist" tabindex="-1">
+    <div class="sec-head exhibit-heading">
       <span class="eyebrow">Exhibit 1</span>
-      <h2 id="h-dist">Who posts their numbers</h2>
-      <p>Most people who share both numbers sit between $5M and $20M. A large group under $5M are still accumulating and asking whether they can retire. Above $50M the sample thins to a handful of people, so treat that band as anecdote. Annual spending clusters between $100K and $400K.</p>
+      <h2 id="title-dist">Who posts their numbers</h2>
     </div>
+    <p class="exhibit-intro">Most people who share both numbers sit between $5M and $20M. A large group under $5M are still accumulating and asking whether they can retire. Above $50M the sample thins to a handful of people, so treat that band as anecdote. Annual spending clusters between $100K and $400K.</p>
     <div class="two">
       <div class="exhibit">
         <div class="exhibit-cap"><span class="eyebrow">Net worth</span><span class="small muted">n = <span id="n-nw">–</span></span></div>
@@ -440,13 +486,14 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     </div>
   </section>
 
-  <section aria-labelledby="h-scatter">
-    <div class="sec-head">
+  <section class="report-exhibit" id="h-scatter" aria-labelledby="title-scatter" tabindex="-1">
+    <div class="sec-head exhibit-heading">
       <span class="eyebrow">Exhibit 2</span>
-      <h2 id="h-scatter">How spending scales with net worth</h2>
-      <p>Each dot is one household, on log scales. The diagonal guides mark constant withdrawal rates: a household on the 4% line spends 4% of its net worth a year. The cloud is flatter than the guides, so wealthier households sit on lower-rate lines. A simple fit on the original 1,041 households gives about $175K a year at $5M, $230K at $10M, $305K at $20M and $440K at $50M. The spread is wide: within a band, the middle half of households spans roughly 2× in spending.</p>
+      <h2 id="title-scatter">How spending scales with net worth</h2>
     </div>
-    <div class="exhibit">
+    <p class="exhibit-intro">Each dot is one household, on log scales. The diagonal guides mark constant withdrawal rates: a household on the 4% line spends 4% of its net worth a year. The cloud is flatter than the guides, so wealthier households sit on lower-rate lines. A simple fit on the original 1,041 households gives about $175K a year at $5M, $230K at $10M, $305K at $20M and $440K at $50M. The spread is wide: within a band, the middle half of households spans roughly 2× in spending.</p>
+    <div class="view-set" data-chart="spending" data-default-view="points" data-chart-title="Spending vs net worth">
+    <div class="exhibit" data-chart-view="points">
       <div class="exhibit-cap">
         <div class="legend">
           <span class="legend-item"><span class="legend-dot" style="background:var(--s1)"></span>Still working</span>
@@ -456,10 +503,13 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
         </div>
         <span class="small muted">Hover a dot for that household</span>
       </div>
-      <div id="scatter"></div>
-      <p class="compare-note" id="scatter-comparison" hidden></p>
+      <div class="point-plot" id="scatter"></div>
     </div>
-    <div class="exhibit">
+    <div class="exhibit" data-chart-view="bands" hidden>
+      <div class="exhibit-cap"><span class="eyebrow">Annual spend by net-worth band</span><span class="small muted">Line = median, bar = middle half</span></div>
+      <div class="hb asset-ranges" id="spending-ranges" aria-hidden="true"></div>
+    </div>
+    <div class="exhibit" data-chart-view="table" hidden>
       <div class="exhibit-cap"><span class="eyebrow">Spend by net-worth band</span><span class="small muted">Withdrawal rate = annual spend ÷ net worth</span></div>
       <div class="table-wrap">
         <table id="band-table">
@@ -468,26 +518,36 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
         </table>
       </div>
     </div>
+    <p class="compare-note" id="scatter-comparison" hidden></p>
+    </div>
   </section>
 
-  <section aria-labelledby="h-income">
-    <div class="sec-head">
+  <section class="report-exhibit" id="h-income" aria-labelledby="title-income" tabindex="-1">
+    <div class="sec-head exhibit-heading">
       <span class="eyebrow">Exhibit 3</span>
-      <h2 id="h-income">The income effect</h2>
-      <p>Wealth explains more of the spending than income does. Among the 590 households that gave net worth, spend and income, a regression finds that doubling income at the same net worth goes with about 14% more spending, while doubling net worth at the same income goes with about 25% more. Adding income only nudges how much the model explains, from 35% to 40% of the variation. Many of the highest withdrawal rates in the scatter belong to young, high-earning households whose spending is still paid from salary.</p>
+      <h2 id="title-income">The income effect</h2>
     </div>
+    <p class="exhibit-intro">Wealth explains more of the spending than income does. Among the 590 households that gave net worth, spend and income, a regression finds that doubling income at the same net worth goes with about 14% more spending, while doubling net worth at the same income goes with about 25% more. Adding income only nudges how much the model explains, from 35% to 40% of the variation. Many of the highest withdrawal rates in the scatter belong to young, high-earning households whose spending is still paid from salary.</p>
     <div class="stack-ex">
-      <div class="exhibit">
-        <div class="exhibit-cap"><span class="eyebrow">By household income</span><span class="small muted">People who gave net worth, spend and income</span></div>
-        <div id="income-comparison" hidden>
-          <p class="compare-note" id="income-comparison-note"></p>
+      <div class="view-set" data-chart="income" data-default-view="bands" data-chart-title="Spending by household income">
+        <div class="exhibit" data-chart-view="points" hidden>
+          <div class="point-plot" id="income-chart"></div>
+        </div>
+        <div class="exhibit" data-chart-view="bands">
+          <div class="exhibit-cap"><span class="eyebrow">Annual spend by household income</span><span class="small muted">Line = median, bar = middle half</span></div>
           <div class="hb asset-ranges" id="income-ranges" aria-hidden="true"></div>
         </div>
+        <div class="exhibit" data-chart-view="table" hidden>
+        <div class="exhibit-cap"><span class="eyebrow">By household income</span><span class="small muted">People who gave net worth, spend and income</span></div>
         <div class="table-wrap">
           <table id="income-table">
             <thead><tr><th>Income</th><th class="num">People</th><th class="num">Median NW</th><th class="num">Median spend</th><th class="num">Spend ÷ NW</th><th class="num">Spend ÷ income</th></tr></thead>
             <tbody></tbody>
           </table>
+        </div>
+        </div>
+        <div id="income-comparison" hidden>
+          <p class="compare-note" id="income-comparison-note"></p>
         </div>
         <p class="small muted" id="income-fit"></p>
       </div>
@@ -503,12 +563,12 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     </div>
   </section>
 
-  <section aria-labelledby="h-cats">
-    <div class="sec-head">
+  <section class="report-exhibit" id="h-cats" aria-labelledby="title-cats" tabindex="-1">
+    <div class="sec-head exhibit-heading">
       <span class="eyebrow">Exhibit 4</span>
-      <h2 id="h-cats">Where the money goes</h2>
-      <p>Only 102 posters gave budgets itemized enough to show proportions, so read these bars as a rough sketch. Housing (mortgage or rent, property tax, upkeep, utilities) is the biggest line everywhere, but its share falls as wealth rises. Travel, children (mostly private school and activities), charity and personal spending take up the difference. The table of dollar amounts draws on a wider set of 292 households that priced at least one category.</p>
+      <h2 id="title-cats">Where the money goes</h2>
     </div>
+    <p class="exhibit-intro">Only 102 posters gave budgets itemized enough to show proportions, so read these bars as a rough sketch. Housing (mortgage or rent, property tax, upkeep, utilities) is the biggest line everywhere, but its share falls as wealth rises. Travel, children (mostly private school and activities), charity and personal spending take up the difference. The table of dollar amounts draws on a wider set of 292 households that priced at least one category.</p>
     <div class="exhibit">
       <div class="exhibit-cap"><span class="eyebrow">Average share of annual spend, by net worth</span><span class="small muted"><span id="n-item">–</span> itemized budgets</span></div>
       <div id="cat-bars"></div>
@@ -519,12 +579,12 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     </div>
   </section>
 
-  <section aria-labelledby="h-lux">
-    <div class="sec-head">
+  <section class="report-exhibit" id="h-lux" aria-labelledby="title-lux" tabindex="-1">
+    <div class="sec-head exhibit-heading">
       <span class="eyebrow">Exhibit 5</span>
-      <h2 id="h-lux">Jets, yachts, second homes and staff</h2>
-      <p>This section draws on 804 first-hand accounts from 77 threads about flying, jets, boats, second homes and staff, plus mentions in the main sample. The chart shows the net worth of people who said they do each thing, where they gave one. Many accounts give no net worth, so the counts are small and the ranges are wide. Cost figures below are in 2026 dollars.</p>
+      <h2 id="title-lux">Jets, yachts, second homes and staff</h2>
     </div>
+    <p class="exhibit-intro">This section draws on 804 first-hand accounts from 77 threads about flying, jets, boats, second homes and staff, plus mentions in the main sample. The chart shows the net worth of people who said they do each thing, where they gave one. Many accounts give no net worth, so the counts are small and the ranges are wide. Cost figures below are in 2026 dollars.</p>
     <div class="exhibit">
       <div class="exhibit-cap"><span class="eyebrow">Net worth of people who say they do it</span><span class="small muted">Square = median, bar = middle half, dots = individuals</span></div>
       <div id="lux-range"></div>
@@ -538,29 +598,30 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     </div>
   </section>
 
-  <section aria-labelledby="h-profiles">
-    <div class="sec-head">
+  <section class="report-exhibit" id="h-profiles" aria-labelledby="title-profiles" tabindex="-1">
+    <div class="sec-head exhibit-heading">
       <span class="eyebrow">Exhibit 6</span>
-      <h2 id="h-profiles">What a band looks like up close</h2>
-      <p>Every household in the scatter, summarized in a line and linked to its source. Pick a band; rows run from lowest to highest spend. <span id="profile-count" class="muted"></span></p>
+      <h2 id="title-profiles">What a band looks like up close</h2>
     </div>
+    <p class="exhibit-intro">Every household in the scatter, summarized in a line and linked to its source. Pick a band; rows run from lowest to highest spend. <span id="profile-count" class="muted"></span></p>
     <div class="chips" id="profile-chips" role="group" aria-label="Net worth band"></div>
     <ul id="profile-list"></ul>
   </section>
 
-  <section aria-labelledby="h-panel">
-    <div class="sec-head">
+  <section class="report-exhibit" id="h-panel" aria-labelledby="title-panel" tabindex="-1">
+    <div class="sec-head exhibit-heading">
       <span class="eyebrow">Exhibit 7</span>
-      <h2 id="h-panel">The same people, years apart</h2>
-      <p>Some posters come back. 274 people gave their own net worth at least twice, a year or more apart and defined the same way each time, over a median of 2.6 years. Each dot is one person: net worth at their first report, and how fast it grew by their last, after inflation. The dashed line is the median S&amp;P 500 return over the same dates, with dividends reinvested and after inflation. The median person's net worth grew 15.5% a year in real terms, against 11.3% for the index, and ended 1.5 times larger. 12% ended lower in real terms.</p>
+      <h2 id="title-panel">The same people, years apart</h2>
     </div>
+    <p class="exhibit-intro">Some posters come back. 274 people gave their own net worth at least twice, a year or more apart and defined the same way each time, over a median of 2.6 years. Each dot is one person: net worth at their first report, and how fast it grew by their last, after inflation. The dashed line is the median S&amp;P 500 return over the same dates, with dividends reinvested and after inflation. The median person's net worth grew 15.5% a year in real terms, against 11.3% for the index, and ended 1.5 times larger. 12% ended lower in real terms.</p>
     <div class="ledger">
       <div><span class="fig" id="p-g">–</span><span class="lab">Median real growth in net worth per year</span></div>
       <div><span class="fig" id="p-m">–</span><span class="lab">S&amp;P 500 real total return per year over the same dates</span></div>
       <div><span class="fig" id="p-beat">–</span><span class="lab">Share whose net worth grew faster than the index</span></div>
       <div><span class="fig" id="p-x">–</span><span class="lab">Median multiple of net worth, first report to last</span></div>
     </div>
-    <div class="exhibit">
+    <div class="view-set" data-chart="growth" data-default-view="points" data-chart-title="Growth by starting net worth">
+    <div class="exhibit" data-chart-view="points">
       <div class="exhibit-cap">
         <div class="legend">
           <span class="legend-item"><span class="legend-dot" style="background:var(--s1)"></span>Still working</span>
@@ -572,7 +633,11 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       </div>
       <div id="panel-chart"></div>
     </div>
-    <div class="exhibit">
+    <div class="exhibit" data-chart-view="bands" hidden>
+      <div class="exhibit-cap"><span class="eyebrow">Real annual growth by starting net worth</span><span class="small muted">Line = median, bar = middle half</span></div>
+      <div class="hb asset-ranges" id="panel-ranges" aria-hidden="true"></div>
+    </div>
+    <div class="exhibit" data-chart-view="table" hidden>
       <div class="exhibit-cap"><span class="eyebrow">Growth by starting net worth</span><span class="small muted">Real, per year, first report to last</span></div>
       <div class="table-wrap">
         <table id="panel-table">
@@ -580,6 +645,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
           <tbody></tbody>
         </table>
       </div>
+    </div>
     </div>
     <div class="exhibit">
       <div class="exhibit-cap"><span class="eyebrow">Where the growth came from</span><span class="small muted">Per year, as a share of average net worth over each pair of reports</span></div>
@@ -603,12 +669,12 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
   </section>
 
 
-  <section aria-labelledby="h-chubby">
-    <div class="sec-head">
+  <section class="report-exhibit" id="h-chubby" aria-labelledby="title-chubby" tabindex="-1">
+    <div class="sec-head exhibit-heading">
       <span class="eyebrow">Exhibit 8</span>
-      <h2 id="h-chubby">Next door on r/ChubbyFIRE</h2>
-      <p>r/ChubbyFIRE is the neighbouring forum for people aiming at a comfortable retirement somewhere between lean and fat. Its sample includes {{COUNT_CHUBBY_ALL}} households, with {{COUNT_CHUBBY_PAIRED}} reporting both net worth and annual spending in 2026 dollars. Accounts appear in at most one sample. Most Chubby posters report between $3M and $10M, so that is where the comparison is clearest. In the original sample, only 12 reported more than $10M and none reported more than $20M.</p>
+      <h2 id="title-chubby">Next door on r/ChubbyFIRE</h2>
     </div>
+    <p class="exhibit-intro">r/ChubbyFIRE is the neighbouring forum for people aiming at a comfortable retirement somewhere between lean and fat. Its sample includes {{COUNT_CHUBBY_ALL}} households, with {{COUNT_CHUBBY_PAIRED}} reporting both net worth and annual spending in 2026 dollars. Accounts appear in at most one sample. Most Chubby posters report between $3M and $10M, so that is where the comparison is clearest. In the original sample, only 12 reported more than $10M and none reported more than $20M.</p>
     <p class="empty" id="chubby-verification" hidden>The comparison requires both forums. The verification filter uses r/fatFIRE flair.</p>
     <div id="chubby-results">
     <div class="ledger">
@@ -617,7 +683,18 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       <div><span class="fig" id="c-sp">–</span><span class="lab">Their median annual spend</span></div>
       <div><span class="fig" id="c-gap">–</span><span class="lab">Spend against r/fatFIRE households with the same net worth</span></div>
     </div>
-    <div class="exhibit">
+    <div class="view-set" data-chart="chubby" data-default-view="bands" data-chart-title="Spending across both forums">
+    <div class="exhibit" data-chart-view="points" hidden>
+      <div class="exhibit-cap">
+        <div class="legend">
+          <span class="legend-item"><span class="legend-dot" style="background:var(--s1)"></span>r/fatFIRE</span>
+          <span class="legend-item"><span class="legend-dot" style="background:var(--s3)"></span>r/ChubbyFIRE</span>
+        </div>
+        <span class="small muted">Annual spend, log scale</span>
+      </div>
+      <div class="point-plot" id="chubby-points"></div>
+    </div>
+    <div class="exhibit" data-chart-view="bands">
       <div class="exhibit-cap">
         <div class="legend">
           <span class="legend-item"><span class="legend-med"></span>r/fatFIRE median</span>
@@ -628,7 +705,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       </div>
       <div id="chubby-chart"></div>
     </div>
-    <div class="exhibit">
+    <div class="exhibit" data-chart-view="table" hidden>
       <div class="exhibit-cap"><span class="eyebrow">Spend by net-worth band, two forums</span><span class="small muted">Median $/yr and middle half</span></div>
       <div class="table-wrap">
         <table id="chubby-table">
@@ -636,8 +713,10 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
           <tbody></tbody>
         </table>
       </div>
-      <p class="small muted" id="c-fit"></p>
     </div>
+    <p class="compare-note" id="chubby-comparison" hidden></p>
+    </div>
+      <p class="small muted" id="c-fit"></p>
     </div>
     <ol class="findings">
       <li><span><strong>At the same net worth, Chubby posters spend about 13% less.</strong> Allowing for household type and work status, an r/ChubbyFIRE household spends about 13% less than an r/fatFIRE household with the same net worth (95% range 9–17%). The gap is small below $5M, about 5%, and wider at $5–10M, where the medians are $174K against $203K. The 12 Chubby posters above $10M spend a median $185K, against $282K on r/fatFIRE.</span></li>
@@ -647,27 +726,34 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     <p class="small muted">Both forums are self-selected, and people may pitch their numbers differently to each audience. Most Chubby posts date from 2023 on, because the forum was small before 2021, while the r/fatFIRE sample reaches back to 2016; restricting both forums to posts from 2023 on gives a similar gap, about 15%.</p>
   </section>
 
-  <section aria-labelledby="h-age">
-    <div class="sec-head">
+  <section class="report-exhibit" id="h-age" aria-labelledby="title-age" tabindex="-1">
+    <div class="sec-head exhibit-heading">
       <span class="eyebrow">Exhibit 9</span>
-      <h2 id="h-age">Age, income and net worth</h2>
-      <p>In the original 2,188-household sample, 1,540 gave the author's age and 845 of those gave both income and net worth as well. Each dot plots age when posting against net worth for one household, coloured by household income. The squares mark the median net worth in each age band. Net worth climbs steadily with age until about 50 and then levels off near $10M, while income peaks in the early 40s.</p>
+      <h2 id="title-age">Age, income and net worth</h2>
     </div>
+    <p class="exhibit-intro">In the original 2,188-household sample, 1,540 gave the author's age and 845 of those gave both income and net worth as well. Each dot plots age when posting against net worth for one household, coloured by household income. The squares mark the median net worth in each age band. Net worth climbs steadily with age until about 50 and then levels off near $10M, while income peaks in the early 40s.</p>
     <div class="ledger">
       <div><span class="fig" id="a-age">–</span><span class="lab">Median age when posting</span></div>
       <div><span class="fig" id="a-gr">–</span><span class="lab">More net worth for each extra year of age, at the same income (working households)</span></div>
       <div><span class="fig" id="a-mult">–</span><span class="lab">Median net worth as a multiple of annual income (working households)</span></div>
       <div><span class="fig" id="a-paw">–</span><span class="lab">Median net worth against the <i>Millionaire Next Door</i> benchmark, age × income ÷ 10</span></div>
     </div>
-    <div class="exhibit">
+    <div class="view-set" data-chart="age" data-default-view="points" data-chart-title="Net worth by age">
+    <div class="age-income-filters" id="age-income-filters" role="group" aria-labelledby="age-income-filter-label">
+      <span class="small muted" id="age-income-filter-label">Show income bands</span>
+    </div>
+    <div class="exhibit" data-chart-view="points">
       <div class="exhibit-cap">
-        <div class="legend" id="age-legend"></div>
+        <div class="legend"><span class="legend-item"><span class="legend-med"></span>Age-band median, bar = middle half</span></div>
         <span class="small muted">Hover a dot for that household</span>
       </div>
       <div id="age-chart"></div>
-      <p class="compare-note" id="age-comparison" hidden></p>
     </div>
-    <div class="exhibit">
+    <div class="exhibit" data-chart-view="bands" hidden>
+      <div class="exhibit-cap"><span class="eyebrow">Net worth by age band</span><span class="small muted">Line = median, bar = middle half</span></div>
+      <div class="hb asset-ranges" id="age-ranges" aria-hidden="true"></div>
+    </div>
+    <div class="exhibit" data-chart-view="table" hidden>
       <div class="exhibit-cap"><span class="eyebrow">By age</span><span class="small muted">Income and the multiple use working households that gave both</span></div>
       <div class="table-wrap">
         <table id="age-table">
@@ -675,8 +761,10 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
           <tbody></tbody>
         </table>
       </div>
-      <p class="small muted" id="a-fit"></p>
     </div>
+      <p class="compare-note" id="age-comparison" hidden></p>
+    </div>
+      <p class="small muted" id="a-fit"></p>
     <div class="exhibit">
       <div class="exhibit-cap"><span class="eyebrow">The same people, years apart, by age</span><span class="small muted">Repeat posters from Exhibit 7 · real growth per year, first report to last</span></div>
       <div class="table-wrap">
@@ -698,12 +786,12 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     <p class="small muted">Comparing people of different ages is not the same as following one person, which is why the repeat posters are shown separately. Their ages come from their own posts or survey records, adjusted to the date of the first report, and only 29 are over 50. Posters over 50 are mostly retirees who still read the forum, and only 16 are 60 or older. Income is pre-tax household income as stated, and many retirees don't give one.</p>
   </section>
 
-  <section aria-labelledby="h-investable">
-    <div class="sec-head">
+  <section class="report-exhibit" id="h-investable" aria-labelledby="title-investable" tabindex="-1">
+    <div class="sec-head exhibit-heading">
       <span class="eyebrow">Exhibit 10</span>
-      <h2 id="h-investable">How much of net worth is investable?</h2>
-      <p>For households that reported both balances, we compared total net worth with cash, tradable investments and retirement accounts. Home equity and private holdings can leave a wide gap. The spending ratios use the same budgets with each denominator. See <a href="#h-primary-home">primary-home value by net worth</a> for the market value of the home itself.</p>
+      <h2 id="title-investable">How much of net worth is investable?</h2>
     </div>
+    <p class="exhibit-intro">For households that reported both balances, we compared total net worth with cash, tradable investments and retirement accounts. Home equity and private holdings can leave a wide gap. The spending ratios use the same budgets with each denominator. See <a href="#h-primary-home">primary-home value by net worth</a> for the market value of the home itself.</p>
     <div class="ledger">
       <div><span class="fig" id="asset-n">–</span><span class="lab">Households with both balances</span></div>
       <div><span class="fig" id="asset-share">–</span><span class="lab">Median investable share of net worth</span></div>
@@ -711,12 +799,15 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       <div><span class="fig" id="asset-spend-investable">–</span><span class="lab">Median annual spend ÷ investable assets</span></div>
     </div>
     <p class="small muted" id="asset-near-ten"></p>
-    <div class="exhibit">
+    <div class="view-set" data-chart="assets" data-default-view="bands" data-chart-title="Investable share by net worth">
+    <div class="exhibit" data-chart-view="points" hidden>
+      <div class="point-plot" id="asset-chart"></div>
+    </div>
+    <div class="exhibit" data-chart-view="bands">
       <div class="exhibit-cap"><span class="eyebrow">Investable share by total net worth</span><span class="small muted">Line = median, bar = middle half</span></div>
       <div class="hb asset-ranges" id="asset-ranges" aria-hidden="true"></div>
-      <p class="compare-note" id="asset-comparison" hidden></p>
     </div>
-    <div class="exhibit">
+    <div class="exhibit" data-chart-view="table" hidden>
       <div class="exhibit-cap"><span class="eyebrow">Assets and spending by total net worth</span><span class="small muted" id="asset-budget-count"></span></div>
       <div class="table-wrap">
         <table id="asset-table" aria-label="Investable assets and annual spending by total net worth">
@@ -724,8 +815,10 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
           <tbody></tbody>
         </table>
       </div>
-      <p id="asset-fit" class="small muted" hidden></p>
     </div>
+    <p class="compare-note" id="asset-comparison" hidden></p>
+    </div>
+    <p id="asset-fit" class="small muted" hidden></p>
     <div class="exhibit">
       <div class="exhibit-cap"><span class="eyebrow">What makes up the gap?</span><span class="small muted">Among households that gave a value for each asset</span></div>
       <div class="table-wrap">
@@ -739,37 +832,44 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     <p class="small muted">The sample is self-selected. Medians and ranges are shown for groups of at least five households. Retirement accounts can have access restrictions, and the amounts reflect taxes and liabilities only where the source accounts for them.</p>
   </section>
 
-  <section aria-labelledby="h-primary-home">
-    <div class="sec-head">
+  <section class="report-exhibit" id="h-primary-home" aria-labelledby="title-primary-home" tabindex="-1">
+    <div class="sec-head exhibit-heading">
       <span class="eyebrow">Exhibit 11</span>
-      <h2 id="h-primary-home">Primary-home value by net worth</h2>
-      <p>How expensive a home do people own at different levels of wealth? Home value is the current market value they reported, before mortgage debt. Total net worth includes their home equity after the mortgage.</p>
+      <h2 id="title-primary-home">Primary-home value by net worth</h2>
     </div>
+    <p class="exhibit-intro">How expensive a home do people own at different levels of wealth? Home value is the current market value they reported, before mortgage debt. Total net worth includes their home equity after the mortgage.</p>
     <div class="ledger">
       <div><span class="fig" id="home-n">–</span><span class="lab">Homeowners who gave both figures</span></div>
       <div><span class="fig" id="home-median">–</span><span class="lab">Median primary-home value</span></div>
       <div><span class="fig" id="home-share">–</span><span class="lab">Median home value ÷ net worth</span></div>
       <div><span class="fig" id="home-doubling">–</span><span class="lab">Change in home value associated with twice the net worth</span></div>
     </div>
-    <div class="exhibit">
+    <div class="view-set" data-chart="home" data-default-view="points" data-chart-title="Primary-home value by net worth">
+    <div class="exhibit" data-chart-view="points">
+      <div class="point-plot" id="home-chart"></div>
+    </div>
+    <div class="exhibit" data-chart-view="bands" hidden>
       <div class="exhibit-cap"><span class="eyebrow">Primary-home value by total net worth</span><span class="small muted">Line = median, bar = middle half</span></div>
       <div class="hb asset-ranges" id="home-ranges" aria-hidden="true"></div>
-      <p class="compare-note" id="home-comparison" hidden></p>
+    </div>
+    <div class="exhibit" data-chart-view="table" hidden>
       <div class="table-wrap">
         <table id="home-table" aria-label="Primary-home market values by total net worth">
           <thead><tr><th scope="col">Total net worth</th><th scope="col" class="num">Homeowners</th><th scope="col" class="num">Median home value</th><th scope="col" class="num">Middle half</th><th scope="col" class="num">Home value ÷ net worth<small>median</small></th></tr></thead>
           <tbody></tbody>
         </table>
       </div>
-      <p class="small muted" id="home-fit" hidden></p>
     </div>
+    <p class="compare-note" id="home-comparison" hidden></p>
+    </div>
+    <p class="small muted" id="home-fit" hidden></p>
     <p class="small muted">The sample covers owners who gave a value for their main home. All amounts are in 2026 dollars. Medians and ranges require at least five homes per band.</p>
   </section>
 
-<section aria-labelledby="h-method" class="method">
-    <div class="sec-head">
+<section id="h-method" aria-labelledby="title-method" class="method" tabindex="-1">
+    <div class="sec-head exhibit-heading">
       <span class="eyebrow">Method</span>
-      <h2 id="h-method">How this was put together, and what to distrust</h2>
+      <h2 id="title-method">How this was put together, and what to distrust</h2>
     </div>
     <ul>
       <li><strong>Original source.</strong> r/fatFIRE posts and comments from the Arctic Shift Reddit archive, since Reddit blocks scripted access. I downloaded all 37,413 posts since 2016 and used: every post from 2016–2021 and a random 1,700 of the 2,439 from 2022 onward that mention both a net worth and a spending figure; comments mentioning both "NW" and "spend" from November 2024 to October 2026; and every comment in 61 threads that ask people what they spend, plus 77 threads about luxury spending, including the "$20–30M NW" thread that prompted this.</li>
@@ -799,6 +899,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     <a href="https://github.com/matthewlloyd/fatfire-spending-survey">Source and method on GitHub</a>
   </footer>
 </div>
+
 
 <script>window.DATA = {{DATA}};</script>
 <script>window.PANEL = {{PANEL}};</script>
@@ -858,7 +959,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
   const NW_BANDS = [[0, 3, "<$3M"], [3, 5, "$3–5M"], [5, 10, "$5–10M"], [10, 20, "$10–20M"], [20, 50, "$20–50M"], [50, Infinity, "$50M+"]];
   const SP_BANDS = [[0, 150, "<$150K"], [150, 250, "$150–250K"], [250, 400, "$250–400K"], [400, 600, "$400–600K"], [600, 1000, "$600K–1M"], [1000, Infinity, "$1M+"]];
   const INC_BANDS = [[0, 300, "<$300K"], [300, 600, "$300–600K"], [600, 1200, "$600K–1.2M"], [1200, Infinity, "$1.2M+"]];
-  const CAT_BANDS = [[0, 5, "<$5M"], [5, 10, "$5–10M"], [10, 20, "$10–20M"], [20, 1e9, "$20M+"]];
+  const CAT_BANDS = [[0, 5, "<$5M"], [5, 10, "$5–10M"], [10, 20, "$10–20M"], [20, Infinity, "$20M+"]];
   const bandOf = (v, bands) => (bands.find(([lo, hi]) => v >= lo && v < hi) || [])[2];
   const CATS = [["housing", "Housing"], ["travel", "Travel"], ["kids", "Kids & school"], ["staff", "Household staff"], ["food", "Food & dining"],
     ["healthcare", "Health care"], ["cars", "Cars"], ["charity", "Charity"], ["personal", "Personal & shopping"]];
@@ -898,6 +999,24 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     h("span", null, text, node);
   }
 
+  function youBadge(label) {
+    label.append(" ");
+    return h("span", "you-badge", "You", label);
+  }
+
+  function tableBandHeader(row, label, ownBand, scope = "row") {
+    const heading = h("th", scope === "col" ? "num" : null, label, row);
+    heading.scope = scope;
+    if (label === ownBand) youBadge(heading);
+    return heading;
+  }
+
+  function includeOwnBand(rows, bands, ownBand) {
+    if (!ownBand || rows.some((row) => row.band === ownBand)) return rows;
+    return bands.flatMap(([, , band]) => rows.find((row) => row.band === band) ??
+      (band === ownBand ? { band, n: 0 } : []));
+  }
+
   function comparisonPoint(svg, x, y, width, text) {
     const point = el("g", { "data-comparison-marker": "", "aria-label": text, role: "img" }, svg);
     el("title", {}, point).textContent = text;
@@ -912,17 +1031,171 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     }, point).textContent = "You";
   }
 
-  function logLimits(low, high, point) {
-    return [
-      point > 0 && point < low ? 10 ** Math.floor(Math.log10(point)) : low,
-      point > high ? 10 ** Math.ceil(Math.log10(point)) : high,
-    ];
+  const chartCounts = new Map();
+  const chartViewNames = [["points", "Points"], ["bands", "Bands"], ["table", "Table"]];
+  function configureChartViews() {
+    document.querySelectorAll("[data-chart][data-default-view]").forEach((set) => {
+      const bar = h("div", "chart-viewbar", null, set);
+      const nav = h("div", "chart-view-buttons", null, bar);
+      nav.setAttribute("role", "group");
+      nav.setAttribute("aria-label", `View for ${set.dataset.chartTitle}`);
+      const count = h("span", "small muted", null, bar);
+      count.setAttribute("data-chart-sample", "");
+      chartCounts.set(set.dataset.chart, count);
+      set.prepend(bar);
+      const panes = [...set.querySelectorAll(":scope > [data-chart-view]")];
+      panes.forEach((pane) => { pane.id = `view-${set.dataset.chart}-${pane.dataset.chartView}`; });
+      const selectView = (view) => {
+        panes.forEach((pane) => { pane.hidden = pane.dataset.chartView !== view; });
+        nav.querySelectorAll("button").forEach((b) => {
+          b.setAttribute("aria-pressed", String(b.dataset.viewChoice === view));
+        });
+      };
+      for (const [key, label] of chartViewNames) {
+        const button = h("button", null, label, nav);
+        button.type = "button";
+        button.dataset.viewChoice = key;
+        button.setAttribute("aria-controls", `view-${set.dataset.chart}-${key}`);
+        button.addEventListener("click", () => { selectView(key); render(); });
+      }
+      selectView(set.dataset.defaultView);
+    });
   }
 
-  function extendedTicks(ticks, limits, low, high) {
-    return [...new Set([
-      ...(limits[0] < low ? [limits[0]] : []), ...ticks, ...(limits[1] > high ? [limits[1]] : []),
-    ])];
+  function chartSample(chart, n, description = `${fmtN(n)} households`) {
+    const count = chartCounts.get(chart);
+    count.textContent = description;
+    count.dataset.count = n;
+  }
+
+  function bandSummary(rows, bands, x, y) {
+    return bands.map(([low, high, label]) => {
+      const group = rows.filter((r) => low <= x(r) && x(r) < high);
+      const values = group.map(y);
+      return { label, count: group.length, x: med(group.map(x)), median: med(values),
+        lower: quant(values, 0.25), upper: quant(values, 0.75) };
+    });
+  }
+
+  const dollarLabel = (value) => plotMoney(value, 1e6);
+  const spendLabel = (value) => plotMoney(value, 1e3);
+  const shareLabel = (value) => pct(value, 0);
+
+  function wealthAxis(title = "Net worth") {
+    return { title, log: true, low: 0.3, high: 100, format: dollarLabel };
+  }
+
+  function pointScale(values, axis) {
+    const low = Math.min(axis.low, ...values);
+    const high = Math.max(axis.high, ...values);
+    const ticks = [];
+    if (axis.log) {
+      for (let p = Math.floor(Math.log10(low)); p <= Math.ceil(Math.log10(high)); p++) {
+        for (const factor of [1, 2, 5]) {
+          const value = factor * 10 ** p;
+          if (value >= low && value <= high) ticks.push(value);
+        }
+      }
+    } else {
+      const size = (high - low) / 6;
+      const magnitude = 10 ** Math.floor(Math.log10(size));
+      const step = axis.step ?? Math.ceil(size / magnitude) * magnitude;
+      for (let i = Math.ceil(low / step); i <= Math.floor(high / step); i++) ticks.push(i * step);
+    }
+    const transform = axis.log ? Math.log10 : (value) => value;
+    const start = transform(low), span = transform(high) - start;
+    return { low, high, ticks, at: (value) => (transform(value) - start) / span };
+  }
+
+  function pointPlot(id, points, { x, y, own, xGuide, bands = [], reference }) {
+    const root = document.getElementById(id);
+    root.replaceChildren();
+    if (root.closest("[hidden]")) return;
+    if (!points.length && !own && !xGuide) return empty(root, "No paired observations match these filters.");
+    const included = own ? [...points, own] : points;
+    const xValues = included.map((r) => r.x);
+    if (xGuide) xValues.push(xGuide.value);
+    const xs = pointScale(xValues, x);
+    const ys = pointScale(included.map((r) => r.y), y);
+    const W = Math.max(160, root.clientWidth), H = Math.min(510, Math.max(300, W * 0.57));
+    const m = { l: W < 480 ? 67 : 72, r: 20, t: 16, b: 43 };
+    const X = (value) => m.l + xs.at(value) * (W - m.l - m.r);
+    const Y = (value) => H - m.b - ys.at(value) * (H - m.t - m.b);
+    const grid = css("--grid"), ink = css("--ink"), surface = css("--surface");
+    const caption = (axis) => axis.title + (axis.log ? " (log scale)" : "");
+    const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img",
+      "aria-label": `${caption(y)} vs ${caption(x)}. ${fmtN(points.length)} observations.` }, root);
+    let previous = -Infinity;
+    for (const tick of xs.ticks) {
+      const at = X(tick);
+      if (at - previous < (W < 480 ? 42 : 58)) continue;
+      el("line", { x1: at, x2: at, y1: m.t, y2: H - m.b, stroke: grid }, svg);
+      el("text", { x: at, y: H - m.b + 17, "text-anchor": "middle", class: "tick" }, svg).textContent = x.format(tick);
+      previous = at;
+    }
+    previous = Infinity;
+    for (const tick of ys.ticks) {
+      const at = Y(tick);
+      if (previous - at < 20) continue;
+      el("line", { x1: m.l, x2: W - m.r, y1: at, y2: at, stroke: grid }, svg);
+      el("text", { x: m.l - 7, y: at + 4, "text-anchor": "end", class: "tick" }, svg).textContent = y.format(tick);
+      previous = at;
+    }
+    el("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, stroke: css("--axis") }, svg);
+    el("text", { x: (m.l + W - m.r) / 2, y: H - 7, "text-anchor": "middle", class: "axis-title" }, svg).textContent = caption(x);
+    const centerY = (m.t + H - m.b) / 2;
+    el("text", { x: 14, y: centerY, "text-anchor": "middle", class: "axis-title", transform: `rotate(-90 14 ${centerY})` }, svg).textContent = caption(y);
+    if (reference) {
+      const clipId = id + "-clip";
+      const clip = el("clipPath", { id: clipId }, el("defs", {}, svg));
+      el("rect", { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b }, clip);
+      const layer = el("g", { "clip-path": `url(#${clipId})` }, svg);
+      reference({ layer, X, Y, xs, ys, W });
+    }
+    const radius = points.length > 500 ? 3.4 : 4.3;
+    const defaultColor = css("--s1");
+    const dots = points.map((r) => {
+      const cx = X(r.x), cy = Y(r.y);
+      el("circle", { cx, cy, r: radius, fill: r.color ?? defaultColor, stroke: surface,
+        "stroke-width": 1, "fill-opacity": points.length > 500 ? 0.62 : 0.8, "data-survey-point": "" }, svg);
+      return { cx, cy, r };
+    });
+    bands.filter((r) => r.count >= MIN_ASSET_GROUP).forEach((r) => {
+      const cx = X(r.x);
+      el("line", { x1: cx, x2: cx, y1: Y(r.lower), y2: Y(r.upper), stroke: ink, "stroke-width": 2.5 }, svg);
+      el("rect", { x: cx - 5.5, y: Y(r.median) - 5.5, width: 11, height: 11, rx: 2, fill: ink, stroke: surface, "stroke-width": 1.5 }, svg);
+    });
+    const hit = el("rect", { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: "transparent" }, svg);
+    let ring;
+    const clear = () => { ring?.remove(); ring = null; hideTip(); };
+    const hover = (event) => {
+      const rect = svg.getBoundingClientRect();
+      const px = (event.clientX - rect.left) * W / rect.width;
+      const py = (event.clientY - rect.top) * H / rect.height;
+      let seen = null, distance = 24 ** 2;
+      for (const dot of dots) {
+        const d = (dot.cx - px) ** 2 + (dot.cy - py) ** 2;
+        if (d < distance) { distance = d; seen = dot; }
+      }
+      clear();
+      if (!seen) return;
+      ring = el("circle", { cx: seen.cx, cy: seen.cy, r: radius + 3, fill: "none", stroke: ink, "stroke-width": 1.5, "pointer-events": "none" }, svg);
+      showTip(event, seen.r.tip ?? [[x.format(seen.r.x), x.title], [y.format(seen.r.y), y.title]]);
+    };
+    hit.addEventListener("pointermove", hover);
+    hit.addEventListener("click", hover);
+    hit.addEventListener("pointerleave", clear);
+    if (own) comparisonPoint(svg, X(own.x), Y(own.y), W, own.text);
+    if (xGuide) {
+      const at = X(xGuide.value);
+      const guide = el("g", { "data-comparison-marker": "", "data-comparison-guide": "net-worth",
+        "aria-label": xGuide.text, role: "img", "pointer-events": "none" }, svg);
+      el("line", { x1: at, x2: at, y1: m.t, y2: H - m.b, stroke: css("--compare"),
+        "stroke-width": 2, "stroke-dasharray": "5 4" }, guide);
+      const onRight = at > W - 62;
+      el("text", { x: at + (onRight ? -8 : 8), y: m.t + 12, "text-anchor": onRight ? "end" : "start",
+        class: "compare-plot-label" }, guide).textContent = "You";
+    }
   }
 
   function compute(recs) {
@@ -1023,90 +1296,53 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     });
   }
 
+  const spendingAxis = { title: "Annual household spending", log: true, low: 20, high: 2000, format: spendLabel };
+  const workColor = (work) => work === "working" ? "var(--s1)" : work === "retired" ? "var(--s2)" : "var(--deemph)";
+
   function scatter(S) {
-    const root = document.getElementById("scatter"); if (!root) return;
-    const own = comparisonAxes(comparison.nw, comparison.sp);
-    const wealthLimits = logLimits(0.5, 120, own ? comparison.nw : null);
-    const spendLimits = logLimits(30, 3000, own ? comparison.sp : null);
-    const matches = S.both.filter((p) => p.nw >= wealthLimits[0] && p.nw <= wealthLimits[1] && p.sp >= spendLimits[0] && p.sp <= spendLimits[1]);
-    const pts = matches.length >= 5 ? matches : [];
-    const ownText = own ? `Your ${comparisonMoney.format(comparison.sp * 1000)} annual spending is ${pct(wr(comparison))} of your ${comparisonMoney.format(comparison.nw * 1000000)} net worth.` : "";
-    comparisonNote("scatter-comparison", ownText + (own && !pts.length ? " Too few selected households to draw survey points." : ""));
-    if (!pts.length && !own) return empty(root);
-    root.replaceChildren();
-    const W = Math.max(150, root.clientWidth), H = Math.min(560, Math.max(330, W * 0.62));
-    const m = { l: W < 480 ? 68 : 56, r: 16, t: 14, b: 44 };
-    const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": "Annual spend against net worth, log scales" }, root);
-    const [x0, x1] = wealthLimits.map(Math.log10), [y0, y1] = spendLimits.map(Math.log10);
-    const X = (nw) => m.l + ((Math.log10(nw) - x0) / (x1 - x0)) * (W - m.l - m.r);
-    const Y = (k) => H - m.b - ((Math.log10(k) - y0) / (y1 - y0)) * (H - m.t - m.b);
-    const grid = css("--grid"), axis = css("--axis"), ink = css("--ink"), surf = css("--surface");
-    extendedTicks([0.5, 1, 2, 5, 10, 20, 50, 100], wealthLimits, 0.5, 120).forEach((t) => {
-      el("line", { x1: X(t), x2: X(t), y1: m.t, y2: H - m.b, stroke: grid, "stroke-width": 1 }, svg);
-      if (W < 480 && (t === 0.5 || t === 2 || t === 20)) return;
-      el("text", { x: X(t), y: H - m.b + 18, "text-anchor": "middle", class: "tick" }, svg).textContent = plotMoney(t, 1e6);
+    chartSample("spending", S.both.length);
+    const groups = bandSummary(S.both, NW_BANDS, (r) => r.nw, (r) => r.sp);
+    const hasFigures = comparison.nw > 0 && comparison.sp != null;
+    const text = hasFigures ? `Your ${comparisonMoney.format(comparison.sp * 1000)} annual spending is ${pct(wr(comparison))} of your ${comparisonMoney.format(comparison.nw * 1000000)} net worth.` : "";
+    const own = comparisonAxes(comparison.nw, comparison.sp) ? { x: comparison.nw, y: comparison.sp, text } : null;
+    comparisonNote("scatter-comparison", text);
+    const marker = hasFigures ? { label: comparisonBand(comparison.nw, NW_BANDS), value: comparison.sp } : null;
+    rangeBars("spending-ranges", groups, rangeTicks(groups, marker, 50), spendLabel, marker);
+
+    const points = S.both.map((r) => ({
+      x: r.nw, y: r.sp, color: workColor(r.work),
+      tip: [[`${fmtM(r.nw)} net worth`, `${fmtK(r.sp)}/yr · ${pct(wr(r))} of net worth`],
+        [null, [r.work, r.hh, r.col, r.age ? "age " + r.age : null, r.date, r.verified ? "Verified by Mods" : null].filter(Boolean).join(" · ")],
+        [null, r.sum || ""]],
+    }));
+    pointPlot("scatter", points, {
+      x: wealthAxis(), y: spendingAxis, own, bands: groups,
+      reference: ({ layer, X, Y, xs, ys, W }) => {
+        for (const rate of [1, 2, 4, 8]) {
+          const spend = (nw) => nw * 10 * rate;
+          el("line", { x1: X(xs.low), y1: Y(spend(xs.low)), x2: X(xs.high), y2: Y(spend(xs.high)), stroke: css("--axis") }, layer);
+          const nw = Math.min(xs.high * 0.78, ys.high / (10 * rate) * 0.83);
+          el("text", { x: X(nw), y: Y(spend(nw)) - 5, "text-anchor": "middle", class: "guide-label" }, layer).textContent = W < 480 ? rate + "%" : rate + "% of NW";
+        }
+      },
     });
-    extendedTicks([50, 100, 200, 500, 1000, 2000], spendLimits, 30, 3000).forEach((t) => {
-      el("line", { x1: m.l, x2: W - m.r, y1: Y(t), y2: Y(t), stroke: grid, "stroke-width": 1 }, svg);
-      el("text", { x: m.l - 8, y: Y(t) + 4, "text-anchor": "end", class: "tick" }, svg).textContent = plotMoney(t, 1e3);
-    });
-    el("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, stroke: axis, "stroke-width": 1 }, svg);
-    el("text", { x: (m.l + W - m.r) / 2, y: H - 6, "text-anchor": "middle", class: "axis-title" }, svg).textContent = "Net worth (log scale)";
-    const cy = (m.t + H - m.b) / 2;
-    el("text", { x: 14, y: cy, "text-anchor": "middle", class: "axis-title", transform: `rotate(-90 14 ${cy})` }, svg).textContent = "Annual spend (log scale)";
-    const clip = el("clipPath", { id: "plotclip" }, el("defs", {}, svg));
-    el("rect", { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b }, clip);
-    const g = el("g", { "clip-path": "url(#plotclip)" }, svg);
-    [[1, "1%"], [2, "2%"], [4, "4%"], [8, "8%"]].forEach(([r, lab]) => {
-      const [lo, hi] = wealthLimits;
-      el("line", { x1: X(lo), y1: Y(lo * 10 * r), x2: X(hi), y2: Y(hi * 10 * r), stroke: axis, "stroke-width": 1 }, g);
-      const nwL = Math.min(hi * 95 / 120, (spendLimits[1] / (10 * r)) * 0.8);
-      el("text", { x: X(nwL), y: Y(nwL * 10 * r) - 6, "text-anchor": "middle", class: "guide-label" }, g).textContent = W < 480 ? lab : lab + " of NW";
-    });
-    const colors = { working: css("--s1"), retired: css("--s2") }, other = css("--deemph");
-    const order = (p) => (p.work === "working" ? 1 : p.work === "retired" ? 2 : 0);
-    const dots = [...pts].sort((a, b) => order(a) - order(b)).map((p) => {
-      const c = colors[p.work] || other, cx = X(p.nw), cyy = Y(p.sp);
-      el("circle", { cx, cy: cyy, r: 4.5, fill: c, stroke: surf, "stroke-width": 1.5, "fill-opacity": 0.85 }, g);
-      return { p, cx, cy: cyy, c };
-    });
-    S.byNW.forEach((b) => {
-      const inBand = pts.filter((p) => bandOf(p.nw, NW_BANDS) === b.band).map((p) => p.nw);
-      if (inBand.length < 3) return;
-      const cx = X(med(inBand));
-      el("line", { x1: cx, x2: cx, y1: Y(b.sp25), y2: Y(b.sp75), stroke: ink, "stroke-width": 3, "stroke-linecap": "round" }, svg);
-      el("rect", { x: cx - 7, y: Y(b.spMed) - 7, width: 14, height: 14, rx: 2, fill: ink, stroke: surf, "stroke-width": 2 }, svg);
-    });
-    const hit = el("rect", { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: "transparent" }, svg);
-    let ring = null;
-    hit.addEventListener("pointermove", (e) => {
-      const rect = svg.getBoundingClientRect(), sx = W / rect.width;
-      const px = (e.clientX - rect.left) * sx, py = (e.clientY - rect.top) * sx;
-      let best = null, bd = 30 * 30;
-      dots.forEach((d) => { const dd = (d.cx - px) ** 2 + (d.cy - py) ** 2; if (dd < bd) { bd = dd; best = d; } });
-      if (ring) { ring.remove(); ring = null; }
-      if (!best) return hideTip();
-      ring = el("circle", { cx: best.cx, cy: best.cy, r: 8, fill: "none", stroke: ink, "stroke-width": 2 }, svg);
-      const p = best.p;
-      showTip(e, [[`${fmtM(p.nw)} NW · ${fmtK(p.sp)}/yr`, `${pct(wr(p))} of NW`, best.c],
-        [null, [p.work, p.hh, p.col, p.age ? "age " + p.age : null, p.date, p.verified ? "Verified by Mods" : null].filter(Boolean).join(" · ")], [null, p.sum || ""]]);
-    });
-    hit.addEventListener("pointerleave", () => { hideTip(); if (ring) { ring.remove(); ring = null; } });
-    if (own) comparisonPoint(svg, X(comparison.nw), Y(comparison.sp), W, ownText);
   }
 
   function bandTable(S) {
     const tb = document.querySelector("#band-table tbody"); if (!tb) return;
+    const ownBand = comparisonBand(comparison.nw, NW_BANDS);
+    const rows = includeOwnBand(S.byNW, NW_BANDS, ownBand);
     tb.replaceChildren();
-    if (!S.byNW.length) { const td = h("td", "muted", "No households match.", h("tr", null, null, tb)); td.colSpan = 6; return; }
-    S.byNW.forEach((b) => {
+    if (!rows.length) { const td = h("td", "muted", "No households match.", h("tr", null, null, tb)); td.colSpan = 6; return; }
+    rows.forEach((b) => {
       const tr = h("tr", null, null, tb);
-      h("th", null, b.band, tr).scope = "row";
+      const show = b.n >= MIN_ASSET_GROUP;
+      tableBandHeader(tr, b.band, ownBand);
       h("td", "num", String(b.n), tr);
-      h("td", "num strong", fmtK(b.spMed), tr);
-      h("td", "num", b.n >= 4 ? `${fmtK(b.sp25)} – ${fmtK(b.sp75)}` : "–", tr);
-      h("td", "num strong", pct(b.wrMed), tr);
-      h("td", "num", b.n >= 4 ? `${pct(b.wr25)} – ${pct(b.wr75)}` : "–", tr);
+      h("td", "num strong", show ? fmtK(b.spMed) : "–", tr);
+      h("td", "num", show ? `${fmtK(b.sp25)} – ${fmtK(b.sp75)}` : "–", tr);
+      h("td", "num strong", show ? pct(b.wrMed) : "–", tr);
+      h("td", "num", show ? `${pct(b.wr25)} – ${pct(b.wr75)}` : "–", tr);
     });
   }
 
@@ -1114,45 +1350,54 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     const tb = document.querySelector("#income-table tbody");
     const ownBand = comparisonBand(comparison.inc, INC_BANDS);
     if (tb) {
+      const rows = includeOwnBand(S.byInc, INC_BANDS, ownBand);
       tb.replaceChildren();
-      S.byInc.forEach((r) => {
+      rows.forEach((r) => {
         const tr = h("tr", null, null, tb);
-        const own = r.band === ownBand;
-        h("th", own ? "compare-band" : null, own ? r.band + " (you)" : r.band, tr).scope = "row";
-        [String(r.n), fmtM(r.nwMed), fmtK(r.spMed), pct(r.wrMed), pct(r.siMed, 0)].forEach((v, i) => h("td", "num" + (i === 2 ? " strong" : ""), v, tr));
+        tableBandHeader(tr, r.band, ownBand);
+        const show = r.n >= MIN_ASSET_GROUP;
+        h("td", "num", fmtN(r.n), tr);
+        [fmtM(r.nwMed), fmtK(r.spMed), pct(r.wrMed), pct(r.siMed, 0)].forEach((value) => h("td", "num", show ? value : "–", tr));
       });
-      if (!S.byInc.length) { const td = h("td", "muted", "No households match.", h("tr", null, null, tb)); td.colSpan = 6; }
+      if (!rows.length) { const td = h("td", "muted", "No households match.", h("tr", null, null, tb)); td.colSpan = 6; }
     }
+    const peers = S.both.filter((r) => r.inc > 0);
+    chartSample("income", peers.length);
     const comparisonBox = document.getElementById("income-comparison");
-    const incomeChart = document.getElementById("income-ranges");
     comparisonBox.hidden = ownBand == null;
-    incomeChart.hidden = comparisonBox.hidden || comparison.sp == null;
-    incomeChart.replaceChildren();
+    const groups = INC_BANDS.map(([, , label]) => {
+      const row = S.byInc.find((r) => r.band === label);
+      return { label, count: row?.n ?? 0, median: row?.spMed, lower: row?.sp25, upper: row?.sp75 };
+    });
+    let own = null, marker = null, summary = "";
     if (ownBand) {
-      let summary = `Your ${comparisonMoney.format(comparison.inc * 1000)} annual income is in the ${ownBand} band.`;
-      if (!incomeChart.hidden) {
+      summary = `Your ${comparisonMoney.format(comparison.inc * 1000)} annual income is in the ${ownBand} band.`;
+      if (comparison.sp != null) {
         summary += ` You spend ${comparisonMoney.format(comparison.sp * 1000)} a year.`;
-        const groups = INC_BANDS.map(([, , label]) => {
-          const row = S.byInc.find((r) => r.band === label);
-          return { label, count: row?.n ?? 0, median: row?.spMed, lower: row?.sp25, upper: row?.sp75 };
-        });
-        const marker = { label: ownBand, value: comparison.sp };
-        rangeBars("income-ranges", groups, rangeTicks(groups, marker, 50), fmtK, marker);
-        const peers = groups.find((r) => r.label === ownBand);
-        summary += peers.count >= MIN_ASSET_GROUP
-          ? ` The middle half of the ${fmtN(peers.count)} selected households in that income band spent ${fmtK(peers.lower)} to ${fmtK(peers.upper)}.`
-          : " Fewer than five selected households reported spending in this income band.";
+        marker = { label: ownBand, value: comparison.sp };
+        if (comparisonAxes(comparison.inc, comparison.sp)) own = { x: comparison.inc, y: comparison.sp, text: summary };
+        const band = groups.find((r) => r.label === ownBand);
+        if (band.count < MIN_ASSET_GROUP) summary += " Fewer than five selected households reported spending in your income band.";
       }
-      comparisonNote("income-comparison-note", summary);
-    } else {
-      comparisonNote("income-comparison-note", "");
     }
+    comparisonNote("income-comparison-note", summary);
+    rangeBars("income-ranges", groups, rangeTicks(groups, marker, 50), spendLabel, marker);
+    const points = peers.map((r) => ({
+      x: r.inc, y: r.sp,
+      tip: [[fmtK(r.inc), "annual income"], [fmtK(r.sp), "annual spending"], [fmtM(r.nw), "net worth"]],
+    }));
+    pointPlot("income-chart", points, {
+      x: { title: "Annual household income", log: true, low: 50, high: 2500, format: spendLabel },
+      y: spendingAxis, own,
+    });
     const fit = document.getElementById("income-fit");
     if (fit) fit.textContent = S.incFit
-      ? `For the ${fmtN(S.incFit.n)} households shown that gave all three numbers: at the same net worth, twice the income goes with ${Math.round((2 ** S.incFit.bInc - 1) * 100)}% more spending; at the same income, twice the net worth goes with ${Math.round((2 ** S.incFit.bNW - 1) * 100)}% more.`
+      ? `Adjusted for net worth, twice the income goes with ${Math.round((2 ** S.incFit.bInc - 1) * 100)}% more spending; at the same income, twice the net worth goes with ${Math.round((2 ** S.incFit.bNW - 1) * 100)}% more. The regression uses ${fmtN(S.incFit.n)} households.`
       : "Too few households with income figures under these filters to estimate the income effect.";
     const st = document.querySelector("#status-table tbody");
     if (st) {
+      const ownWealthBand = comparisonBand(comparison.nw, NW_BANDS);
+      const rows = includeOwnBand(S.byStatus, NW_BANDS, ownWealthBand);
       st.replaceChildren();
       const cell = (tr, c) => {
         const td = h("td", "num", null, tr);
@@ -1160,8 +1405,13 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
         td.append(pct(c.wrMed) + " ");
         h("span", "muted", `· ${fmtK(c.spMed)} · n=${c.n}`, td);
       };
-      S.byStatus.forEach((r) => { const tr = h("tr", null, null, st); h("th", null, r.band, tr).scope = "row"; cell(tr, r.working); cell(tr, r.retired); });
-      if (!S.byStatus.length) { const td = h("td", "muted", "No households match.", h("tr", null, null, st)); td.colSpan = 3; }
+      rows.forEach((r) => {
+        const tr = h("tr", null, null, st);
+        tableBandHeader(tr, r.band, ownWealthBand);
+        cell(tr, r.working);
+        cell(tr, r.retired);
+      });
+      if (!rows.length) { const td = h("td", "muted", "No households match.", h("tr", null, null, st)); td.colSpan = 3; }
     }
   }
 
@@ -1199,7 +1449,11 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     t.replaceChildren();
     const hr = h("tr", null, null, h("thead", null, null, t));
     h("th", null, "Category", hr);
-    S.cats.forEach((r) => { const th = h("th", "num", r.band, hr); h("small", null, `n = ${r.nPriced}`, th); });
+    const ownBand = comparisonBand(comparison.nw, CAT_BANDS);
+    S.cats.forEach((r) => {
+      const th = tableBandHeader(hr, r.band, ownBand, "col");
+      h("small", null, `n = ${r.nPriced}`, th);
+    });
     const tb = h("tbody", null, null, t);
     CATS.forEach(([k, name]) => {
       const tr = h("tr", null, null, tb);
@@ -1290,78 +1544,42 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       NW_BANDS.forEach(([lo, hi, band]) => {
         const b = rows.filter((r) => r.n0 >= lo && r.n0 < hi);
         if (!b.length) return;
-        const g = b.map((r) => r.g), tr = h("tr", null, null, tb), many = b.length >= 4;
+        const g = b.map((r) => r.g), tr = h("tr", null, null, tb), many = b.length >= MIN_ASSET_GROUP;
         h("th", null, band, tr).scope = "row";
         h("td", "num", String(b.length), tr);
-        h("td", "num", med(b.map((r) => r.y)).toFixed(1), tr);
-        h("td", "num strong", sgn(med(g)), tr);
+        h("td", "num", many ? med(b.map((r) => r.y)).toFixed(1) : "–", tr);
+        h("td", "num strong", many ? sgn(med(g)) : "–", tr);
         h("td", "num", many ? `${sgn(quant(g, 0.25))} – ${sgn(quant(g, 0.75))}` : "–", tr);
-        h("td", "num", sgn(med(b.map((r) => r.m))), tr);
+        h("td", "num", many ? sgn(med(b.map((r) => r.m))) : "–", tr);
         h("td", "num", many ? Math.round((b.filter((r) => r.g > r.m).length / b.length) * 100) + "%" : "–", tr);
         h("td", "num", many ? Math.round((b.filter((r) => r.g < 0).length / b.length) * 100) + "%" : "–", tr);
       });
       if (!tb.children.length) { const td = h("td", "muted", "No people match.", h("tr", null, null, tb)); td.colSpan = 8; }
     }
 
-    const root = document.getElementById("panel-chart"); if (!root) return;
-    const pts = rows.filter((r) => r.n0 >= 0.3 && r.n0 <= 100);
-    if (pts.length < 5) return empty(root, "Too few people match these filters to draw this.");
-    root.replaceChildren();
-    const W = Math.max(300, root.clientWidth), H = Math.min(520, Math.max(320, W * 0.58));
-    const m = { l: 56, r: 16, t: 14, b: 44 };
-    const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": "Real annual growth in net worth against starting net worth, one dot per person" }, root);
-    const x0 = Math.log10(0.3), x1 = Math.log10(100), yLo = -0.4, yHi = 1.0;
-    const X = (nw) => m.l + ((Math.log10(nw) - x0) / (x1 - x0)) * (W - m.l - m.r);
-    const Y = (g) => H - m.b - ((Math.max(yLo, Math.min(yHi, g)) - yLo) / (yHi - yLo)) * (H - m.t - m.b);
-    const grid = css("--grid"), axis = css("--axis"), ink = css("--ink"), surf = css("--surface"), muted = css("--muted");
-    [0.3, 1, 3, 10, 30, 100].forEach((t) => {
-      el("line", { x1: X(t), x2: X(t), y1: m.t, y2: H - m.b, stroke: grid, "stroke-width": 1 }, svg);
-      el("text", { x: X(t), y: H - m.b + 18, "text-anchor": "middle", class: "tick" }, svg).textContent = fmtM(t);
+    chartSample("growth", rows.length, `${fmtN(rows.length)} repeat posters`);
+    const groups = bandSummary(rows, NW_BANDS, (r) => r.n0, (r) => r.g);
+    const plotted = groups.filter((r) => r.count >= MIN_ASSET_GROUP);
+    const low = Math.floor(Math.min(0, ...plotted.map((r) => r.lower)) * 5) / 5;
+    const high = Math.ceil(Math.max(.2, ...plotted.map((r) => r.upper)) * 5) / 5;
+    rangeBars("panel-ranges", groups, [low, (low + high) / 2, high], (value) => sgn(value, 0));
+    const points = rows.map((r) => ({
+      x: r.n0, y: r.g, color: workColor(r.work),
+      tip: [[`${fmtM(r.n0)} to ${fmtM(r.n1)}`, `${sgn(r.g)}/yr real`],
+        [null, `${r.d0} to ${r.d1} · ${r.y.toFixed(1)} years · ${r.k} reports`],
+        [null, `S&P 500 over the same dates ${sgn(r.m)}/yr`]],
+    }));
+    pointPlot("panel-chart", points, {
+      x: wealthAxis("Starting net worth"),
+      y: { title: "Real growth per year", low: -.4, high: 1, format: (value) => sgn(value, 0) },
+      bands: groups,
+      reference: ({ layer, X, Y, xs }) => {
+        const market = Y(med(rows.map((r) => r.m)));
+        const right = X(xs.high);
+        el("line", { x1: X(xs.low), x2: right, y1: market, y2: market, stroke: css("--muted"), "stroke-dasharray": "5 4" }, layer);
+        el("text", { x: right - 6, y: market - 5, "text-anchor": "end", class: "guide-label" }, layer).textContent = "S&P 500 median";
+      },
     });
-    [-0.4, -0.2, 0, 0.2, 0.4, 0.6, 0.8, 1.0].forEach((t) => {
-      el("line", { x1: m.l, x2: W - m.r, y1: Y(t), y2: Y(t), stroke: t === 0 ? axis : grid, "stroke-width": 1 }, svg);
-      el("text", { x: m.l - 8, y: Y(t) + 4, "text-anchor": "end", class: "tick" }, svg).textContent = (t === yHi ? "≥+" : t > 0 ? "+" : t < 0 ? "−" : "") + Math.abs(Math.round(t * 100)) + "%";
-    });
-    el("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, stroke: axis, "stroke-width": 1 }, svg);
-    el("text", { x: (m.l + W - m.r) / 2, y: H - 6, "text-anchor": "middle", class: "axis-title" }, svg).textContent = "Net worth at first report (log scale, 2026 $)";
-    const cy = (m.t + H - m.b) / 2;
-    el("text", { x: 14, y: cy, "text-anchor": "middle", class: "axis-title", transform: `rotate(-90 14 ${cy})` }, svg).textContent = "Real growth per year";
-    const mkt = med(pts.map((r) => r.m));
-    el("line", { x1: m.l, x2: W - m.r, y1: Y(mkt), y2: Y(mkt), stroke: muted, "stroke-width": 1.5, "stroke-dasharray": "5 4" }, svg);
-    const mktLab = el("text", { x: W - m.r - 4, y: Y(mkt) - 6, "text-anchor": "end", class: "guide-label", stroke: surf, "stroke-width": 4, "paint-order": "stroke", "stroke-linejoin": "round" }, svg);
-    mktLab.textContent = W < 480 ? `S&P 500 ${sgn(mkt, 0)}` : `S&P 500, same dates ${sgn(mkt, 0)}/yr`;
-    const colors = { working: css("--s1"), retired: css("--s2") }, other = css("--deemph");
-    const order = (p) => (p.work === "working" ? 1 : p.work === "retired" ? 2 : 0);
-    const dots = [...pts].sort((a, b) => order(a) - order(b)).map((p) => {
-      const c = colors[p.work] || other, cx = X(p.n0), cyy = Y(p.g);
-      el("circle", { cx, cy: cyy, r: 4.5, fill: c, stroke: surf, "stroke-width": 1.5, "fill-opacity": 0.85 }, svg);
-      return { p, cx, cy: cyy, c };
-    });
-    NW_BANDS.forEach(([lo, hi]) => {
-      const b = pts.filter((r) => r.n0 >= lo && r.n0 < hi);
-      if (b.length < 4) return;
-      const g = b.map((r) => r.g), cx = X(med(b.map((r) => r.n0)));
-      el("line", { x1: cx, x2: cx, y1: Y(quant(g, 0.25)), y2: Y(quant(g, 0.75)), stroke: ink, "stroke-width": 3, "stroke-linecap": "round" }, svg);
-      el("rect", { x: cx - 7, y: Y(med(g)) - 7, width: 14, height: 14, rx: 2, fill: ink, stroke: surf, "stroke-width": 2 }, svg);
-    });
-    svg.appendChild(mktLab);
-    const hit = el("rect", { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: "transparent" }, svg);
-    let ring = null;
-    hit.addEventListener("pointermove", (e) => {
-      const rect = svg.getBoundingClientRect(), sx = W / rect.width;
-      const px = (e.clientX - rect.left) * sx, py = (e.clientY - rect.top) * sx;
-      let best = null, bd = 30 * 30;
-      dots.forEach((d) => { const dd = (d.cx - px) ** 2 + (d.cy - py) ** 2; if (dd < bd) { bd = dd; best = d; } });
-      if (ring) { ring.remove(); ring = null; }
-      if (!best) return hideTip();
-      ring = el("circle", { cx: best.cx, cy: best.cy, r: 8, fill: "none", stroke: ink, "stroke-width": 2 }, svg);
-      const p = best.p;
-      showTip(e, [[`${fmtM(p.n0)} → ${fmtM(p.n1)}`, `${sgn(p.g)}/yr real`, best.c],
-        [null, `${p.d0} to ${p.d1} · ${p.y.toFixed(1)} years · ${p.k} reports`],
-        [null, `S&P 500 over the same dates: ${sgn(p.m)}/yr`],
-        [null, [p.work, p.rel, p.kids === true ? "kids" : p.kids === false ? "no kids" : null].filter(Boolean).join(" · ")]]);
-    });
-    hit.addEventListener("pointerleave", () => { hideTip(); if (ring) { ring.remove(); ring = null; } });
   }
 
   // ---------- Exhibit 7: growth decomposition ----------
@@ -1400,7 +1618,6 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
 
   // ---------- Exhibit 8: r/ChubbyFIRE comparison ----------
   const CHUBBY = window.CHUBBY || [];
-  const C_BANDS = [[0, 2, "<$2M"], [2, 3, "$2–3M"], [3, 5, "$3–5M"], [5, 10, "$5–10M"], [10, 20, "$10–20M"], [20, 1e9, "$20M+"]];
   const pctGap = (g) => (g == null ? "–" : (g >= 0 ? "+" : "−") + Math.abs(Math.round(g * 100)) + "%");
   function gapFit(F, C, withInc) {
     const keep = (r) => !withInc || r.inc > 0;
@@ -1419,8 +1636,15 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     const onlyVerified = verifiedOnly();
     document.getElementById("chubby-results").hidden = onlyVerified;
     document.getElementById("chubby-verification").hidden = !onlyVerified;
-    if (onlyVerified) return;
+    if (onlyVerified) {
+      document.getElementById("chubby-chart").replaceChildren();
+      document.getElementById("chubby-points").replaceChildren();
+      document.querySelector("#chubby-table tbody").replaceChildren();
+      comparisonNote("chubby-comparison", "");
+      return;
+    }
     const C = active() ? CHUBBY.filter(match) : CHUBBY;
+    chartSample("chubby", F.length + C.length, fmtN(F.length) + " r/fatFIRE · " + fmtN(C.length) + " r/ChubbyFIRE");
     const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
     const ok = C.length >= 5, g = gapFit(F, C, false), gi = gapFit(F, C, true);
     set("c-n", fmtN(C.length));
@@ -1432,7 +1656,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
         (gi ? ` Holding income equal as well, among the ${fmtN(gi.n)} who gave one, the gap is ${pctGap(gi.gap)}.` : "")
       : "Too few r/ChubbyFIRE households match these filters to estimate the gap.");
 
-    const stats = C_BANDS.map(([lo, hi, band]) => {
+    const stats = NW_BANDS.map(([lo, hi, band]) => {
       const sp = (R) => R.filter((r) => r.nw >= lo && r.nw < hi).map((r) => r.sp);
       const a = sp(F), b = sp(C);
       const s = (v) => (v.length ? { n: v.length, med: med(v), p25: quant(v, 0.25), p75: quant(v, 0.75) } : { n: 0 });
@@ -1440,14 +1664,15 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     });
     const tb = document.querySelector("#chubby-table tbody");
     if (tb) {
+      const ownBand = comparisonBand(comparison.nw, NW_BANDS);
       tb.replaceChildren();
       stats.forEach(({ band, f, c }) => {
-        if (!f.n && !c.n) return;
+        if (!f.n && !c.n && band !== ownBand) return;
         const tr = h("tr", null, null, tb);
-        h("th", null, band, tr).scope = "row";
+        tableBandHeader(tr, band, ownBand);
         [f, c].forEach((s) => {
           h("td", "num", String(s.n), tr);
-          h("td", "num strong", s.n >= 3 ? fmtK(s.med) : "–", tr);
+          h("td", "num strong", s.n >= MIN_ASSET_GROUP ? fmtK(s.med) : "–", tr);
           h("td", "num", s.n >= 5 ? `${fmtK(s.p25)} – ${fmtK(s.p75)}` : "–", tr);
         });
         h("td", "num", f.n >= 5 && c.n >= 5 ? pctGap(c.med / f.med - 1) : "–", tr);
@@ -1455,28 +1680,47 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       if (!tb.children.length) { const td = h("td", "muted", "No households match.", h("tr", null, null, tb)); td.colSpan = 8; }
     }
 
-    const root = document.getElementById("chubby-chart"); if (!root) return;
-    const rows = stats.filter((s) => s.f.n >= 5 || s.c.n >= 5);
-    if (!rows.length) return empty(root, "Too few households match these filters to draw this.");
-    root.replaceChildren();
-    const W = Math.max(300, root.clientWidth), narrow = W < 560, labW = narrow ? 0 : 120, rowH = narrow ? 66 : 50;
-    const m = { l: labW + 8, r: 56, t: 8, b: 30 }, H = m.t + m.b + rows.length * rowH;
-    const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": "Median annual spend and middle half by net-worth band, r/fatFIRE against r/ChubbyFIRE" }, root);
-    const lo = Math.log10(40), hi = Math.log10(800);
-    const X = (v) => m.l + ((Math.log10(Math.max(40, Math.min(800, v))) - lo) / (hi - lo)) * (W - m.l - m.r);
-    const grid = css("--grid"), axis = css("--axis"), ink = css("--ink"), surf = css("--surface"), s3 = css("--s3");
-    [50, 100, 200, 400, 800].forEach((t) => {
-      el("line", { x1: X(t), x2: X(t), y1: m.t, y2: H - m.b, stroke: grid, "stroke-width": 1 }, svg);
-      el("text", { x: X(t), y: H - m.b + 18, "text-anchor": "middle", class: "tick" }, svg).textContent = fmtK(t);
+    const text = comparison.nw > 0 && comparison.sp != null
+      ? `Your ${comparisonMoney.format(comparison.sp * 1000)} annual spending at ${comparisonMoney.format(comparison.nw * 1000000)} net worth.` : "";
+    const own = comparisonAxes(comparison.nw, comparison.sp) ? { x: comparison.nw, y: comparison.sp, text } : null;
+    comparisonNote("chubby-comparison", text);
+    const series = (rows, name, color) => rows.map((r) => ({
+      x: r.nw, y: r.sp, color,
+      tip: [[fmtM(r.nw), "net worth"], [fmtK(r.sp), "annual spending"], [null, name]],
+    }));
+    pointPlot("chubby-points", [...series(F, "r/fatFIRE", "var(--s1)"), ...series(C, "r/ChubbyFIRE", "var(--s3)")], {
+      x: wealthAxis(), y: spendingAxis, own,
     });
+
+    const root = document.getElementById("chubby-chart");
+    root.replaceChildren();
+    if (root.closest("[hidden]")) return;
+    const ownBand = own ? comparisonBand(own.x, NW_BANDS) : null;
+    const rows = stats.filter((s) => s.f.n || s.c.n || s.band === ownBand);
+    if (!rows.length) return empty(root, "No paired observations match these filters.");
+    const W = Math.max(190, root.clientWidth), narrow = W < 560, labW = narrow ? 0 : 120;
+    const rowH = (narrow ? 66 : 50) + (own ? 20 : 0);
+    const m = { l: labW + 12, r: 58, t: 8, b: 30 }, H = m.t + m.b + rows.length * rowH;
+    const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Median annual spend and middle half by net-worth band for both forums" }, root);
+    const scale = pointScale([...F.map((r) => r.sp), ...C.map((r) => r.sp), ...(own ? [own.y] : [])], spendingAxis);
+    const X = (v) => m.l + scale.at(v) * (W - m.l - m.r);
+    const grid = css("--grid"), axis = css("--axis"), ink = css("--ink"), surf = css("--surface"), s3 = css("--s3");
+    let previous = -Infinity;
+    for (const t of scale.ticks) {
+      const at = X(t);
+      if (at - previous < 38) continue;
+      el("line", { x1: at, x2: at, y1: m.t, y2: H - m.b, stroke: grid, "stroke-width": 1 }, svg);
+      el("text", { x: at, y: H - m.b + 18, "text-anchor": "middle", class: "tick" }, svg).textContent = spendLabel(t);
+      previous = at;
+    }
     el("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, stroke: axis, "stroke-width": 1 }, svg);
     rows.forEach(({ band, f, c }, i) => {
-      const y = m.t + i * rowH + (narrow ? rowH * 0.6 : rowH / 2);
+      const y = m.t + i * rowH + (narrow && !own ? rowH * 0.6 : rowH / 2);
       if (labW) el("text", { x: 0, y: y + 4, class: "row-label" }, svg).textContent = band;
       else el("text", { x: m.l, y: y - 20, class: "row-label" }, svg).textContent = band;
       const draw = (s, dy, color, square) => {
         if (s.n < 5) {
-          if (!s.n && color === s3) el("text", { x: m.l + 2, y: y + dy + 4, class: "tick" }, svg).textContent = "no r/ChubbyFIRE posters";
+          el("text", { x: m.l + 2, y: y + dy + 4, class: "tick" }, svg).textContent = (square ? "r/fatFIRE" : "r/ChubbyFIRE") + " · n=" + s.n;
           return;
         }
         const yy = y + dy;
@@ -1495,18 +1739,61 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       hit.addEventListener("pointermove", show); hit.addEventListener("pointerleave", hideTip);
       hit.addEventListener("focus", () => { const b = hit.getBoundingClientRect(); show({ clientX: b.left + b.width / 2, clientY: b.top }); });
       hit.addEventListener("blur", hideTip);
+      if (band === ownBand) comparisonPoint(svg, X(own.y), y + 24, W, own.text);
     });
   }
 
   // ---------- Exhibit 9: age, income and net worth ----------
   const AGE_BANDS = [[0, 30, "Under 30"], [30, 35, "30–34"], [35, 40, "35–39"], [40, 45, "40–44"], [45, 50, "45–49"], [50, 55, "50–54"], [55, 60, "55–59"], [60, 200, "60+"]];
-  const INC_COLORS = ["--q3", "--q4", "--q5", "--q6"];
-  function ageExhibit() {
-    const recs = active() ? ALL.filter(match) : ALL;
-    const A = recs.filter((r) => r.age >= 18 && r.age <= 90);
-    const work = A.filter((r) => r.work === "working" && r.nw && r.inc > 0);
+  const AGE_INCOME_COLORS = ["--s1", "--s3", "--s2", "--s5", "--deemph"];
+  const AGE_INCOME_LABELS = [...INC_BANDS.map(([, , label]) => label), "Income not stated"];
+  const shownAgeIncomeBands = new Set(AGE_INCOME_LABELS.keys());
+  function ageIncomeBand(income) {
+    return income > 0 ? INC_BANDS.findIndex(([lo, hi]) => income >= lo && income < hi) : INC_BANDS.length;
+  }
+
+  function configureAgeIncomeFilters() {
+    const group = document.getElementById("age-income-filters");
+    const buttons = AGE_INCOME_LABELS.map((label, band) => {
+      const button = h("button", "age-band-button", null, group);
+      button.type = "button";
+      button.dataset.ageIncomeBand = band;
+      button.style.setProperty("--band-color", `var(${AGE_INCOME_COLORS[band]})`);
+      h("span", "legend-dot", null, button).setAttribute("aria-hidden", "true");
+      h("span", null, label, button);
+      button.addEventListener("click", () => {
+        if (shownAgeIncomeBands.has(band)) shownAgeIncomeBands.delete(band);
+        else shownAgeIncomeBands.add(band);
+        update();
+      });
+      return button;
+    });
+    const reset = h("button", "age-band-button", "Show all", group);
+    reset.type = "button";
+    reset.addEventListener("click", () => {
+      AGE_INCOME_LABELS.forEach((_, band) => shownAgeIncomeBands.add(band));
+      update();
+      buttons[0].focus();
+    });
+    const sync = () => {
+      buttons.forEach((button, band) => button.setAttribute("aria-pressed", String(shownAgeIncomeBands.has(band))));
+      reset.disabled = shownAgeIncomeBands.size === buttons.length;
+    };
+    const update = () => {
+      sync();
+      hideTip();
+      ageExhibit(active() ? ALL.filter(match) : ALL);
+    };
+    sync();
+  }
+
+  function ageExhibit(recs) {
+    const ages = recs.filter((r) => r.age >= 18 && r.age <= 90);
+    const allWithWealth = ages.filter((r) => r.nw > 0);
+    const A = allWithWealth.filter((r) => shownAgeIncomeBands.has(ageIncomeBand(r.inc)));
+    const work = allWithWealth.filter((r) => r.work === "working" && r.inc > 0);
     const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
-    set("a-age", A.length >= 5 ? String(Math.round(med(A.map((r) => r.age)))) : "–");
+    set("a-age", ages.length >= 5 ? String(Math.round(med(ages.map((r) => r.age)))) : "–");
     let fit = null;
     if (work.length >= 30) {
       const [b, r2] = ols(work.map((r) => [1, r.age, Math.log(r.inc)]), work.map((r) => Math.log(r.nw)));
@@ -1521,15 +1808,17 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
 
     const tb = document.querySelector("#age-table tbody");
     if (tb) {
+      const ownBand = comparisonBand(comparison.age, AGE_BANDS);
       tb.replaceChildren();
       AGE_BANDS.forEach(([lo, hi, band]) => {
-        const g = A.filter((r) => r.age >= lo && r.age < hi); if (!g.length) return;
-        const nw = g.filter((r) => r.nw).map((r) => r.nw), w = work.filter((r) => r.age >= lo && r.age < hi);
+        const g = A.filter((r) => r.age >= lo && r.age < hi);
+        if (!g.length && band !== ownBand) return;
+        const nw = g.map((r) => r.nw), w = g.filter((r) => r.work === "working" && r.inc > 0);
         const ws = g.filter((r) => r.work), sp = g.filter((r) => r.sp).map((r) => r.sp);
         const tr = h("tr", null, null, tb);
-        h("th", null, band, tr).scope = "row";
+        tableBandHeader(tr, band, ownBand);
         h("td", "num", String(nw.length), tr);
-        h("td", "num strong", nw.length >= 3 ? fmtM(med(nw)) : "–", tr);
+        h("td", "num strong", nw.length >= MIN_ASSET_GROUP ? fmtM(med(nw)) : "–", tr);
         h("td", "num", nw.length >= 5 ? `${fmtM(quant(nw, 0.25))} – ${fmtM(quant(nw, 0.75))}` : "–", tr);
         h("td", "num", w.length >= 3 ? fmtK(med(w.map((r) => r.inc))) : "–", tr);
         h("td", "num", w.length >= 3 ? med(w.map((r) => (r.nw * 1000) / r.inc)).toFixed(1) + "×" : "–", tr);
@@ -1558,80 +1847,28 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       if (!pt.children.length) { const td = h("td", "muted", "No people match.", h("tr", null, null, pt)); td.colSpan = 8; }
     }
 
-    const leg = document.getElementById("age-legend");
-    const cols = INC_COLORS.map(css), other = css("--deemph");
-    if (leg) {
-      leg.replaceChildren();
-      INC_BANDS.forEach(([, , lab], i) => { const it = h("span", "legend-item", null, leg); h("span", "legend-dot", null, it).style.background = cols[i]; h("span", null, lab + " income", it); });
-      const it = h("span", "legend-item", null, leg); h("span", "legend-dot", null, it).style.background = other; h("span", null, "No income given", it);
-      const m = h("span", "legend-item", null, leg); h("span", "legend-med", null, m); h("span", null, "Age-band median, bar = middle half", m);
-    }
-
-    const root = document.getElementById("age-chart"); if (!root) return;
-    const own = comparisonAxes(comparison.age, comparison.nw);
-    const wealthLimits = logLimits(0.3, 100, own ? comparison.nw : null);
-    const ageLimits = own ? [Math.min(20, comparison.age), Math.max(75, comparison.age)] : [20, 75];
-    const matches = A.filter((r) => r.nw >= wealthLimits[0] && r.nw <= wealthLimits[1] && r.age >= ageLimits[0] && r.age <= ageLimits[1]);
-    const pts = matches.length >= 5 ? matches : [];
+    chartSample("age", A.length);
+    const groups = bandSummary(A, AGE_BANDS, (r) => r.age, (r) => r.nw);
+    const hasFigures = comparison.age != null && comparison.nw != null;
     const income = comparison.inc == null ? "" : ` You reported ${comparisonMoney.format(comparison.inc * 1000)} in annual household income.`;
-    const ownText = own ? `At age ${comparison.age}, your net worth is ${comparisonMoney.format(comparison.nw * 1000000)}.` + income : "";
-    comparisonNote("age-comparison", ownText + (own && !pts.length ? " Too few selected households with an age to draw survey points." : ""));
-    if (!pts.length && !own) return empty(root, "Too few households with an age match these filters to draw this.");
-    root.replaceChildren();
-    const W = Math.max(150, root.clientWidth), H = Math.min(520, Math.max(320, W * 0.58));
-    const m = { l: W < 480 ? 68 : 56, r: 16, t: 14, b: 44 };
-    const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": "Net worth against age, one dot per household, coloured by income" }, root);
-    const [y0, y1] = wealthLimits.map(Math.log10);
-    const X = (a) => m.l + ((a - ageLimits[0]) / (ageLimits[1] - ageLimits[0])) * (W - m.l - m.r);
-    const Y = (nw) => H - m.b - ((Math.log10(nw) - y0) / (y1 - y0)) * (H - m.t - m.b);
-    const grid = css("--grid"), axis = css("--axis"), ink = css("--ink"), surf = css("--surface");
-    extendedTicks([20, 30, 40, 50, 60, 70], ageLimits, 20, 75).forEach((t) => {
-      el("line", { x1: X(t), x2: X(t), y1: m.t, y2: H - m.b, stroke: grid, "stroke-width": 1 }, svg);
-      if (t === 20 && ageLimits[0] > 16 && ageLimits[0] < 20) return;
-      el("text", { x: X(t), y: H - m.b + 18, "text-anchor": "middle", class: "tick" }, svg).textContent = String(t);
+    const text = hasFigures ? `At age ${comparison.age}, your net worth is ${comparisonMoney.format(comparison.nw * 1000000)}.` + income : "";
+    comparisonNote("age-comparison", text);
+    const own = comparisonAxes(comparison.age, comparison.nw) ? { x: comparison.age, y: comparison.nw, text } : null;
+    const marker = own ? { label: comparisonBand(comparison.age, AGE_BANDS), value: comparison.nw } : null;
+    rangeBars("age-ranges", groups, rangeTicks(groups, marker, .5), dollarLabel, marker);
+    const points = A.map((r) => ({
+      x: r.age, y: r.nw, color: `var(${AGE_INCOME_COLORS[ageIncomeBand(r.inc)]})`,
+      tip: [[fmtM(r.nw), `net worth at age ${r.age}`],
+        [null, [r.inc > 0 ? fmtK(r.inc) + " income" : "no income given", r.sp ? fmtK(r.sp) + "/yr spend" : null].filter(Boolean).join(" · ")],
+        [null, [r.work, r.hh, r.date].filter(Boolean).join(" · ")]],
+    }));
+    pointPlot("age-chart", points, {
+      x: { title: "Age at report", low: 18, high: 90, step: 10, format: fmtN },
+      y: wealthAxis(), own, bands: groups,
     });
-    extendedTicks([0.3, 1, 3, 10, 30, 100], wealthLimits, 0.3, 100).forEach((t) => {
-      el("line", { x1: m.l, x2: W - m.r, y1: Y(t), y2: Y(t), stroke: grid, "stroke-width": 1 }, svg);
-      el("text", { x: m.l - 8, y: Y(t) + 4, "text-anchor": "end", class: "tick" }, svg).textContent = plotMoney(t, 1e6);
-    });
-    el("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, stroke: axis, "stroke-width": 1 }, svg);
-    el("text", { x: (m.l + W - m.r) / 2, y: H - 6, "text-anchor": "middle", class: "axis-title" }, svg).textContent = "Age when posting";
-    const cy = (m.t + H - m.b) / 2;
-    el("text", { x: 14, y: cy, "text-anchor": "middle", class: "axis-title", transform: `rotate(-90 14 ${cy})` }, svg).textContent = "Net worth (log scale, 2026 $)";
-    const incIdx = (r) => (r.inc > 0 ? INC_BANDS.findIndex(([lo, hi]) => r.inc >= lo && r.inc < hi) : -1);
-    const jitter = (r) => ((r.nw * 997 + r.age * 13) % 1) * 0.8 - 0.4; // deterministic spread for whole-year ages
-    const dots = [...pts].sort((a, b) => incIdx(a) - incIdx(b)).map((r) => {
-      const i = incIdx(r), c = i >= 0 ? cols[i] : other, cx = X(r.age + jitter(r)), cyy = Y(r.nw);
-      el("circle", { cx, cy: cyy, r: i >= 0 ? 4 : 3, fill: c, stroke: surf, "stroke-width": 1.2, "fill-opacity": i >= 0 ? 0.9 : 0.6 }, svg);
-      return { r, cx, cy: cyy, c };
-    });
-    AGE_BANDS.forEach(([lo, hi]) => {
-      const g = pts.filter((r) => r.age >= lo && r.age < hi); if (g.length < 5) return;
-      const nw = g.map((r) => r.nw), cx = X(med(g.map((r) => r.age)));
-      el("line", { x1: cx, x2: cx, y1: Y(quant(nw, 0.25)), y2: Y(quant(nw, 0.75)), stroke: ink, "stroke-width": 3, "stroke-linecap": "round" }, svg);
-      el("rect", { x: cx - 7, y: Y(med(nw)) - 7, width: 14, height: 14, rx: 2, fill: ink, stroke: surf, "stroke-width": 2 }, svg);
-    });
-    const hit = el("rect", { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: "transparent" }, svg);
-    let ring = null;
-    hit.addEventListener("pointermove", (e) => {
-      const rect = svg.getBoundingClientRect(), sx = W / rect.width;
-      const px = (e.clientX - rect.left) * sx, py = (e.clientY - rect.top) * sx;
-      let best = null, bd = 30 * 30;
-      dots.forEach((d) => { const dd = (d.cx - px) ** 2 + (d.cy - py) ** 2; if (dd < bd) { bd = dd; best = d; } });
-      if (ring) { ring.remove(); ring = null; }
-      if (!best) return hideTip();
-      ring = el("circle", { cx: best.cx, cy: best.cy, r: 8, fill: "none", stroke: ink, "stroke-width": 2 }, svg);
-      const r = best.r;
-      showTip(e, [[fmtM(r.nw), `net worth · age ${r.age}`, best.c],
-        [null, [r.inc ? fmtK(r.inc) + " income" : "no income given", r.sp ? fmtK(r.sp) + "/yr spend" : null].filter(Boolean).join(" · ")],
-        [null, [r.work, r.hh, r.date].filter(Boolean).join(" · ")]]);
-    });
-    hit.addEventListener("pointerleave", () => { hideTip(); if (ring) { ring.remove(); ring = null; } });
-    if (own) comparisonPoint(svg, X(comparison.age), Y(comparison.nw), W, ownText);
   }
 
   // ---------- Exhibit 10: investable assets ----------
-  const ASSET_BANDS = [[0, 3, "<$3M"], [3, 5, "$3–5M"], [5, 8, "$5–8M"], [8, 12, "$8–12M"], [12, 20, "$12–20M"], [20, Infinity, "$20M+"]];
   const MIN_ASSET_GROUP = 5;
   const investableShare = (r) => 100 * r.investable / r.total;
   const spendShare = (r, field) => r.spend / (10 * r[field]);
@@ -1644,29 +1881,35 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
 
   function rangeBars(id, groups, ticks, formatValue, marker) {
     const root = document.getElementById(id);
-    const plotted = groups.filter((r) => r.count >= MIN_ASSET_GROUP || r.label === marker?.label);
-    if (!plotted.length) return empty(root, "No net-worth band has five matching households.");
     root.replaceChildren();
+    if (root.closest("[hidden]")) return;
+    const plotted = groups.filter((r) => r.count || r.label === marker?.label);
+    if (!plotted.length) return empty(root, "No paired observations match these filters.");
     const axis = h("div", "hb-row", null, root);
     h("span", null, null, axis);
     const scale = h("div", "asset-scale", null, axis);
     ticks.forEach((tick) => h("span", null, formatValue(tick), scale));
-    const position = (value) => 100 * value / ticks.at(-1) + "%";
+    const span = ticks.at(-1) - ticks[0];
+    const position = (value) => 100 * (value - ticks[0]) / span + "%";
     for (const r of plotted) {
       const row = h("div", "hb-row", null, root);
-      h("span", "hb-label", r.label, row);
+      const heading = h("span", "hb-label", r.label, row);
       const track = h("span", "hb-track asset-track", null, row);
       if (r.count >= MIN_ASSET_GROUP) {
         const middle = h("span", "asset-iqr", null, track);
         middle.style.left = position(r.lower);
-        middle.style.width = position(r.upper - r.lower);
+        middle.style.width = 100 * (r.upper - r.lower) / span + "%";
         h("span", "asset-median", null, track).style.left = position(r.median);
       }
       if (r.label === marker?.label) {
-        const point = h("span", "compare-range-point", null, track);
-        point.style.left = position(marker.value);
-        point.title = `You · ${formatValue(marker.value)}`;
-        point.setAttribute("data-comparison-marker", "");
+        if (marker.value == null) {
+          youBadge(heading).setAttribute("data-comparison-marker", "");
+        } else {
+          const point = h("span", "compare-range-point", null, track);
+          point.style.left = position(marker.value);
+          point.title = `You · ${formatValue(marker.value)}`;
+          point.setAttribute("data-comparison-marker", "");
+        }
       }
       const label = r.count >= MIN_ASSET_GROUP ? `${formatValue(r.median)} · ` : "";
       h("span", "hb-val", label + `n=${fmtN(r.count)}`, row);
@@ -1675,6 +1918,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
 
   function assetsExhibit(recs) {
     const rows = recs.filter((r) => r.assets).map((r) => r.assets);
+    chartSample("assets", rows.length);
     const budgets = rows.filter((r) => r.spend);
     const medianSpend = (list, denominator) => {
       if (list.length < MIN_ASSET_GROUP) return "–";
@@ -1687,7 +1931,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     set("asset-spend-investable", medianSpend(budgets, "investable"));
     set("asset-budget-count", `${fmtN(budgets.length)} with actual spending`);
 
-    const allGroups = ASSET_BANDS.map(([lo, hi, label]) => {
+    const allGroups = NW_BANDS.map(([lo, hi, label]) => {
       const group = rows.filter((r) => lo <= r.total && r.total < hi);
       const shares = group.map(investableShare);
       return {
@@ -1698,31 +1942,42 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     });
     const groups = allGroups.filter((r) => r.count);
 
-    const near = groups.find((r) => r.label === "$8–12M");
+    const near = rows.filter((r) => r.total >= 8 && r.total < 12);
     const nearNote = document.getElementById("asset-near-ten");
-    nearNote.hidden = !near || near.count < MIN_ASSET_GROUP;
+    nearNote.hidden = near.length < MIN_ASSET_GROUP;
     if (!nearNote.hidden) {
-      const amounts = near.group.map((r) => r.investable);
-      nearNote.textContent = `Among ${fmtN(near.count)} households at $8M to under $12M in total net worth, the median investable balance was ${fmtM(med(amounts))}. Reported investable balances ranged from ${fmtM(Math.min(...amounts))} to ${fmtM(Math.max(...amounts))}.`;
+      const amounts = near.map((r) => r.investable);
+      nearNote.textContent = `Among ${fmtN(near.length)} households at $8M to under $12M in total net worth, the median investable balance was ${fmtM(med(amounts))}. Reported investable balances ranged from ${fmtM(Math.min(...amounts))} to ${fmtM(Math.max(...amounts))}.`;
     }
 
+    const ownLabel = comparisonBand(comparison.nw, NW_BANDS);
     const marker = comparison.nw > 0 && comparison.investable != null
-      ? { label: comparisonBand(comparison.nw, ASSET_BANDS), value: 100 * comparison.investable / comparison.nw }
+      ? { label: ownLabel, value: 100 * comparison.investable / comparison.nw }
       : null;
     const ticks = marker?.value > 100 ? rangeTicks(groups, marker, 50) : [0, 50, 100];
     rangeBars("asset-ranges", allGroups, ticks, (value) => pct(value, 0), marker);
     const ownBand = marker ? allGroups.find((r) => r.label === marker.label) : null;
-    comparisonNote("asset-comparison", marker
+    const text = marker
       ? `Your ${comparisonMoney.format(comparison.investable * 1000000)} investable assets are ${pct(marker.value)} of your net worth.` +
         (ownBand.count < MIN_ASSET_GROUP ? " Fewer than five selected households reported both balances in your net-worth band." : "")
-      : "");
+      : "";
+    comparisonNote("asset-comparison", text);
+    const points = rows.map((r) => ({
+      x: r.total, y: investableShare(r),
+      tip: [[fmtM(r.total), "total net worth"], [fmtM(r.investable), "investable assets"], [pct(investableShare(r)), "investable share"]],
+    }));
+    pointPlot("asset-chart", points, {
+      x: wealthAxis("Total net worth"), y: { title: "Investable share", low: 0, high: 100, format: shareLabel },
+      own: marker && { x: comparison.nw, y: marker.value, text },
+    });
 
     const table = document.querySelector("#asset-table tbody");
+    const tableRows = allGroups.filter((r) => r.count || r.label === ownLabel);
     table.replaceChildren();
-    groups.forEach((r) => {
+    tableRows.forEach((r) => {
       const enough = r.count >= MIN_ASSET_GROUP;
       const tr = h("tr", null, null, table);
-      h("th", null, r.label, tr).scope = "row";
+      tableBandHeader(tr, r.label, ownLabel);
       h("td", "num", fmtN(r.count), tr);
       h("td", "num strong", enough ? fmtM(med(r.group.map((a) => a.investable))) : "–", tr);
       h("td", "num", enough ? `${pct(r.median, 0)} (${pct(r.lower, 0)}–${pct(r.upper, 0)})` : "–", tr);
@@ -1730,7 +1985,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       h("td", "num", medianSpend(r.budgets, "total"), tr);
       h("td", "num strong", medianSpend(r.budgets, "investable"), tr);
     });
-    if (!groups.length) {
+    if (!tableRows.length) {
       const td = h("td", "muted", "No households with both balances match these filters.", h("tr", null, null, table));
       td.colSpan = 7;
     }
@@ -1763,6 +2018,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
   // ---------- Exhibit 11: primary-home value ----------
   function primaryHomeExhibit(recs) {
     const homes = recs.filter((r) => r.primaryHome).map((r) => r.primaryHome);
+    chartSample("home", homes.length, `${fmtN(homes.length)} homeowners`);
     const enough = homes.length >= MIN_ASSET_GROUP;
     const valueShare = (r) => 100 * r.value / r.total;
     document.getElementById("home-n").textContent = fmtN(homes.length);
@@ -1779,7 +2035,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       fit.textContent = `The log–log fit uses ${fmtN(homes.length)} homeowners across locations and years. It describes differences between households.`;
     }
 
-    const allGroups = ASSET_BANDS.map(([lo, hi, label]) => {
+    const allGroups = NW_BANDS.map(([lo, hi, label]) => {
       const group = homes.filter((r) => lo <= r.total && r.total < hi);
       const values = group.map((r) => r.value);
       return {
@@ -1788,28 +2044,41 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       };
     });
     const groups = allGroups.filter((r) => r.count);
-    const marker = comparison.nw > 0 && comparison.home != null
-      ? { label: comparisonBand(comparison.nw, ASSET_BANDS), value: comparison.home }
-      : null;
+    const ownLabel = comparisonBand(comparison.nw, NW_BANDS);
+    const marker = comparison.nw > 0 ? { label: ownLabel, value: comparison.home } : null;
     rangeBars("home-ranges", allGroups, rangeTicks(groups, marker), (value) => plotMoney(value, 1e6), marker);
-    const ownBand = marker ? allGroups.find((r) => r.label === marker.label) : null;
-    comparisonNote("home-comparison", marker
-      ? `Your ${comparisonMoney.format(comparison.home * 1000000)} primary-home value is ${pct(100 * comparison.home / comparison.nw)} of your net worth.` +
-        (ownBand.count < MIN_ASSET_GROUP ? " Fewer than five selected homeowners reported a value in your net-worth band." : "")
-      : "");
+    const ownBand = allGroups.find((r) => r.label === ownLabel);
+    let text = "";
+    if (marker) {
+      text = marker.value == null
+        ? `Your net worth is ${comparisonMoney.format(comparison.nw * 1000000)}.`
+        : `Your ${comparisonMoney.format(marker.value * 1000000)} primary-home value is ${pct(100 * marker.value / comparison.nw)} of your net worth.`;
+      if (ownBand.count < MIN_ASSET_GROUP) text += " Fewer than five selected homeowners reported a value in your net-worth band.";
+    }
+    comparisonNote("home-comparison", text);
+    const points = homes.map((r) => ({
+      x: r.total, y: r.value,
+      tip: [[fmtM(r.value), "primary-home market value"], [fmtM(r.total), "total net worth"], [pct(valueShare(r)), "home value as a share of net worth"]],
+    }));
+    pointPlot("home-chart", points, {
+      x: wealthAxis("Total net worth"), y: { title: "Primary-home market value", low: 0, high: 2, format: dollarLabel },
+      own: marker?.value != null ? { x: comparison.nw, y: marker.value, text } : null,
+      xGuide: marker && marker.value == null ? { value: comparison.nw, text } : null,
+    });
 
     const table = document.querySelector("#home-table tbody");
+    const tableRows = allGroups.filter((r) => r.count || r.label === ownLabel);
     table.replaceChildren();
-    for (const r of groups) {
+    for (const r of tableRows) {
       const show = r.count >= MIN_ASSET_GROUP;
       const tr = h("tr", null, null, table);
-      h("th", null, r.label, tr).scope = "row";
+      tableBandHeader(tr, r.label, ownLabel);
       h("td", "num", fmtN(r.count), tr);
       h("td", "num strong", show ? fmtM(r.median) : "–", tr);
       h("td", "num", show ? `${fmtM(r.lower)}–${fmtM(r.upper)}` : "–", tr);
       h("td", "num", show ? pct(r.share, 0) : "–", tr);
     }
-    if (!groups.length) {
+    if (!tableRows.length) {
       const td = h("td", "muted", "No homeowners with both figures match these filters.", h("tr", null, null, table));
       td.colSpan = 5;
     }
@@ -1823,14 +2092,16 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     const S = current;
     const fc = document.getElementById("fcount");
     if (fc) fc.textContent = active()
-      ? `${fmtN(S.n)} of ${fmtN(ALL.length)} households match · ${fmtN(S.both.length)} give net worth and spend`
-      : `All ${fmtN(ALL.length)} households · ${fmtN(S.both.length)} give net worth and spend`;
+      ? `${fmtN(S.n)} of ${fmtN(ALL.length)} match`
+      : `All ${fmtN(ALL.length)} households`;
+    document.getElementById("f-paired").textContent = `${fmtN(S.both.length)} selected households give net worth and spend.`;
     const rs = document.getElementById("freset"); if (rs) rs.hidden = !active();
+    filterToggle.textContent = active() ? "Filters on" : "Filters";
     document.body.classList.toggle("filtered", active());
     ledger(S);
     hbars("nw-hist", S.nwHist, comparisonBand(comparison.nw, NW_BANDS));
     hbars("spend-hist", S.spHist, comparisonBand(comparison.sp, SP_BANDS));
-    scatter(S); bandTable(S); incomeTables(S); categories(S); luxRange(S); profiles(S); panel(); decomp(); chubby(S.both); ageExhibit();
+    scatter(S); bandTable(S); incomeTables(S); categories(S); luxRange(S); profiles(S); panel(); decomp(); chubby(S.both); ageExhibit(recs);
     assetsExhibit(recs);
     primaryHomeExhibit(recs);
   }
@@ -1843,6 +2114,8 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
   const compareLinks = document.getElementById("compare-links");
   const compareClear = document.getElementById("compare-clear");
   const moneyUnits = { nw: 1e6, sp: 1e3, inc: 1e3, home: 1e6, investable: 1e6 };
+  const comparisonKey = "ff-comparison";
+  const comparisonInputFormat = new Intl.NumberFormat("en-US", { maximumSignificantDigits: 21 });
 
   function submittedAmount(text) {
     const match = text.match(/^([+-]?)\s*\$?\s*((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+)\s*([KMB])?$/i);
@@ -1850,6 +2123,47 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     const [, sign, digits, suffix] = match;
     const scale = { K: 1e3, M: 1e6, B: 1e9 }[suffix?.toUpperCase()] ?? 1;
     return Number(sign + digits.replaceAll(",", "")) * scale;
+  }
+
+  function invalidComparisonValue(field, value) {
+    if (field === "age") {
+      return Number.isInteger(value) && value >= 1 && value <= 130 ? "" : "Enter an age from 1 to 130 in whole years.";
+    }
+    if (!Number.isFinite(value) || Math.abs(value) > Number.MAX_SAFE_INTEGER) {
+      return "Enter a US dollar amount such as 200,000, 200K or 0.2M.";
+    }
+    return field !== "nw" && value < 0 ? "Enter zero or a positive amount for this figure." : "";
+  }
+
+  function savedComparisonFigures() {
+    try {
+      const prefix = comparisonKey + "=";
+      const value = location.protocol === "file:"
+        ? sessionStorage.getItem(comparisonKey)
+        : document.cookie.split(";").map((item) => item.trim()).find((item) => item.startsWith(prefix))?.slice(prefix.length);
+      return value ? JSON.parse(decodeURIComponent(value)) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function saveComparisonFigures(figures) {
+    const hasFigures = Object.keys(figures).length > 0;
+    const value = hasFigures ? encodeURIComponent(JSON.stringify(figures)) : "";
+    try {
+      if (location.protocol === "file:") {
+        if (hasFigures) sessionStorage.setItem(comparisonKey, value);
+        else sessionStorage.removeItem(comparisonKey);
+        return;
+      }
+      const path = location.pathname.slice(0, location.pathname.lastIndexOf("/") + 1);
+      const secure = location.protocol === "https:" ? "; Secure" : "";
+      document.cookie = `${comparisonKey}=${value}; Path=${path}; Max-Age=${hasFigures ? 30 * 86400 : 0}; SameSite=Strict${secure}`;
+    } catch {}
+  }
+
+  function setComparisonFigures(figures) {
+    comparison = Object.fromEntries(Object.entries(figures).map(([field, value]) => [field, value / (moneyUnits[field] ?? 1)]));
   }
 
   function clearComparisonError() {
@@ -1880,7 +2194,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       ["#h-income", "Income and spending", inc != null],
       ["#h-age", "Net worth by age", comparisonAxes(age, nw)],
       ["#h-investable", "Investable assets", nw > 0 && investable != null],
-      ["#h-primary-home", "Primary-home value", nw > 0 && home != null],
+      ["#h-primary-home", "Primary-home value", nw > 0],
     ];
     for (const [target, label, available] of links) {
       if (available) h("a", null, label, compareLinks).href = target;
@@ -1903,27 +2217,17 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       const field = input.dataset.compare;
       const text = input.value.trim();
       if (!text) continue;
-      if (field === "age") {
-        const age = Number(text);
-        if (!/^\d{1,3}$/.test(text) || age < 1 || age > 130) {
-          return showComparisonError("Enter an age from 1 to 130 in whole years.", input);
-        }
-        figures.age = age;
-        continue;
-      }
-      const dollars = submittedAmount(text);
-      if (!Number.isFinite(dollars) || Math.abs(dollars) > Number.MAX_SAFE_INTEGER) {
-        return showComparisonError("Enter a US dollar amount such as 200,000, 200K or 0.2M.", input);
-      }
-      if (field !== "nw" && dollars < 0) {
-        return showComparisonError("Enter zero or a positive amount for this figure.", input);
-      }
-      figures[field] = dollars / moneyUnits[field];
+      let value = submittedAmount(text);
+      if (field === "age") value = /^\d{1,3}$/.test(text) ? Number(text) : NaN;
+      const error = invalidComparisonValue(field, value);
+      if (error) return showComparisonError(error, input);
+      figures[field] = value;
     }
     if (!Object.keys(figures).length) {
       return showComparisonError("Enter at least one figure to compare.", compareInputs[0]);
     }
-    comparison = figures;
+    setComparisonFigures(figures);
+    saveComparisonFigures(figures);
     render();
     syncComparisonLinks();
   });
@@ -1934,6 +2238,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
   compareClear.addEventListener("click", () => {
     compareForm.reset();
     comparison = {};
+    saveComparisonFigures({});
     clearComparisonError();
     render();
     syncComparisonLinks();
@@ -1963,11 +2268,49 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       }
     }
   } catch (e) {}
+  const reportToolbar = document.getElementById("report-toolbar");
+  const filterToggle = document.getElementById("filter-toggle");
+  const filterbarInner = reportToolbar.querySelector(".filterbar-inner");
+  const syncReportToolbar = () => document.documentElement.style.setProperty(
+    "--report-toolbar-height", `${reportToolbar.getBoundingClientRect().height}px`,
+  );
+
+  function showFilterControls(open) {
+    filterToggle.setAttribute("aria-expanded", String(open));
+    filterbarInner.classList.toggle("is-open", open);
+    syncReportToolbar();
+  }
+  filterToggle.addEventListener("click", () => showFilterControls(filterToggle.getAttribute("aria-expanded") === "false"));
+  document.querySelectorAll(".exhibit-heading").forEach((heading) => {
+    const link = h("a", "contents-link", null, heading);
+    link.href = "#report-contents";
+    h("span", null, "↑", link).setAttribute("aria-hidden", "true");
+    link.append(" Contents");
+    link.addEventListener("click", () => {
+      if (filterToggle.getAttribute("aria-expanded") === "true") showFilterControls(false);
+    });
+  });
+  new ResizeObserver(syncReportToolbar).observe(reportToolbar);
+
+  const savedFigures = savedComparisonFigures();
+  const figures = {};
+  for (const input of compareInputs) {
+    const field = input.dataset.compare;
+    const value = savedFigures?.[field];
+    if (invalidComparisonValue(field, value)) continue;
+    figures[field] = value;
+    input.value = comparisonInputFormat.format(value);
+  }
+  setComparisonFigures(figures);
+  syncComparisonLinks();
+  configureChartViews();
+  configureAgeIncomeFilters();
   syncButtons();
   render();
+  syncReportToolbar();
 
   let rt;
-  const redraw = () => { scatter(current); luxRange(current); categories(current); panel(); chubby(current.both); ageExhibit(); };
+  const redraw = render;
   window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(redraw, 150); });
   const mq = window.matchMedia("(prefers-color-scheme: dark)");
   if (mq.addEventListener) mq.addEventListener("change", redraw);

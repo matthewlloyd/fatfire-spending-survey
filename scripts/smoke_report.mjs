@@ -16,6 +16,7 @@ function testPage() {
   const fields = ['rel', 'kids', 'work', 'col', 'verification'];
   const options = (field) => [...document.querySelectorAll(`.fbtn[data-f="${field}"]`)];
   const count = select('#fcount');
+  const pairedCount = select('#f-paired');
   const reset = select('#freset');
   const checkHeadline = () => {
     verify(select('.lede').textContent.includes(number(records.length)), 'Household total');
@@ -46,10 +47,11 @@ function testPage() {
     const budgets = balances.filter((row) => row.assets.spend);
     const homes = matching.filter((row) => row.primaryHome);
     const expected = active
-      ? `${number(matching.length)} of ${number(records.length)} households match`
+      ? `${number(matching.length)} of ${number(records.length)} match`
       : `All ${number(records.length)} households`;
     verify(count.textContent.startsWith(expected), 'Filtered household total');
-    verify(count.textContent.includes(`${number(matching.filter(paired).length)} give net worth and spend`), 'Filtered paired total');
+    verify(pairedCount.textContent.startsWith(`${number(matching.filter(paired).length)} selected households give net worth and spend`),
+      'Filtered paired total');
     verify(!/NaN|Infinity/.test(select('#c-fit').textContent), 'Invalid comparison estimate');
     verify(select('#asset-n').textContent === number(balances.length), 'Filtered balance-sheet total');
     verify(select('#asset-budget-count').textContent === `${number(budgets.length)} with actual spending`, 'Filtered balance-sheet spending total');
@@ -87,15 +89,46 @@ function testPage() {
   reset.click();
   verify(count.textContent === initial, 'Clear filters restores the totals');
   verify(select('#asset-ranges .asset-median') && !select('#asset-near-ten').hidden, 'Clear filters restores the asset exhibit');
-  verify(select('#home-ranges .asset-median') && !select('#home-fit').hidden, 'Clear filters restores the primary-home exhibit');
+  verify(select('#home-chart [data-survey-point]') && !select('#home-fit').hidden, 'Clear filters restores the primary-home exhibit');
   verify(!select('#chubby-results').hidden && select('#chubby-verification').hidden, 'Clear filters restores the forum comparison');
   verify(fields.every((field) => options(field)[0].getAttribute('aria-pressed') === 'true'), 'Clear filters restores the buttons');
+
+  const chart = (name) => select(`[data-chart="${name}"]`);
+  const pickView = (name, mode) => {
+    const group = chart(name);
+    const button = group.querySelector(`button[data-view-choice="${mode}"]`);
+    button.click();
+    const panes = [...group.querySelectorAll(":scope > [data-chart-view]")].filter((node) => !node.hidden);
+    verify(panes.length === 1 && panes[0].dataset.chartView === mode, `One ${name} view is visible`);
+    verify(button.getAttribute("aria-pressed") === "true" && button.getAttribute("aria-controls") === panes[0].id, `The ${name} view control is announced`);
+    return panes[0];
+  };
+  const samples = {
+    spending: records.filter(paired).length,
+    income: records.filter((r) => paired(r) && r.inc > 0).length,
+    growth: window.PANEL.length,
+    chubby: records.filter(paired).length + window.CHUBBY.length,
+    age: records.filter((r) => r.nw > 0 && r.age >= 18 && r.age <= 90).length,
+    assets: records.filter((r) => r.assets).length,
+    home: records.filter((r) => r.primaryHome).length,
+  };
+  for (const [name, n] of Object.entries(samples)) {
+    const group = chart(name);
+    for (const mode of ["points", "bands", "table"]) {
+      const pane = pickView(name, mode);
+      verify(Number(group.querySelector("[data-chart-sample]").dataset.count) === n, `${name} keeps the same sample in ${mode}`);
+      if (mode === "points") verify(pane.querySelectorAll('[data-survey-point]').length === n, `${name} plots every eligible observation`);
+      if (mode === "table") verify(pane.querySelector("table tbody").childElementCount > 0, `${name} has its band table`);
+    }
+    pickView(name, group.dataset.defaultView);
+  }
 
   const form = select('#compare-form');
   const clear = select('#compare-clear');
   const input = (field) => select('#compare-' + field);
   const marker = (chart) => select('#' + chart + ' [data-comparison-marker]');
-  const charts = ['nw-hist', 'spend-hist', 'scatter', 'income-ranges', 'age-chart', 'asset-ranges', 'home-ranges'];
+  const tableMarker = (table) => select('#' + table + ' th .you-badge');
+  const charts = ['nw-hist', 'spend-hist', 'scatter', 'income-ranges', 'age-chart', 'asset-ranges', 'home-chart', 'chubby-chart'];
   const medianFigures = () => [...document.querySelectorAll('.ledger .fig')].map((node) => node.textContent).join('|');
   const unplotted = medianFigures();
   select('#household-comparison').open = true;
@@ -111,15 +144,74 @@ function testPage() {
   }
   form.requestSubmit();
   verify(charts.every((chart) => marker(chart)), 'Your household is shown on every matching chart');
+  const saved = JSON.parse(decodeURIComponent(sessionStorage.getItem('ff-comparison')));
+  verify(saved.nw === 14_000_000 && saved.age === 47 && saved.investable === 10_000_000,
+    'The locally opened report saves the accepted amounts in tab storage');
   verify(select('#compare-links').childElementCount === 6, 'Links target the available comparisons');
   verify(select('#scatter-comparison').textContent.includes('1.8%'), 'Own spending percentage uses the submitted net worth');
   verify(Math.abs(parseFloat(marker('asset-ranges').style.left) - 100 * 10 / 14) < 0.01, 'Own asset share is positioned on the percent axis');
   verify(count.textContent === initial && medianFigures() === unplotted, 'Personal figures leave peer statistics unchanged');
 
+  const comparisonBands = {
+    'band-table': '$10–20M', 'income-table': '$600K–1.2M', 'status-table': '$10–20M',
+    'cat-amounts': '$10–20M', 'chubby-table': '$10–20M', 'age-table': '45–49',
+    'asset-table': '$10–20M', 'home-table': '$10–20M',
+  };
+  for (const [table, label] of Object.entries(comparisonBands)) {
+    const badge = tableMarker(table);
+    const heading = badge?.closest('th');
+    verify(badge?.textContent === 'You' && heading.firstChild.textContent.trim() === label, `Your band is marked in ${table}`);
+    verify(heading.scope === (table === 'cat-amounts' ? 'col' : 'row'), `Your band is a table header in ${table}`);
+  }
+  for (const table of ['panel-table', 'decomp-table', 'age-panel-table', 'asset-components']) {
+    verify(!tableMarker(table), `Current figures have no comparable row in ${table}`);
+  }
+
+  for (const name of ['spending', 'income', 'age', 'assets', 'home', 'chubby']) {
+    for (const mode of ['points', 'bands', 'table']) {
+      const pane = pickView(name, mode);
+      if (mode === 'table') {
+        verify(!chart(name).querySelector('.compare-note').hidden, `${name} shows your figures alongside the table`);
+      } else {
+        verify(pane.querySelector('[data-comparison-marker]'), `${name} keeps your marker in ${mode}`);
+      }
+    }
+    pickView(name, chart(name).dataset.defaultView);
+  }
+
+  const ageBandButtons = [...document.querySelectorAll('[data-age-income-band]')];
+  const ageCount = () => Number(chart('age').querySelector('[data-chart-sample]').dataset.count);
+  const ageDots = () => document.querySelectorAll('#age-chart [data-survey-point]').length;
+  const tableCount = (id) => [...document.querySelectorAll(`#${id} tbody th + td`)]
+    .reduce((total, cell) => total + Number(cell.textContent.replaceAll(',', '')), 0);
+  const eligibleAge = records.filter((r) => r.nw > 0 && r.age >= 18 && r.age <= 90);
+  const omittedAge = eligibleAge.filter((r) => r.inc >= 600 && r.inc < 1200).length;
+  verify(ageBandButtons.length === 5 && ageBandButtons.every((button) => button.getAttribute('aria-pressed') === 'true'),
+    'All five income bands start enabled');
+  ageBandButtons[2].click();
+  verify(ageBandButtons[2].getAttribute('aria-pressed') === 'false' && omittedAge > 0 &&
+    ageCount() === samples.age - omittedAge && ageDots() === ageCount() && marker('age-chart'),
+    'Toggling the personal income band removes only eligible survey dots in that band');
+  verify(count.textContent === initial && medianFigures() === unplotted, 'Age income selection applies only to its views');
+  pickView('age', 'bands');
+  verify(ageCount() === samples.age - omittedAge && marker('age-ranges'), 'Age bands use the selected peers');
+  pickView('age', 'table');
+  verify(tableCount('age-table') === ageCount() && tableMarker('age-table'), 'Age table uses the selected peers');
+  ageBandButtons.filter((button) => button.getAttribute('aria-pressed') === 'true').forEach((button) => button.click());
+  verify(ageCount() === 0 && tableCount('age-table') === 0 && tableMarker('age-table'), 'The age table keeps your band when no peers match');
+  [...document.querySelectorAll('#age-income-filters button')].find((button) => button.textContent === 'Show all').click();
+  pickView('age', 'points');
+  verify(ageCount() === samples.age && ageDots() === samples.age, 'Show all restores the age plot');
+
   options('col').find((button) => button.dataset.v === 'VHCOL').click();
   verify(count.textContent.startsWith('468 of 2,190') && charts.every((chart) => marker(chart)), 'Changing the peer group keeps the comparison');
   reset.click();
   verify(count.textContent === initial && charts.every((chart) => marker(chart)), 'Clearing filters leaves the comparison visible');
+  pickView('home', 'bands');
+  options('col').find((button) => button.dataset.v === 'VHCOL').click();
+  verify(!select('#view-home-bands').hidden && marker('home-ranges'), 'Filtering leaves a non-default view and its comparison in place');
+  reset.click();
+  pickView('home', 'points');
 
   input('nw').value = '250M';
   input('sp').value = '25K';
@@ -132,7 +224,9 @@ function testPage() {
   }
 
   clear.click();
-  verify(charts.every((chart) => !marker(chart)) && select('#compare-links').hidden && medianFigures() === unplotted, 'Clearing figures removes comparisons and preserves survey metrics');
+  verify(!select('[data-comparison-marker], .you-badge') && select('#compare-links').hidden &&
+    !sessionStorage.getItem('ff-comparison') && medianFigures() === unplotted,
+    'Clearing figures removes comparisons from every view and preserves survey metrics');
   input('inc').value = '0';
   form.requestSubmit();
   verify(!select('#income-comparison').hidden && select('#income-comparison-note').textContent.includes('$0'), 'Income alone shows a comparison, including zero income');
@@ -143,6 +237,46 @@ function testPage() {
   form.requestSubmit();
   verify(marker('nw-hist') && marker('spend-hist') && !marker('scatter'), 'Negative net worth appears in a band while log plots use positive figures');
   clear.click();
+
+  input('nw').value = '14M';
+  form.requestSubmit();
+  const guide = marker('home-chart');
+  const line = guide?.querySelector('line');
+  verify(guide?.dataset.comparisonGuide === 'net-worth' && line.getAttribute('x1') === line.getAttribute('x2') &&
+    !guide.querySelector('path') && guide.getAttribute('aria-label').includes('$14,000,000'),
+    'Net worth alone draws a labeled vertical guide on the home scatterplot');
+  const xGuide = line.getAttribute('x1');
+  verify(tableMarker('home-table') && select('#compare-links a[href="#h-primary-home"]') && tableCount('home-table') === samples.home,
+    'Net worth alone marks the home table and enables its shortcut without adding an observation');
+  pickView('home', 'bands');
+  verify(marker('home-ranges')?.matches('.hb-label .you-badge'), 'Net worth alone marks the wealth band without plotting a home value');
+  pickView('home', 'points');
+  input('home').value = '0';
+  form.requestSubmit();
+  const [, pointX] = marker('home-chart').querySelector('path').getAttribute('d').split(' ');
+  verify(!select('#home-chart [data-comparison-guide]') && pointX === xGuide, 'Explicitly entering zero home value plots a point at the same net worth');
+  clear.click();
+
+  const toolbar = select('#report-toolbar');
+  verify(count.closest('.filter-controls')?.closest('#report-toolbar') === toolbar &&
+    getComputedStyle(toolbar).position === 'sticky' && !toolbar.querySelector('.contents-link'),
+    'The sticky filter bar contains the match count and filter controls');
+  verify(document.querySelectorAll('.report-exhibit > .exhibit-heading').length === 11, 'Every exhibit uses its own sticky heading');
+  const sectionLinks = [...document.querySelectorAll('section > .exhibit-heading > .contents-link')];
+  verify(sectionLinks.length === 13 && sectionLinks.every((link) => link.hash === '#report-contents'),
+    'Contents is available in every exhibit, Summary and Method');
+  for (const id of ['#h-age', '#h-primary-home']) {
+    const section = select(id);
+    const heading = section.querySelector('.exhibit-heading');
+    window.scrollTo(0, section.getBoundingClientRect().top + window.scrollY + 48);
+    verify(heading.classList.contains('sec-head') && heading.querySelector('.contents-link') &&
+      heading.querySelector('h2').id === section.getAttribute('aria-labelledby') &&
+      Math.abs(heading.getBoundingClientRect().top - toolbar.getBoundingClientRect().bottom) < 1,
+      'The exhibit’s own number, title and Contents link sit under the sticky toolbar');
+  }
+  select('#h-method').scrollIntoView();
+  verify(select('#h-primary-home .exhibit-heading').getBoundingClientRect().bottom <
+    toolbar.getBoundingClientRect().bottom, 'The last sticky heading leaves with its exhibit');
 }
 
 const reportPath = new URL('../public/index.html', import.meta.url);
@@ -164,7 +298,7 @@ try {
   assert.equal(result.status, 0, result.stderr.slice(-2000));
   const outcome = result.stdout.match(/<body[^>]+data-smoke="([^"]+)"/)?.[1];
   assert.equal(outcome, 'passed', 'The page or a filter did not render as expected.');
-  console.log('Report rendered. All 270 filter combinations and household comparison checks passed.');
+  console.log('Report rendered. All 270 filter combinations, seven exhibit view switches, household comparisons, and sticky header checks passed.');
 } finally {
   rmSync(working, { recursive: true, force: true });
 }
