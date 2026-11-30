@@ -11,12 +11,17 @@ The page covers:
 - how net worth changed for 274 people who reported it more than once, years apart, compared with the S&P 500 over the same dates;
 - how spending compares with households from the neighbouring r/ChubbyFIRE forum at the same net worth;
 - how net worth and income vary with age, and how posters compare with the *Millionaire Next Door* benchmark;
-- how much of reported net worth is investable and how using each measure changes the spending ratios;
-- how reported primary-home market values vary by total net worth.
+- how much of reported net worth is investable and how total and investable wealth predict spending on the same household budgets;
+- how reported primary-home market values vary by total net worth;
+- what households disclose about additional homes, residential rentals, and total residential property value and mortgage debt.
 
 Charts, tables and summary figures can be filtered by household, kids, work status, cost of living and archived r/fatFIRE moderator verification. The verification filter uses explicit evidence on source posts and comments. Spending and other survey figures are self-reported.
 
 Readers can enter their own net worth, spending, income, age, primary-home value and investable assets to see where they fall against the selected survey households. The site saves plotted figures in a report-scoped browser cookie for 30 days. When opened as a local file, the report keeps figures in the current browser tab across refreshes. Clear my figures removes saved values. Personal figures have no effect on the survey statistics.
+
+**At my net worth** reads the spending and primary-home fits at the reader's net worth. Entering annual income adds income-only and joint spending estimates, both trained on households that reported all three figures. The labeled peer comparisons use net worth alone. They take peers between two-thirds and one-and-a-half times the entered net worth and scale their observations by the fitted relationship. Estimates stay within the observed ranges and peer ranges require at least ten nearby observations.
+
+The income exhibit shows fitted spending contours over net worth and income, within the convex hull of the observed pairs on log axes. The matched spending plots in the investable-assets exhibit report the median absolute percentage error when each household is held out of its own prediction.
 
 The two-variable exhibits offer Points, Bands and Table views for the same set of eligible households. Points show each observation and any regression fit for the plotted relationship. The legend names any variables held fixed. Bands show the median and middle half of observed values, and Table gives exact figures and counts. Views share the wealth bands where net worth is the grouping variable and keep the reader's comparison figures when switching. The age exhibit lets readers toggle income bands across all three views.
 
@@ -43,6 +48,8 @@ node scripts/smoke_report.mjs
 `data/2026-10-31/investable.json` contains the reviewed balance-sheet figures for Exhibit 10 in 2026 dollars. The builder attaches them to existing survey records by source URL, which lets the exhibit use the same filters.
 
 `data/primary_home.json` contains the reviewed market values and total net worth for Exhibit 11. It groups sources by the snapshot in which the household entered the survey.
+
+`data/real_estate.json` contains reviewed residential property disclosures for Exhibit 12, likewise grouped by snapshot. The property count is a documented minimum. Separate flags identify personally used second homes and residential rentals. Gross market value and outstanding mortgages are present when the source establishes those amounts. Ownership counts describe documented cases in a targeted review.
 
 `data/cost_of_living.json` joins archived area labels to the anonymous repeat-poster, decomposition and r/ChubbyFIRE records from the October baseline.
 

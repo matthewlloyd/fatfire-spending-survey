@@ -92,6 +92,33 @@ def attach_primary_homes(records, reviewed):
         sources[url]["primaryHome"] = amounts
 
 
+def attach_real_estate(records, reviewed):
+    sources = {row["url"]: row for row in records}
+    if not reviewed.keys() <= sources.keys():
+        raise ValueError("Residential property disclosures refer to missing sources.")
+    for url, disclosure in reviewed.items():
+        required = {"total", "properties"}
+        flags = {"secondHome", "rentals"}
+        amounts = {"value", "mortgage"}
+        if (
+            not required <= disclosure.keys() <= required | flags | amounts
+            or type(disclosure["properties"]) is not int
+            or disclosure["properties"] < 0
+            or any(disclosure.get(field, True) is not True for field in flags)
+            or ("secondHome" in disclosure and disclosure["properties"] < 2)
+            or (disclosure["properties"] == 0 and disclosure.keys() != required)
+            or any(
+                type(disclosure[field]) not in (int, float)
+                or not math.isfinite(disclosure[field])
+                or disclosure[field] < 0
+                or (field != "mortgage" and disclosure[field] == 0)
+                for field in {"total", "value", "mortgage"} & disclosure.keys()
+            )
+        ):
+            raise ValueError(f"Invalid residential property disclosure for {url}.")
+        sources[url]["realEstate"] = disclosure
+
+
 def attach_cost_of_living(rows, reviewed):
     for index, band in reviewed.items():
         i = int(index)
@@ -118,6 +145,8 @@ def load_inputs(through=None):
     attach_investable_assets(data["records"], read_json(original / "investable.json"))
     homes = read_json(root / "primary_home.json")
     attach_primary_homes(data["records"], homes.get(BASELINE.isoformat(), {}))
+    real_estate = read_json(root / "real_estate.json")
+    attach_real_estate(data["records"], real_estate.get(BASELINE.isoformat(), {}))
     cost_of_living = read_json(root / "cost_of_living.json")
     for rows, name in ((panel, "panel"), (decomp, "decomposition"), (chubby, "chubby")):
         attach_cost_of_living(rows, cost_of_living[name])
@@ -173,6 +202,7 @@ def load_inputs(through=None):
             ):
                 raise ValueError(f"{path.name} contains an invalid r/ChubbyFIRE row.")
         attach_primary_homes(update["fatfire"], homes.get(day.isoformat(), {}))
+        attach_real_estate(update["fatfire"], real_estate.get(day.isoformat(), {}))
         data["records"].extend(update["fatfire"])
         chubby.extend(update["chubbyfire"])
         end = day

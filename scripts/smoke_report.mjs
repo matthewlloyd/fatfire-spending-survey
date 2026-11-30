@@ -46,6 +46,8 @@ function testPage() {
     const balances = matching.filter((row) => row.assets);
     const budgets = balances.filter((row) => row.assets.spend);
     const homes = matching.filter((row) => row.primaryHome);
+    const properties = matching.flatMap((row) => row.realEstate ? [row.realEstate] : []);
+    const propertyValues = properties.filter((row) => row.value != null);
     const expected = active
       ? `${number(matching.length)} of ${number(records.length)} match`
       : `All ${number(records.length)} households`;
@@ -55,6 +57,16 @@ function testPage() {
     verify(!/NaN|Infinity/.test(select('#c-fit').textContent), 'Invalid comparison estimate');
     verify(select('#asset-n').textContent === number(balances.length), 'Filtered balance-sheet total');
     verify(select('#asset-budget-count').textContent === `${number(budgets.length)} with actual spending`, 'Filtered balance-sheet spending total');
+    for (const chart of ['#asset-spending-total', '#asset-spending-investable']) {
+      verify(document.querySelectorAll(chart + ' [data-survey-point]').length === budgets.length, 'Both spending plots use the matched budgets');
+      if (budgets.length < 25) verify(!select(chart + ' [data-regression-fit]'), 'Small matched-budget fits are suppressed');
+    }
+    const incomePairs = matching.filter((row) => paired(row) && row.inc > 0);
+    verify(document.querySelectorAll('#spending-map [data-survey-point]').length === incomePairs.length, 'Joint spending plot uses all three figures');
+    if (incomePairs.length < 40) verify(!select('#spending-map [data-spending-contour]'), 'Small joint-model fits are suppressed');
+    verify(select('#estate-n').textContent === number(properties.length) &&
+      select('#estate-multiple').textContent === number(properties.filter((row) => row.properties >= 2).length), 'Filtered property ownership counts');
+    verify(document.querySelectorAll('#estate-chart [data-survey-point]').length === propertyValues.length, 'Property chart uses the reviewed gross values');
     const assetTableCount = [...document.querySelectorAll('#asset-table tbody th + td')]
       .reduce((total, cell) => total + Number(cell.textContent), 0);
     verify(assetTableCount === balances.length, 'Balance-sheet rows sum to the selected total');
@@ -94,6 +106,10 @@ function testPage() {
   verify(select('#home-chart [data-survey-point]') && !select('#home-fit').hidden, 'Clear filters restores the primary-home exhibit');
   verify(!select('#chubby-results').hidden && select('#chubby-verification').hidden, 'Clear filters restores the forum comparison');
   verify(fields.every((field) => options(field)[0].getAttribute('aria-pressed') === 'true'), 'Clear filters restores the buttons');
+  verify(document.querySelectorAll('#asset-spending-total [data-regression-fit], #asset-spending-investable [data-regression-fit]').length === 2 &&
+    select('#asset-fit').textContent.includes('held out of its own prediction'), 'Matched regressions and held-out errors are shown');
+  verify(document.querySelectorAll('#spending-map [data-spending-contour]').length >= 2, 'The joint spending fit renders contours');
+  verify(!select('#spending-map .personal-contour'), 'Personal contour is absent before comparison');
 
   const chart = (name) => select(`[data-chart="${name}"]`);
   const pickView = (name, mode) => {
@@ -159,7 +175,8 @@ function testPage() {
   const input = (field) => select('#compare-' + field);
   const marker = (chart) => select('#' + chart + ' [data-comparison-marker]');
   const tableMarker = (table) => select('#' + table + ' th .you-badge');
-  const charts = ['nw-hist', 'spend-hist', 'scatter', 'income-ranges', 'age-chart', 'asset-ranges', 'home-chart', 'chubby-chart'];
+  const charts = ['nw-hist', 'spend-hist', 'scatter', 'income-ranges', 'age-chart', 'asset-ranges', 'home-chart', 'chubby-chart',
+    'spending-map', 'asset-spending-total', 'asset-spending-investable', 'estate-chart'];
   const medianFigures = () => [...document.querySelectorAll('.ledger .fig')].map((node) => node.textContent).join('|');
   const unplotted = medianFigures();
   select('#household-comparison').open = true;
@@ -175,18 +192,47 @@ function testPage() {
   }
   form.requestSubmit();
   verify(charts.every((chart) => marker(chart)), 'Your household is shown on every matching chart');
+  const ownContour = () => select('#spending-map .personal-contour');
+  verify(ownContour()?.dataset.spendingContour === '250' && select('#spending-map-legend').textContent.includes('Your actual spend ($250K)'),
+    'Your entered spending appears as a labeled contour');
+  verify(getComputedStyle(ownContour()).stroke === getComputedStyle(marker('spending-map').querySelector('path')).fill,
+    'The personal contour and marker use the same color');
+  const fittedLabel = marker('spending-map').querySelector('.compare-plot-annotation')?.textContent;
+  verify(fittedLabel?.endsWith(' fitted') &&
+    select('#spending-map-comparison').textContent.includes('Fitted annual spending is ' + fittedLabel.split(' ')[0]),
+    'The joint chart shows the fitted annual spend beside the personal marker');
   const saved = JSON.parse(decodeURIComponent(sessionStorage.getItem('ff-comparison')));
   verify(saved.nw === 14_000_000 && saved.age === 47 && saved.investable === 10_000_000,
     'The locally opened report saves the accepted amounts in tab storage');
-  verify(select('#compare-links').childElementCount === 6, 'Links target the available comparisons');
+  verify(select('#compare-links').childElementCount === 7, 'Links target the available comparisons');
   verify(select('#scatter-comparison').textContent.includes('1.8%'), 'Own spending percentage uses the submitted net worth');
   verify(Math.abs(parseFloat(marker('asset-ranges').style.left) - 100 * 10 / 14) < 0.01, 'Own asset share is positioned on the percent axis');
   verify(count.textContent === initial && medianFigures() === unplotted, 'Personal figures leave peer statistics unchanged');
+  const wealthEstimateLabel = 'Estimate using net worth only';
+  const incomeEstimateLabel = 'Estimate using income only';
+  const jointEstimateLabel = 'Estimate using net worth and income';
+  const lookupValues = () => [...document.querySelectorAll('.wealth-lookup-card')].map((card) =>
+    Object.fromEntries([...card.querySelectorAll('dt')].map((term) => [term.textContent, term.nextElementSibling.textContent])));
+  verify(!select('#wealth-lookup').hidden && lookupValues().length === 2 &&
+    lookupValues().every((card) => card[wealthEstimateLabel]?.startsWith('$') &&
+      card['Middle half of peers'].includes('–') && card['Peers below you'].endsWith('%')),
+    'Exact net worth shows fitted values, peer ranges and personal ranks');
+  verify(lookupValues()[0][jointEstimateLabel] === fittedLabel.split(' ')[0] && !lookupValues()[1][jointEstimateLabel],
+    'The labeled joint spending estimate matches the chart annotation and applies to spending');
+  verify(lookupValues()[0][incomeEstimateLabel]?.startsWith('$') && !lookupValues()[1][incomeEstimateLabel],
+    'Income alone is an additional predictor for spending');
+  const peerHeadings = [...document.querySelectorAll('.wealth-lookup-card h5')];
+  verify(peerHeadings.length === 2 && peerHeadings.every((heading) =>
+    heading.textContent === 'Peer comparison · net worth only' &&
+    heading.nextElementSibling.querySelector('dt').textContent === 'Middle half of peers'),
+    'The peer comparisons are grouped under the wealth-only heading');
+  const nearbyHomes = homePairs.filter((r) => r.total >= 14 / 1.5 && r.total <= 14 * 1.5);
+  verify(lookupValues()[1]['Nearby peers'] === number(nearbyHomes.length), 'The lookup counts only nearby households');
 
   const comparisonBands = {
     'band-table': '$10–20M', 'income-table': '$600K–1.2M', 'status-table': '$10–20M',
     'cat-amounts': '$10–20M', 'chubby-table': '$10–20M', 'age-table': '45–49',
-    'asset-table': '$10–20M', 'home-table': '$10–20M',
+    'asset-table': '$10–20M', 'home-table': '$10–20M', 'estate-table': '$10–20M',
   };
   for (const [table, label] of Object.entries(comparisonBands)) {
     const badge = tableMarker(table);
@@ -258,12 +304,18 @@ function testPage() {
 
   clear.click();
   verify(!select('[data-comparison-marker], .you-badge') && select('#compare-links').hidden &&
-    !sessionStorage.getItem('ff-comparison') && medianFigures() === unplotted,
+    select('#wealth-lookup').hidden && !sessionStorage.getItem('ff-comparison') && medianFigures() === unplotted,
     'Clearing figures removes comparisons from every view and preserves survey metrics');
   input('inc').value = '0';
   form.requestSubmit();
   verify(!select('#income-comparison').hidden && select('#income-comparison-note').textContent.includes('$0'), 'Income alone shows a comparison, including zero income');
   verify(charts.every((chart) => !marker(chart)), 'Missing inputs do not create incomplete chart points');
+  clear.click();
+  input('inc').value = '800K';
+  form.requestSubmit();
+  verify(select('#wealth-lookup-title').textContent === 'At my income' && lookupValues().length === 1 &&
+    lookupValues()[0][incomeEstimateLabel]?.startsWith('$') && !lookupValues()[0][wealthEstimateLabel] &&
+    !select('.wealth-lookup-card h5'), 'Income-only inputs show the income estimate without a wealth-based peer comparison');
   clear.click();
   input('nw').value = '-50K';
   input('sp').value = '10K';
@@ -273,6 +325,9 @@ function testPage() {
 
   input('nw').value = '14M';
   form.requestSubmit();
+  verify(lookupValues().every((card) => card[wealthEstimateLabel]?.startsWith('$') &&
+    card['Peers below you'] === '–' && !card[jointEstimateLabel] && !card[incomeEstimateLabel]),
+    'Net worth alone shows the wealth-only estimates');
   const guide = marker('home-chart');
   const line = guide?.querySelector('line');
   verify(guide?.dataset.comparisonGuide === 'net-worth' && line.getAttribute('x1') === line.getAttribute('x2') &&
@@ -290,15 +345,36 @@ function testPage() {
   verify(!select('#home-chart [data-comparison-guide]') && pointX === xGuide, 'Explicitly entering zero home value plots a point at the same net worth');
   clear.click();
 
+  input('sp').value = '200K';
+  form.requestSubmit();
+  verify(ownContour()?.dataset.spendingContour === '200' && !marker('spending-map') &&
+    document.querySelectorAll('#spending-map [data-spending-contour="200"]').length === 1,
+    'Spending alone draws one personal contour even when it matches a standard level');
+  input('sp').value = '10M';
+  form.requestSubmit();
+  verify(!ownContour() && select('#spending-map-fit').textContent.includes('outside the fitted contours'),
+    'The chart describes an entered spending level beyond the observed combinations');
+  clear.click();
+  verify(!ownContour() && !select('#spending-map-legend').textContent.includes('Your actual spend'), 'Clearing figures removes the personal contour and legend');
+
+  input('nw').value = '14M';
+  input('inc').value = '1B';
+  form.requestSubmit();
+  verify(lookupValues()[0][jointEstimateLabel] === '–' && lookupValues()[0][incomeEstimateLabel] === '–' &&
+    !marker('spending-map').querySelector('.compare-plot-annotation') &&
+    select('#wealth-lookup-status').textContent.includes('selected sample’s observed range'),
+    'Both estimates respect the observed combinations when income is far outside the sample');
+  clear.click();
+
   const toolbar = select('#report-toolbar');
   verify(count.closest('.filter-controls')?.closest('#report-toolbar') === toolbar &&
     getComputedStyle(toolbar).position === 'sticky' && !toolbar.querySelector('.contents-link'),
     'The sticky filter bar contains the match count and filter controls');
-  verify(document.querySelectorAll('.report-exhibit > .exhibit-heading').length === 11, 'Every exhibit uses its own sticky heading');
+  verify(document.querySelectorAll('.report-exhibit > .exhibit-heading').length === 12, 'Every exhibit uses its own sticky heading');
   const sectionLinks = [...document.querySelectorAll('section > .exhibit-heading > .contents-link')];
-  verify(sectionLinks.length === 13 && sectionLinks.every((link) => link.hash === '#report-contents'),
+  verify(sectionLinks.length === 14 && sectionLinks.every((link) => link.hash === '#report-contents'),
     'Contents is available in every exhibit, Summary and Method');
-  for (const id of ['#h-age', '#h-primary-home']) {
+  for (const id of ['#h-age', '#h-primary-home', '#h-real-estate']) {
     const section = select(id);
     const heading = section.querySelector('.exhibit-heading');
     window.scrollTo(0, section.getBoundingClientRect().top + window.scrollY + 48);
@@ -308,7 +384,7 @@ function testPage() {
       'The exhibit’s own number, title and Contents link sit under the sticky toolbar');
   }
   select('#h-method').scrollIntoView();
-  verify(select('#h-primary-home .exhibit-heading').getBoundingClientRect().bottom <
+  verify(select('#h-real-estate .exhibit-heading').getBoundingClientRect().bottom <
     toolbar.getBoundingClientRect().bottom, 'The last sticky heading leaves with its exhibit');
 }
 
@@ -319,7 +395,7 @@ try {
   const path = join(working, 'index.html');
   const test = `<script>try { (${testPage.toString()})(); document.body.dataset.smoke = 'passed'; }
   catch (error) { document.body.dataset.smoke = error.message; }</script>`;
-  writeFileSync(path, html.replace('</body>', `${test}\n</body>`));
+  writeFileSync(path, html.replace('</body>', () => `${test}\n</body>`));
   const chrome = process.env.CHROME_BIN || (process.platform === 'darwin'
     ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
     : 'google-chrome');

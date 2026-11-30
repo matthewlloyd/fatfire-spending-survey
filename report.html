@@ -142,6 +142,7 @@ section > .exhibit-heading {
 .point-plot svg { display: block; width: 100%; height: auto; overflow: visible; }
 .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
 .two > * { min-width: 0; }
+.matched-plots { grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); }
 
 /* horizontal bar lists */
 .hb { display: grid; gap: 8px; }
@@ -176,6 +177,8 @@ section > .exhibit-heading {
 .regression-legend { margin-bottom: 8px; }
 .legend-fit { width: 22px; border-top: 3px dashed currentColor; flex: none; }
 .regression-line { fill: none; stroke-width: 2.8; stroke-dasharray: 7 5; stroke-linecap: round; pointer-events: none; }
+.contour-label { fill: var(--regression); font-weight: 600; }
+.personal-contour { stroke: var(--compare); stroke-width: 3.5; }
 
 /* tables */
 .table-wrap {
@@ -326,9 +329,19 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
 .compare-clear { padding: 4px 0; border: 0; background: none; color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
 .compare-error { color: var(--orangered); }
 .compare-note { display: flex; align-items: baseline; gap: 8px; color: var(--ink-2); font-size: var(--step--1); }
+.wealth-lookup { display: grid; gap: 8px; border-top: 1px solid var(--rule); padding-top: 12px; }
+.wealth-lookup p { color: var(--ink-2); }
+.wealth-lookup-results { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 8px; }
+.wealth-lookup-card { border: 1px solid var(--rule); border-radius: 6px; padding: 9px 12px; }
+.wealth-lookup-card h4 { margin: 0 0 5px; font-family: var(--font-display); font-size: var(--step-0); }
+.wealth-lookup-card h5 { margin: 8px 0 4px; padding-top: 7px; border-top: 1px solid var(--rule); color: var(--ink-2); font-size: var(--step--1); font-weight: 600; }
+.wealth-lookup-card dl { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 10px; font-size: var(--step--1); }
+.wealth-lookup-card dt { color: var(--ink-2); }
+.wealth-lookup-card dd { margin: 0; font-family: var(--font-data); text-align: right; }
 .compare-key, .compare-range-point { display: inline-block; width: 9px; height: 9px; background: var(--compare); transform: rotate(45deg); flex: none; }
 .compare-range-point { position: absolute; top: 50%; transform: translate(-50%, -50%) rotate(45deg); outline: 1px solid var(--surface); }
 .compare-plot-label { fill: var(--compare); stroke: var(--surface); stroke-width: 3px; paint-order: stroke; font: 500 12px var(--font-data); }
+.compare-plot-annotation { font-size: 11px; }
 .compare-band { color: var(--compare); background: var(--compare-wash); border-radius: 3px; }
 .you-badge { display: inline-block; padding: 0 5px; border-radius: 3px; background: var(--compare-wash); color: var(--compare); font: 500 11px/1.6 var(--font-data); }
 .age-income-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
@@ -372,6 +385,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
         <li><a href="#h-age"><span class="tn">09</span><span>Age, income and net worth</span></a></li>
         <li><a href="#h-investable"><span class="tn">10</span><span>How much of net worth is investable?</span></a></li>
         <li><a href="#h-primary-home"><span class="tn">11</span><span>Primary-home value by net worth</span></a></li>
+        <li><a href="#h-real-estate"><span class="tn">12</span><span>Total residential real estate</span></a></li>
         <li><a href="#h-method"><span class="tn">—</span><span>How this was put together</span></a></li>
       </ol>
     </nav>
@@ -426,7 +440,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
 <details class="compare" id="household-comparison">
   <summary>Compare your household</summary>
   <form class="compare-form" id="compare-form" autocomplete="off" novalidate>
-    <p class="small muted" id="compare-hint">Fill in any figures you want to plot. Use US dollars in 2026 terms. K and M shorthand works. This browser remembers plotted figures. Use Clear my figures to remove them.</p>
+    <p class="small muted" id="compare-hint">Enter net worth to see spending and home-value ranges at that amount. Add other figures to compare your household on the charts. Use US dollars in 2026 terms. K and M shorthand works. This browser remembers plotted figures. Use Clear my figures to remove them.</p>
     <div class="compare-fields" role="group" aria-label="Household figures" aria-describedby="compare-hint">
       <label for="compare-nw">Total net worth<input id="compare-nw" data-compare="nw" type="text" inputmode="decimal" placeholder="$5M"></label>
       <label for="compare-sp">Annual household spending<input id="compare-sp" data-compare="sp" type="text" inputmode="decimal" placeholder="$200K"></label>
@@ -442,6 +456,12 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     <p class="small compare-error" id="compare-error" role="alert" hidden></p>
     <p class="small" id="compare-status" role="status" hidden></p>
     <nav class="compare-links small" id="compare-links" aria-label="Your comparisons" hidden></nav>
+    <div class="wealth-lookup" id="wealth-lookup" aria-labelledby="wealth-lookup-title" hidden>
+      <h3 id="wealth-lookup-title">At my net worth</h3>
+      <p class="small" id="wealth-lookup-note"></p>
+      <div class="wealth-lookup-results" id="wealth-lookup-results"></div>
+      <p class="small muted" id="wealth-lookup-status" hidden></p>
+    </div>
   </form>
 </details>
 
@@ -554,6 +574,13 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
           <p class="compare-note" id="income-comparison-note"></p>
         </div>
         <p class="small muted" id="income-fit"></p>
+      </div>
+      <div class="exhibit">
+        <div class="exhibit-cap"><h3>Spending by net worth and income</h3><span class="small muted" id="spending-map-count"></span></div>
+        <div id="spending-map-legend" class="legend"></div>
+        <div class="point-plot" id="spending-map"></div>
+        <p class="small muted" id="spending-map-fit"></p>
+        <p class="compare-note" id="spending-map-comparison" hidden></p>
       </div>
       <div class="exhibit">
         <div class="exhibit-cap"><span class="eyebrow">Working vs retired</span><span class="small muted">Median spend ÷ NW, median spend and count in each band</span></div>
@@ -822,7 +849,14 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     </div>
     <p class="compare-note" id="asset-comparison" hidden></p>
     </div>
-    <p id="asset-fit" class="small muted" hidden></p>
+    <div class="exhibit" aria-labelledby="asset-spending-title">
+      <div class="exhibit-cap"><h3 id="asset-spending-title">Spending by total and investable wealth</h3><span class="small muted" id="asset-fit-count"></span></div>
+      <div class="two matched-plots">
+        <div class="point-plot" id="asset-spending-total"></div>
+        <div class="point-plot" id="asset-spending-investable"></div>
+      </div>
+      <p id="asset-fit" class="small muted"></p>
+    </div>
     <div class="exhibit">
       <div class="exhibit-cap"><span class="eyebrow">What makes up the gap?</span><span class="small muted">Among households that gave a value for each asset</span></div>
       <div class="table-wrap">
@@ -870,6 +904,37 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     <p class="small muted">The sample covers owners who gave a value for their main home. All amounts are in 2026 dollars. Medians and ranges require at least five homes per band.</p>
   </section>
 
+  <section class="report-exhibit" id="h-real-estate" aria-labelledby="title-real-estate" tabindex="-1">
+    <div class="sec-head exhibit-heading">
+      <span class="eyebrow">Exhibit 12</span>
+      <h2 id="title-real-estate">Total residential real estate</h2>
+    </div>
+    <p class="exhibit-intro">How much wealth is tied up in all the homes a household owns? The review covers primary residences, other personally used homes and directly held residential rentals reported with net worth.</p>
+    <div class="ledger">
+      <div><span class="fig" id="estate-n">–</span><span class="lab">Households with reviewed property disclosures</span></div>
+      <div><span class="fig" id="estate-multiple">–</span><span class="lab">Documented owning at least two properties</span></div>
+      <div><span class="fig" id="estate-value">–</span><span class="lab" id="estate-value-label">Median total property value</span></div>
+      <div><span class="fig" id="estate-equity">–</span><span class="lab" id="estate-equity-label">Median property equity as a share of net worth</span></div>
+    </div>
+    <div class="exhibit">
+      <div class="exhibit-cap"><h3>All reported property value by net worth</h3><span class="small muted" id="estate-chart-count"></span></div>
+      <div class="legend"><span class="legend-item"><span class="legend-med"></span>Wealth-band median, bar = middle half</span></div>
+      <div class="point-plot" id="estate-chart"></div>
+      <p class="compare-note" id="estate-comparison" hidden></p>
+      <p class="small muted" id="estate-primary-pair" hidden></p>
+    </div>
+    <div class="exhibit">
+      <div class="exhibit-cap"><h3>Documented ownership and exposure by wealth</h3></div>
+      <div class="table-wrap">
+        <table id="estate-table" aria-label="Documented property ownership, value, and equity by net worth">
+          <thead><tr><th scope="col">Net worth</th><th scope="col" class="num">Survey households<small>with total net worth</small></th><th scope="col" class="num">Reviewed disclosures</th><th scope="col" class="num">2+ properties</th><th scope="col" class="num">2+ personal homes</th><th scope="col" class="num">Residential rentals</th><th scope="col" class="num">Gross property value<small>median / count</small></th><th scope="col" class="num">Equity ÷ net worth<small>median / count</small></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="small muted">The review prioritized sources that mention multiple properties. The counts are documented minimums. A source that reports just a primary-home value leaves second-home ownership unknown. The gross-value median includes single-property households when the source establishes that the primary home is their only property. Households can appear in both the personal-home and rental columns. Equity uses gross value less reported mortgage balances. Medians use at least five disclosures with the relevant figures.</p>
+    </div>
+  </section>
+
 <section id="h-method" aria-labelledby="title-method" class="method" tabindex="-1">
     <div class="sec-head exhibit-heading">
       <span class="eyebrow">Method</span>
@@ -887,6 +952,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       <li><strong>Definitions.</strong> Net worth is total net worth where given; some points give only liquid or investable assets. Spending definitions vary: some include income tax or mortgage principal, most don't say. Some points are planned retirement budgets rather than current spending; they look much like the rest.</li>
       <li><strong>Investable assets.</strong> For Exhibit 10, we screened the archived r/fatFIRE sources in the survey for asset breakdowns and checked the candidates most likely to give both balances. Each pair is from one source and one point in time. We used stated subtotals or added clearly itemized holdings, including cash, tradable securities and crypto, and retirement accounts. We deducted investment debt where it was shown against the balance. Home equity, private holdings and dedicated education accounts are outside the investable subtotal. The spending comparison uses actual spending reported in the same source. We excluded planned budgets and projected balances. Dollar amounts use annual CPI-U for the source year and the January–October 2026 average as the base.</li>
       <li><strong>Primary-home value.</strong> Exhibit 11 uses one current balance sheet per household. We reviewed the strongest matches for a current home value and searched additional high-net-worth records to fill out the top band. We used the reported market value or added explicitly stated home equity and the mortgage balance for the same property. Where net worth was reported without the home, we added the net equity when it was known. We excluded rentals, second homes, purchase budgets and historical prices without a current estimate. We used the midpoint for stated ranges and the same inflation basis as Exhibit 10.</li>
+      <li><strong>Total residential real estate.</strong> We screened 2,185 available survey sources for property disclosures and reviewed ranked matches for current ownership. We used the smallest number of directly owned residential properties the source establishes. “2+ personal homes” requires evidence of a second property used by the household. We kept gross values and debt when they covered the relevant properties, and scaled partial ownership to the household's share when it was stated. Plans, reported sales, vacant land, commercial property and indirect investments were excluded. Dollar amounts follow the same inflation basis as Exhibit 10. A lack of disclosure gives no evidence about ownership.</li>
       <li><strong>Who posts.</strong> The sample is self-selected: people post when deciding whether to retire, when proud, or when worried. Above $50M there are only a handful of people. Luxury counts are floors, because people mention only what is relevant to the thread.</li>
       <li><strong>Same people over time.</strong> For Exhibit 7, I downloaded every r/fatFIRE comment by the survey's authors and by anyone with two or more posts mentioning net worth: 216,000 comments from 2,539 accounts. Language models read the 4,516 posts and comments in which an author mentioned a net worth figure at least twice, 180 or more days apart, and kept only the author's own figures. I kept people with two reports at least a year apart that used the same definition (total, liquid or investable). Growth is from the first report to the last, restated in 2026 dollars with monthly CPI; the index comparison uses the S&amp;P 500 total return over the same months. Work status, household and kids come from the person's own posts, or from their survey record, and the filters apply to this exhibit too.</li>
 
@@ -958,6 +1024,18 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     const r2 = 1 - res.reduce((a, e) => a + e * e, 0) / y.reduce((a, yy) => a + (yy - ybar) ** 2, 0);
     return [beta, r2];
   }
+  function logFit(rows, predictor, outcome, minimum) {
+    if (rows.length < minimum) return null;
+    const values = rows.map(predictor);
+    const [coefficients, r2] = ols(values.map((value) => [1, Math.log(value)]),
+      rows.map((row) => Math.log(outcome(row))));
+    if (!coefficients) return null;
+    const [intercept, slope] = coefficients;
+    const logPrediction = (value) => intercept + slope * Math.log(value);
+    return { slope, r2, min: Math.min(...values), max: Math.max(...values), logPrediction,
+      predict: (value) => Math.exp(logPrediction(value)) };
+  }
+  const fitWithinRange = (model, value) => model && model.min <= value && value <= model.max ? model.predict(value) : null;
   const wr = (r) => (r.sp / (r.nw * 1000)) * 100;
 
   const NW_BANDS = [[0, 3, "<$3M"], [3, 5, "$3–5M"], [5, 10, "$5–10M"], [10, 20, "$10–20M"], [20, 50, "$20–50M"], [50, Infinity, "$50M+"]];
@@ -1021,18 +1099,26 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       (band === ownBand ? { band, n: 0 } : []));
   }
 
-  function comparisonPoint(svg, x, y, width, text) {
+  function comparisonPoint(svg, x, y, width, text, annotation) {
     const point = el("g", { "data-comparison-marker": "", "aria-label": text, role: "img" }, svg);
     el("title", {}, point).textContent = text;
     el("path", {
       d: `M ${x} ${y - 9} l 9 9 -9 9 -9 -9 Z`,
       fill: css("--compare"), stroke: css("--surface"), "stroke-width": 2.5,
     }, point);
-    const onRight = x > width - 62;
-    el("text", {
-      x: x + (onRight ? -14 : 14), y: y + 4,
-      "text-anchor": onRight ? "end" : "start", class: "compare-plot-label",
-    }, point).textContent = "You";
+    const yLabel = annotation && y > svg.viewBox.baseVal.height - 62 ? y - 13 : y + 4;
+    const label = el("text", { y: yLabel, class: "compare-plot-label" }, point);
+    label.textContent = "You";
+    let detail;
+    if (annotation) {
+      detail = el("tspan", { dy: 14, class: "compare-plot-annotation" }, label);
+      detail.textContent = annotation;
+    }
+    const onRight = x > width - (detail ? detail.getComputedTextLength() + 18 : 62);
+    const labelX = x + (onRight ? -14 : 14);
+    label.setAttribute("x", labelX);
+    label.setAttribute("text-anchor", onRight ? "end" : "start");
+    detail?.setAttribute("x", labelX);
   }
 
   const chartCounts = new Map();
@@ -1137,7 +1223,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     if (legend.childElementCount) root.prepend(legend);
   }
 
-  function pointPlot(id, points, { x, y, own, xGuide, bands = [], reference, fits = [] }) {
+  function pointPlot(id, points, { x, y, own, xGuide, bands = [], reference, referenceOverPoints = false, fits = [] }) {
     const root = document.getElementById(id);
     root.replaceChildren();
     if (root.closest("[hidden]")) return;
@@ -1181,10 +1267,11 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       const clip = el("clipPath", { id: clipId }, el("defs", {}, svg));
       el("rect", { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b }, clip);
     }
-    if (reference) {
+    const drawReference = () => {
       const layer = el("g", { "clip-path": `url(#${clipId})` }, svg);
       reference({ layer, X, Y, xs, ys, W });
-    }
+    };
+    if (reference && !referenceOverPoints) drawReference();
     const radius = points.length > 500 ? 3.4 : 4.3;
     const defaultColor = css("--s1");
     const dots = points.map((r) => {
@@ -1193,6 +1280,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
         "stroke-width": 1, "fill-opacity": points.length > 500 ? 0.62 : 0.8, "data-survey-point": "" }, svg);
       return { cx, cy, r };
     });
+    if (reference && referenceOverPoints) drawReference();
     if (curves.length) drawRegressionCurves(root, svg, curves, clipId, x.log, X, Y);
     bands.filter((r) => r.count >= MIN_ASSET_GROUP).forEach((r) => {
       const cx = X(r.x);
@@ -1219,7 +1307,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     hit.addEventListener("pointermove", hover);
     hit.addEventListener("click", hover);
     hit.addEventListener("pointerleave", clear);
-    if (own) comparisonPoint(svg, X(own.x), Y(own.y), W, own.text);
+    if (own) comparisonPoint(svg, X(own.x), Y(own.y), W, own.text, own.annotation);
     if (xGuide) {
       const at = X(xGuide.value);
       const guide = el("g", { "data-comparison-marker": "", "data-comparison-guide": "net-worth",
@@ -1239,15 +1327,14 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     S.nwHist = NW_BANDS.map(([lo, hi, band]) => ({ band, n: withNW.filter((r) => r.nw >= lo && r.nw < hi).length }));
     S.spHist = SP_BANDS.map(([lo, hi, band]) => ({ band, n: withSp.filter((r) => r.sp >= lo && r.sp < hi).length }));
     S.nwMed = med(withNW.map((r) => r.nw)); S.spMed = med(withSp.map((r) => r.sp)); S.wrMed = med(both.map(wr));
-    S.spendFit = both.length >= 10
-      ? ols(both.map((r) => [1, Math.log(r.nw)]), both.map((r) => Math.log(r.sp)))[0]
-      : null;
+    S.spendFit = logFit(both, (r) => r.nw, (r) => r.sp, 10);
     S.byNW = NW_BANDS.map(([lo, hi, band]) => {
       const g = both.filter((r) => r.nw >= lo && r.nw < hi); if (!g.length) return null;
       const sp = g.map((r) => r.sp), w = g.map(wr);
       return { band, n: g.length, sp25: quant(sp, .25), spMed: med(sp), sp75: quant(sp, .75), wr25: quant(w, .25), wrMed: med(w), wr75: quant(w, .75) };
     }).filter(Boolean);
     const inc = both.filter((r) => r.inc > 0);
+    S.incomeOnlyFit = logFit(inc, (r) => r.inc, (r) => r.sp, 40);
     S.byInc = INC_BANDS.map(([lo, hi, band]) => {
       const g = inc.filter((r) => r.inc >= lo && r.inc < hi); if (!g.length) return null;
       const spends = g.map((r) => r.sp);
@@ -1255,8 +1342,12 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     }).filter(Boolean);
     if (inc.length >= 40) {
       const y = inc.map((r) => Math.log(r.sp));
-      const [b2] = ols(inc.map((r) => [1, Math.log(r.nw), Math.log(r.inc)]), y);
-      if (b2) S.incFit = { intercept: b2[0], bNW: b2[1], bInc: b2[2], n: inc.length };
+      const [b2, r2] = ols(inc.map((r) => [1, Math.log(r.nw), Math.log(r.inc)]), y);
+      if (b2) {
+        const [intercept, bNW, bInc] = b2;
+        const logPrediction = (nw, income) => intercept + bNW * Math.log(nw) + bInc * Math.log(income);
+        S.incFit = { logPrediction, bNW, bInc, r2, n: inc.length, hull: incomeWealthHull(inc) };
+      }
     }
     S.byStatus = NW_BANDS.map(([lo, hi, band]) => {
       const cell = (w) => { const g = both.filter((r) => r.nw >= lo && r.nw < hi && r.work === w); return g.length >= 3 ? { n: g.length, wrMed: med(g.map(wr)), spMed: med(g.map((r) => r.sp)) } : null; };
@@ -1309,7 +1400,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
   function ledger(S) {
     const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
     set("k-nw", fmtM(S.nwMed)); set("k-sp", fmtK(S.spMed)); set("k-wr", pct(S.wrMed));
-    const slope = S.spendFit?.[1];
+    const slope = S.spendFit?.slope;
     set("k-el", slope != null ? slope.toFixed(2) : "–");
     set("k-el-pct", slope != null ? Math.round((2 ** slope - 1) * 100) + "%" : "–");
     set("n-nw", fmtN(S.nNW)); set("n-sp", fmtN(S.nSp)); set("n-item", fmtN(S.nItem)); set("n-priced", fmtN(S.nPriced));
@@ -1351,8 +1442,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     }));
     pointPlot("scatter", points, {
       x: wealthAxis(), y: spendingAxis, own, bands: groups,
-      fits: [S.spendFit && regressionCurve("Log–log regression fit", S.both, (r) => r.nw,
-        (nw) => Math.exp(S.spendFit[0] + S.spendFit[1] * Math.log(nw)))],
+      fits: [S.spendFit && regressionCurve("Log–log regression fit", S.both, (r) => r.nw, S.spendFit.predict)],
       reference: ({ layer, X, Y, xs, ys, W }) => {
         for (const rate of [1, 2, 4, 8]) {
           const spend = (nw) => nw * 10 * rate;
@@ -1424,7 +1514,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     }));
     const nw = S.incFit ? med(peers.map((r) => r.nw)) : null;
     const incomeCurve = S.incFit && regressionCurve(`Regression fit at ${fmtM(nw)} net worth (sample median)`,
-      peers, (r) => r.inc, (inc) => Math.exp(S.incFit.intercept + S.incFit.bNW * Math.log(nw) + S.incFit.bInc * Math.log(inc)));
+      peers, (r) => r.inc, (inc) => Math.exp(S.incFit.logPrediction(nw, inc)));
     pointPlot("income-chart", points, {
       x: { title: "Annual household income", log: true, low: 50, high: 2500, format: spendLabel },
       y: spendingAxis, own, fits: [incomeCurve],
@@ -1433,6 +1523,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     if (fit) fit.textContent = S.incFit
       ? `Adjusted for net worth, twice the income goes with ${Math.round((2 ** S.incFit.bInc - 1) * 100)}% more spending; at the same income, twice the net worth goes with ${Math.round((2 ** S.incFit.bNW - 1) * 100)}% more. The regression uses ${fmtN(S.incFit.n)} households.`
       : "Too few households with income figures under these filters to estimate the income effect.";
+    spendingMap(peers, S.incFit);
     const st = document.querySelector("#status-table tbody");
     if (st) {
       const ownWealthBand = comparisonBand(comparison.nw, NW_BANDS);
@@ -1451,6 +1542,111 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
         cell(tr, r.retired);
       });
       if (!rows.length) { const td = h("td", "muted", "No households match.", h("tr", null, null, st)); td.colSpan = 3; }
+    }
+  }
+
+  const signedTurn = ([ax, ay], [bx, by], [cx, cy]) => (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+
+  function incomeWealthHull(rows) {
+    const sorted = rows.map((r) => [Math.log(r.nw), Math.log(r.inc)])
+      .sort(([ax, ay], [bx, by]) => ax - bx || ay - by);
+    const chain = (ordered) => {
+      const result = [];
+      for (const point of ordered) {
+        while (result.length >= 2 && signedTurn(result.at(-2), result.at(-1), point) <= 0) result.pop();
+        result.push(point);
+      }
+      return result.slice(0, -1);
+    };
+    return [...chain(sorted), ...chain([...sorted].reverse())];
+  }
+
+  function jointSpendingEstimate(model, nw, income) {
+    const hull = model?.hull;
+    if (!hull || hull.length < 3 || !comparisonAxes(nw, income)) return null;
+    const at = [Math.log(nw), Math.log(income)];
+    const supported = hull.every((point, i) => signedTurn(point, hull[(i + 1) % hull.length], at) >= -1e-9);
+    return supported ? Math.exp(model.logPrediction(nw, income)) : null;
+  }
+
+  function spendingMap(peers, model) {
+    const colors = ["--deemph", "--s1", "--s3", "--s2", "--s5", "--s6"];
+    const legend = document.getElementById("spending-map-legend");
+    legend.replaceChildren();
+    document.getElementById("spending-map-count").textContent = `${fmtN(peers.length)} households with all three figures`;
+    const fitNote = document.getElementById("spending-map-fit");
+    fitNote.textContent = model
+      ? "Dashed contours show the same fitted annual spending anywhere along a line. They stay inside the observed net-worth and income combinations." +
+        (Number.isFinite(model.r2) ? ` The two predictors explain ${pct(100 * model.r2, 0)} of the variation in log spending.` : "")
+      : "Too few households match these filters to draw the adjusted spending contours.";
+    h("span", "legend-item", "Reported annual spending", legend);
+    for (const [i, [, , label]] of SP_BANDS.entries()) {
+      const key = h("span", "legend-item", null, legend);
+      h("span", "legend-dot", null, key).style.background = `var(${colors[i]})`;
+      h("span", null, label, key);
+    }
+    const points = peers.map((r) => {
+      const band = SP_BANDS.findIndex(([lo, hi]) => r.sp >= lo && r.sp < hi);
+      return { x: r.nw, y: r.inc, color: `var(${colors[band]})`,
+        tip: [[fmtK(r.sp), "annual spending"], [fmtM(r.nw), "net worth"], [fmtK(r.inc), "annual income"]] };
+    });
+    const hull = model?.hull ?? [];
+    const { nw, inc, sp } = comparison;
+    let ownText = "";
+    let annotation;
+    if (comparisonAxes(nw, inc)) {
+      ownText = `Your net worth is ${dollarLabel(nw)} and annual income is ${spendLabel(inc)}.`;
+      const estimate = jointSpendingEstimate(model, nw, inc);
+      if (estimate != null) {
+        const fitted = spendLabel(estimate);
+        annotation = `${fitted} fitted`;
+        ownText += ` Fitted annual spending is ${fitted} at those figures.`;
+      }
+    }
+    comparisonNote("spending-map-comparison", ownText);
+    const own = ownText ? { x: nw, y: inc, text: ownText, annotation } : null;
+    let personalContourShown = false;
+    const reference = model ? ({ layer, X, Y }) => {
+      const values = hull.map(([x, y]) => model.logPrediction(Math.exp(x), Math.exp(y)));
+      const levels = [50, 100, 200, 400, 800, 1600].filter((level) => level !== sp);
+      if (sp > 0) levels.push(sp);
+      for (const level of levels) {
+        const personal = level === sp;
+        const target = Math.log(level);
+        const crossings = [];
+        for (const [i, [x0, y0]] of hull.entries()) {
+          const j = (i + 1) % hull.length;
+          if ((values[i] < target) === (values[j] < target)) continue;
+          const t = (target - values[i]) / (values[j] - values[i]);
+          const [x1, y1] = hull[j];
+          crossings.push([X(Math.exp(x0 + t * (x1 - x0))), Y(Math.exp(y0 + t * (y1 - y0)))]);
+        }
+        if (crossings.length !== 2) continue;
+        const [[x1, y1], [x2, y2]] = crossings.sort(([ax], [bx]) => ax - bx);
+        if (Math.hypot(x1 - x2, y1 - y2) < (personal ? 1 : 20)) continue;
+        el("line", { x1, y1, x2, y2, stroke: "var(--regression)",
+          class: personal ? "regression-line personal-contour" : "regression-line", "data-spending-contour": level }, layer);
+        if (personal) {
+          personalContourShown = true;
+        } else {
+          el("text", { x: x1 + .62 * (x2 - x1), y: y1 + .62 * (y2 - y1) - 5,
+            "text-anchor": "middle", class: "guide-label contour-label" }, layer).textContent = spendLabel(level);
+        }
+      }
+    } : null;
+    pointPlot("spending-map", points, {
+      x: wealthAxis(), y: { title: "Annual household income", log: true, low: 50, high: 2500, format: spendLabel },
+      own, reference, referenceOverPoints: true,
+    });
+    if (personalContourShown) {
+      const key = h("span", "legend-item", null, legend);
+      const line = h("span", "legend-fit", null, key);
+      line.style.color = "var(--compare)";
+      line.setAttribute("aria-hidden", "true");
+      h("span", null, `Your actual spend (${spendLabel(sp)})`, key);
+      fitNote.append(" Your dashed line shows where the model predicts your actual spend.");
+    } else if (model && sp > 0) {
+      fitNote.append(" Your entered spending falls outside the fitted contours for this sample.");
     }
   }
 
@@ -1969,6 +2165,52 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     }
   }
 
+  function heldOutSpendingError(rows, predictor, fit) {
+    const logs = rows.map((r) => Math.log(r[predictor]));
+    const average = logs.reduce((sum, value) => sum + value, 0) / logs.length;
+    const deviations = logs.map((value) => (value - average) ** 2);
+    const total = deviations.reduce((sum, value) => sum + value, 0);
+    // Divide the residual by 1 - leverage to recover the leave-one-out error.
+    const errors = rows.map((r, i) => {
+      const leverage = 1 / rows.length + deviations[i] / total;
+      if (!(leverage < 1 - 1e-12)) return NaN;
+      const residual = (fit.logPrediction(r[predictor]) - Math.log(r.spend)) / (1 - leverage);
+      return 100 * Math.abs(Math.expm1(residual));
+    });
+    return errors.every(Number.isFinite) ? med(errors) : null;
+  }
+
+  function assetSpendingPlots(budgets) {
+    document.getElementById("asset-fit-count").textContent = `${fmtN(budgets.length)} matched households reporting actual spending`;
+    const allBalances = budgets.flatMap((r) => [r.total, r.investable]);
+    for (const amount of [comparison.nw, comparison.investable]) if (amount > 0) allBalances.push(amount);
+    const ax = wealthAxis();
+    const low = Math.min(ax.low, ...allBalances), high = Math.max(ax.high, ...allBalances);
+    const scores = {};
+    for (const [field, axis, ownAssets] of [
+      ["total", "Total net worth", comparison.nw], ["investable", "Investable assets", comparison.investable],
+    ]) {
+      const model = logFit(budgets, (r) => r[field], (r) => r.spend, 25);
+      const points = budgets.map((r) => ({
+        x: r[field], y: r.spend,
+        tip: [[fmtK(r.spend), "actual annual spending"], [fmtM(r.total), "total net worth"], [fmtM(r.investable), "investable assets"]],
+      }));
+      const own = comparisonAxes(ownAssets, comparison.sp)
+        ? { x: ownAssets, y: comparison.sp, text: `You · ${spendLabel(comparison.sp)} spent at ${dollarLabel(ownAssets)} ${axis.toLowerCase()}` } : null;
+      pointPlot(`asset-spending-${field}`, points, {
+        x: { ...ax, title: axis, low, high }, y: spendingAxis, own,
+        fits: [model && regressionCurve("Log–log regression fit", budgets, (r) => r[field], model.predict)],
+      });
+      if (model && Number.isFinite(model.r2)) scores[field] = { r2: model.r2, error: heldOutSpendingError(budgets, field, model) };
+    }
+    const fit = document.getElementById("asset-fit");
+    fit.textContent = scores.total && scores.investable
+      ? `The two fits explain ${pct(100 * scores.total.r2, 0)} and ${pct(100 * scores.investable.r2, 0)} of the variation in log spending, respectively.` +
+        (scores.total.error != null && scores.investable.error != null
+          ? ` Median absolute percentage error was ${pct(scores.total.error, 0)} using total wealth and ${pct(scores.investable.error, 0)} using investable wealth, when each household was held out of its own prediction.` : "")
+      : "The fits require at least 25 matched budgets with variation in wealth.";
+  }
+
   function assetsExhibit(recs) {
     const rows = recs.filter((r) => r.assets).map((r) => r.assets);
     chartSample("assets", rows.length);
@@ -2043,17 +2285,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       td.colSpan = 7;
     }
 
-    const fit = document.getElementById("asset-fit");
-    fit.hidden = true;
-    if (budgets.length >= 25) {
-      const spend = budgets.map((r) => Math.log(r.spend));
-      const varianceExplained = (field) => ols(budgets.map((r) => [1, Math.log(r[field])]), spend)[1];
-      const total = varianceExplained("total"), invested = varianceExplained("investable");
-      if (Number.isFinite(total) && Number.isFinite(invested)) {
-        fit.textContent = `On the same ${fmtN(budgets.length)} budgets, total net worth explains ${pct(100 * total, 0)} of the variation in log spending, and investable assets explain ${pct(100 * invested, 0)}. Both regressions use log assets.`;
-        fit.hidden = false;
-      }
-    }
+    assetSpendingPlots(budgets);
 
     const components = document.querySelector("#asset-components tbody");
     components.replaceChildren();
@@ -2069,8 +2301,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
   }
 
   // ---------- Exhibit 11: primary-home value ----------
-  function primaryHomeExhibit(recs) {
-    const homes = recs.filter((r) => r.primaryHome).map((r) => r.primaryHome);
+  function primaryHomeExhibit(homes, model) {
     chartSample("home", homes.length, `${fmtN(homes.length)} homeowners`);
     const enough = homes.length >= MIN_ASSET_GROUP;
     const valueShare = (r) => 100 * r.value / r.total;
@@ -2079,12 +2310,9 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     document.getElementById("home-share").textContent = enough ? pct(med(homes.map(valueShare)), 0) : "–";
 
     const fit = document.getElementById("home-fit");
-    const coefficients = homes.length >= 20
-      ? ols(homes.map((r) => [1, Math.log(r.total)]), homes.map((r) => Math.log(r.value)))[0]
-      : null;
-    document.getElementById("home-doubling").textContent = coefficients ? pct(100 * (2 ** coefficients[1] - 1), 0) : "–";
-    fit.hidden = !coefficients;
-    if (coefficients) {
+    document.getElementById("home-doubling").textContent = model ? pct(100 * (2 ** model.slope - 1), 0) : "–";
+    fit.hidden = !model;
+    if (model) {
       fit.textContent = `The log–log fit uses ${fmtN(homes.length)} homeowners across locations and years. It describes differences between households.`;
     }
 
@@ -2117,8 +2345,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       x: wealthAxis("Total net worth"), y: { title: "Primary-home market value", low: 0, high: 2, format: dollarLabel },
       own: marker?.value != null ? { x: comparison.nw, y: marker.value, text } : null,
       xGuide: marker && marker.value == null ? { value: comparison.nw, text } : null,
-      fits: [coefficients && regressionCurve("Log–log regression fit", homes, (r) => r.total,
-        (nw) => Math.exp(coefficients[0] + coefficients[1] * Math.log(nw)))],
+      fits: [model && regressionCurve("Log–log regression fit", homes, (r) => r.total, model.predict)],
     });
 
     const table = document.querySelector("#home-table tbody");
@@ -2136,6 +2363,149 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     if (!tableRows.length) {
       const td = h("td", "muted", "No homeowners with both figures match these filters.", h("tr", null, null, table));
       td.colSpan = 5;
+    }
+  }
+
+  function lookupFacts(card, entries) {
+    const summary = h("dl", null, null, card);
+    for (const [label, value] of entries) {
+      h("dt", null, label, summary);
+      h("dd", null, value, summary);
+    }
+  }
+
+  function wealthLookup(S, homes, homeFit) {
+    const root = document.getElementById("wealth-lookup");
+    const results = document.getElementById("wealth-lookup-results");
+    const status = document.getElementById("wealth-lookup-status");
+    results.replaceChildren();
+    const { nw, inc } = comparison;
+    const byWealth = nw > 0, byIncome = inc > 0;
+    root.hidden = !byWealth && !byIncome;
+    if (root.hidden) return;
+
+    const low = nw / 1.5, high = nw * 1.5;
+    document.getElementById("wealth-lookup-title").textContent = byWealth ? "At my net worth" : "At my income";
+    document.getElementById("wealth-lookup-note").textContent = byWealth
+      ? `At ${dollarLabel(nw)} net worth. Nearby peers reported ${dollarLabel(low)} to ${dollarLabel(high)}. Their figures are adjusted to your net worth.`
+      : `At ${comparisonMoney.format(inc * 1000)} annual income. The estimate uses households that reported income, spending, and net worth.`;
+    const incomeEstimate = fitWithinRange(S.incomeOnlyFit, inc);
+    const jointEstimate = jointSpendingEstimate(S.incFit, nw, inc);
+    const measures = [
+      { label: "Annual spending", rows: S.both, x: (r) => r.nw, y: (r) => r.sp, model: S.spendFit, own: comparison.sp,
+        format: spendLabel, includeIncome: true },
+    ];
+    if (byWealth) measures.push({
+      label: "Primary-home value", rows: homes, x: (r) => r.total, y: (r) => r.value, model: homeFit,
+      own: comparison.home, format: dollarLabel,
+    });
+    const gaps = [];
+    for (const { label, rows, x, y, model, own, format, includeIncome } of measures) {
+      const card = h("div", "wealth-lookup-card", null, results);
+      h("h4", null, label, card);
+      const estimate = fitWithinRange(model, nw);
+      const estimates = [];
+      if (byWealth) estimates.push(["Estimate using net worth only", estimate == null ? "–" : format(estimate)]);
+      if (includeIncome && byIncome) {
+        estimates.push(["Estimate using income only", incomeEstimate == null ? "–" : format(incomeEstimate)]);
+        if (byWealth) estimates.push(["Estimate using net worth and income", jointEstimate == null ? "–" : format(jointEstimate)]);
+      }
+      lookupFacts(card, estimates);
+      if (!byWealth) continue;
+
+      const local = rows.filter((r) => x(r) >= low && x(r) <= high);
+      const adjusted = estimate != null && local.length >= 10
+        ? local.map((r) => y(r) * (estimate / model.predict(x(r)))) : [];
+      const middle = adjusted.length ? `${format(quant(adjusted, .25))}–${format(quant(adjusted, .75))}` : "–";
+      const rank = adjusted.length && own != null
+        ? pct(100 * adjusted.filter((value) => value < own).length / adjusted.length, 0) : "–";
+      if (estimate == null || !adjusted.length) gaps.push(label.toLowerCase());
+
+      h("h5", null, "Peer comparison · net worth only", card);
+      lookupFacts(card, [
+        ["Middle half of peers", middle],
+        ["Nearby peers", fmtN(local.length)],
+        ["Peers below you", rank],
+      ]);
+    }
+    const notes = [];
+    if (gaps.length) {
+      notes.push(`Limited data for ${gaps.join(" and ")}. Estimates need net worth within the observed range, and peer ranges need at least 10 nearby households.`);
+    }
+    if (byIncome && incomeEstimate == null) {
+      notes.push("The income-only estimate requires enough households and income within the selected sample’s observed range.");
+    }
+    if (byWealth && byIncome && jointEstimate == null) {
+      notes.push("The net-worth-and-income estimate requires a fit and a combination within the selected sample’s observed range.");
+    }
+    status.hidden = !notes.length;
+    status.textContent = notes.join(" ");
+  }
+
+  function realEstateExhibit(recs) {
+    const cohort = recs.map((r) => ({
+      nw: r.realEstate?.total ?? r.primaryHome?.total ?? (r.liq ? null : r.nw),
+      disclosure: r.realEstate,
+    })).filter((r) => r.nw > 0);
+    const reviewed = cohort.filter((r) => r.disclosure).map((r) => r.disclosure);
+    const values = reviewed.filter((r) => r.value != null);
+    const equity = values.filter((r) => r.mortgage != null);
+    const equityShare = (r) => 100 * (r.value - r.mortgage) / r.total;
+    const enough = (rows) => rows.length >= MIN_ASSET_GROUP;
+    const medianValue = (rows) => enough(rows) ? dollarLabel(med(rows.map((r) => r.value))) : "–";
+    const medianEquity = (rows) => enough(rows) ? pct(med(rows.map(equityShare)), 0) : "–";
+    const set = (id, text) => { document.getElementById(id).textContent = text; };
+    set("estate-n", fmtN(reviewed.length));
+    set("estate-multiple", fmtN(reviewed.filter((r) => r.properties >= 2).length));
+    set("estate-value", medianValue(values));
+    set("estate-value-label", `Median gross value · ${fmtN(values.length)} reported all values`);
+    set("estate-equity", medianEquity(equity));
+    set("estate-equity-label", `Median equity ÷ net worth · ${fmtN(equity.length)} also reported debt`);
+    set("estate-chart-count", `${fmtN(values.length)} with gross property value`);
+    const primaryPairs = recs.filter((r) => r.realEstate?.value >= r.primaryHome?.value);
+    const pairedNote = document.getElementById("estate-primary-pair");
+    pairedNote.hidden = !enough(primaryPairs);
+    if (!pairedNote.hidden) {
+      const gross = med(primaryPairs.map((r) => r.realEstate.value));
+      const primary = med(primaryPairs.map((r) => r.primaryHome.value));
+      pairedNote.textContent = `Among ${fmtN(primaryPairs.length)} households that reported both values in the same source, the median was ${dollarLabel(primary)} for the primary home and ${dollarLabel(gross)} for all residential properties.`;
+    }
+
+    const text = comparison.nw > 0 ? `Your net worth is ${dollarLabel(comparison.nw)}.` : "";
+    comparisonNote("estate-comparison", text);
+    const points = values.map((r) => ({
+      x: r.total, y: r.value,
+      tip: [[dollarLabel(r.value), "gross property value"], [dollarLabel(r.total), "total net worth"],
+        [null, `${r.properties >= 2 ? "At least " : ""}${r.properties} ${r.properties === 1 ? "property" : "properties"} documented`],
+        ...(r.mortgage == null ? [] : [[dollarLabel(r.mortgage), "outstanding property debt"]])],
+    }));
+    pointPlot("estate-chart", points, {
+      x: wealthAxis("Total net worth"), y: { title: "Gross residential property value", low: 0, high: 2, format: dollarLabel },
+      bands: bandSummary(values, NW_BANDS, (r) => r.total, (r) => r.value),
+      xGuide: text ? { value: comparison.nw, text } : null,
+    });
+
+    const table = document.querySelector("#estate-table tbody");
+    table.replaceChildren();
+    const ownBand = comparisonBand(comparison.nw, NW_BANDS);
+    for (const [low, high, label] of NW_BANDS) {
+      const group = cohort.filter((r) => r.nw >= low && r.nw < high);
+      if (!group.length && label !== ownBand) continue;
+      const evidence = group.filter((r) => r.disclosure).map((r) => r.disclosure);
+      const propertyValues = evidence.filter((r) => r.value != null);
+      const propertyEquity = propertyValues.filter((r) => r.mortgage != null);
+      const tr = h("tr", null, null, table);
+      tableBandHeader(tr, label, ownBand);
+      h("td", "num", fmtN(group.length), tr);
+      h("td", "num", fmtN(evidence.length), tr);
+      h("td", "num", fmtN(evidence.filter((r) => r.properties >= 2).length), tr);
+      h("td", "num", fmtN(evidence.filter((r) => r.secondHome).length), tr);
+      h("td", "num", fmtN(evidence.filter((r) => r.rentals).length), tr);
+      h("td", "num", `${medianValue(propertyValues)} / ${fmtN(propertyValues.length)}`, tr);
+      h("td", "num", `${medianEquity(propertyEquity)} / ${fmtN(propertyEquity.length)}`, tr);
+    }
+    if (!table.children.length) {
+      h("td", "muted", "No households report net worth under these filters.", h("tr", null, null, table)).colSpan = 8;
     }
   }
 
@@ -2158,7 +2528,11 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     hbars("spend-hist", S.spHist, comparisonBand(comparison.sp, SP_BANDS));
     scatter(S); bandTable(S); incomeTables(S); categories(S); luxRange(S); profiles(S); panel(); decomp(); chubby(S.both); ageExhibit(recs);
     assetsExhibit(recs);
-    primaryHomeExhibit(recs);
+    const homes = recs.filter((r) => r.primaryHome).map((r) => r.primaryHome);
+    const homeFit = logFit(homes, (r) => r.total, (r) => r.value, 20);
+    primaryHomeExhibit(homes, homeFit);
+    wealthLookup(S, homes, homeFit);
+    realEstateExhibit(recs);
   }
 
   // ---------- household comparison form ----------
@@ -2246,10 +2620,11 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     const links = [
       ["#h-dist", "Net worth and spending bands", nw != null || sp != null],
       ["#h-scatter", "Spending vs net worth", comparisonAxes(nw, sp)],
-      ["#h-income", "Income and spending", inc != null],
+      ["#h-income", "Income and spending", inc != null || sp > 0],
       ["#h-age", "Net worth by age", comparisonAxes(age, nw)],
       ["#h-investable", "Investable assets", nw > 0 && investable != null],
       ["#h-primary-home", "Primary-home value", nw > 0],
+      ["#h-real-estate", "Total residential real estate", nw > 0],
     ];
     for (const [target, label, available] of links) {
       if (available) h("a", null, label, compareLinks).href = target;
