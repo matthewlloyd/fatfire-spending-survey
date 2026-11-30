@@ -64,7 +64,9 @@ function testPage() {
       .reduce((total, cell) => total + Number(cell.textContent), 0);
     verify(homeTableCount === homes.length, 'Primary-home rows sum to the selected total');
     verify((select('#home-median').textContent === '–') === (homes.length < 5), 'Small primary-home groups are suppressed');
-    if (homes.length < 20) verify(select('#home-fit').hidden, 'Small primary-home fits are suppressed');
+    if (homes.length < 20) {
+      verify(select('#home-fit').hidden && !select('#home-chart [data-regression-fit]'), 'Small primary-home fits are suppressed');
+    }
     verify(reset.hidden !== active, 'Clear-filters visibility');
     verify(buttons.every((button) => button.getAttribute('aria-pressed') === 'true'), 'Selected buttons');
     const onlyVerified = buttons.at(-1).dataset.v === 'verified';
@@ -112,16 +114,45 @@ function testPage() {
     assets: records.filter((r) => r.assets).length,
     home: records.filter((r) => r.primaryHome).length,
   };
+  const expectedFits = { spending: 1, income: 1, chubby: 2, age: 1, home: 1 };
   for (const [name, n] of Object.entries(samples)) {
     const group = chart(name);
     for (const mode of ["points", "bands", "table"]) {
       const pane = pickView(name, mode);
       verify(Number(group.querySelector("[data-chart-sample]").dataset.count) === n, `${name} keeps the same sample in ${mode}`);
-      if (mode === "points") verify(pane.querySelectorAll('[data-survey-point]').length === n, `${name} plots every eligible observation`);
+      if (mode === "points") {
+        verify(pane.querySelectorAll('[data-survey-point]').length === n, `${name} plots every eligible observation`);
+        const fits = [...pane.querySelectorAll('[data-regression-fit]')];
+        verify(fits.length === (expectedFits[name] ?? 0), `${name} shows the report's fitted relationships`);
+        verify(fits.every((line) => line.getTotalLength() > 0 && !/NaN|Infinity/.test(line.getAttribute('d'))),
+          `${name} regression paths have valid coordinates`);
+        verify(pane.querySelectorAll('.regression-legend .legend-item').length === fits.length, `${name} labels every fit`);
+        if (name === 'income') verify(pane.querySelector('.regression-legend').textContent.includes('net worth (sample median)'), 'Income fit identifies fixed net worth');
+        if (name === 'age') verify(pane.querySelector('.regression-legend').textContent.includes('median across bands'), 'Age fit identifies fixed working-household income');
+      }
       if (mode === "table") verify(pane.querySelector("table tbody").childElementCount > 0, `${name} has its band table`);
     }
     pickView(name, group.dataset.defaultView);
   }
+
+  const homePairs = records.flatMap((r) => r.primaryHome ? [r.primaryHome] : []);
+  const mean = (values) => values.reduce((sum, value) => sum + value, 0) / values.length;
+  const logWealth = homePairs.map((r) => Math.log(r.total));
+  const logValue = homePairs.map((r) => Math.log(r.value));
+  const meanWealth = mean(logWealth), meanValue = mean(logValue);
+  const slope = mean(logWealth.map((x, i) => (x - meanWealth) * (logValue[i] - meanValue))) /
+    mean(logWealth.map((x) => (x - meanWealth) ** 2));
+  const predictedValue = Math.exp(meanValue + slope * (Math.min(...logWealth) - meanWealth));
+  const homeDots = [...document.querySelectorAll('#home-chart [data-survey-point]')];
+  const second = homePairs.findIndex((r) => r.value !== homePairs[0].value);
+  const yAtFirst = Number(homeDots[0].getAttribute('cy'));
+  const yPerMillion = (Number(homeDots[second].getAttribute('cy')) - yAtFirst) /
+    (homePairs[second].value - homePairs[0].value);
+  const initialHomeFit = select('#home-chart [data-regression-fit]').getAttribute('d');
+  const [fitX, fitY] = initialHomeFit.slice(1).split('L')[0].split(',').map(Number);
+  verify(Math.abs(fitX - Math.min(...homeDots.map((dot) => Number(dot.getAttribute('cx'))))) < 0.01 &&
+    Math.abs(fitY - (yAtFirst + (predictedValue - homePairs[0].value) * yPerMillion)) < 0.01,
+    'The home curve starts at the fitted value for the lowest observed net worth on linear dollar coordinates');
 
   const form = select('#compare-form');
   const clear = select('#compare-clear');
@@ -205,6 +236,8 @@ function testPage() {
 
   options('col').find((button) => button.dataset.v === 'VHCOL').click();
   verify(count.textContent.startsWith('468 of 2,190') && charts.every((chart) => marker(chart)), 'Changing the peer group keeps the comparison');
+  const filteredHomeFit = select('#home-chart [data-regression-fit]')?.getAttribute('d');
+  verify(filteredHomeFit && filteredHomeFit !== initialHomeFit, 'Changing filters updates the home regression');
   reset.click();
   verify(count.textContent === initial && charts.every((chart) => marker(chart)), 'Clearing filters leaves the comparison visible');
   pickView('home', 'bands');
@@ -298,7 +331,7 @@ try {
   assert.equal(result.status, 0, result.stderr.slice(-2000));
   const outcome = result.stdout.match(/<body[^>]+data-smoke="([^"]+)"/)?.[1];
   assert.equal(outcome, 'passed', 'The page or a filter did not render as expected.');
-  console.log('Report rendered. All 270 filter combinations, seven exhibit view switches, household comparisons, and sticky header checks passed.');
+  console.log('Report rendered. All 270 filter combinations, seven exhibit view switches, regression fits, household comparisons, and sticky header checks passed.');
 } finally {
   rmSync(working, { recursive: true, force: true });
 }

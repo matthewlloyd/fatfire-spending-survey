@@ -37,6 +37,7 @@ img { max-width: 100%; }
   --orangered: #d93a00;
   --compare: #75288b;
   --compare-wash: #f3e9f6;
+  --regression: #995408;
   --deemph: #b3bec3;
   --row-hover: #f0f4f5;
   --pill: #e5ebee;
@@ -54,7 +55,7 @@ img { max-width: 100%; }
     --bg: #0b1416; --surface: #05090a; --ink: #eef1f3; --ink-2: #b7cad4; --muted: #8ba2ad; --rule: #223034;
     --grid: #172226; --axis: #364349; --accent: #8ab0ff; --accent-wash: #1a2440; --orangered: #ff4500; --deemph: #4f5f66; --row-hover: #101c20;
     --pill: #1b272c; --pill-hover: #24343a; --shade: rgba(0, 0, 0, 0.85);
-    --compare: #ecadff; --compare-wash: #302038;
+    --compare: #ecadff; --compare-wash: #302038; --regression: #ffbd70;
     --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #008300;
     --q1: #1c2a3c; --q2: #173a66; --q3: #184f95; --q4: #1c5cab; --q5: #256abf; --q6: #2a78d6;
     color-scheme: dark;
@@ -64,7 +65,7 @@ img { max-width: 100%; }
   --bg: #0b1416; --surface: #05090a; --ink: #eef1f3; --ink-2: #b7cad4; --muted: #8ba2ad; --rule: #223034;
   --grid: #172226; --axis: #364349; --accent: #8ab0ff; --accent-wash: #1a2440; --orangered: #ff4500; --deemph: #4f5f66; --row-hover: #101c20;
   --pill: #1b272c; --pill-hover: #24343a; --shade: rgba(0, 0, 0, 0.85);
-  --compare: #ecadff; --compare-wash: #302038;
+  --compare: #ecadff; --compare-wash: #302038; --regression: #ffbd70;
   --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #008300;
   --q1: #1c2a3c; --q2: #173a66; --q3: #184f95; --q4: #1c5cab; --q5: #256abf; --q6: #2a78d6;
   color-scheme: dark;
@@ -172,6 +173,9 @@ section > .exhibit-heading {
 .legend-swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
 .legend-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
 .legend-med { width: 10px; height: 10px; border-radius: 2px; background: var(--ink); display: inline-block; }
+.regression-legend { margin-bottom: 8px; }
+.legend-fit { width: 22px; border-top: 3px dashed currentColor; flex: none; }
+.regression-line { fill: none; stroke-width: 2.8; stroke-dasharray: 7 5; stroke-linecap: round; pointer-events: none; }
 
 /* tables */
 .table-wrap {
@@ -1107,7 +1111,33 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     return { low, high, ticks, at: (value) => (transform(value) - start) / span };
   }
 
-  function pointPlot(id, points, { x, y, own, xGuide, bands = [], reference }) {
+  function regressionCurve(label, rows, predictor, predict, color = "var(--regression)") {
+    const values = rows.map(predictor);
+    return { label, min: Math.min(...values), max: Math.max(...values), predict, color };
+  }
+
+  function drawRegressionCurves(root, svg, curves, clipId, logX, X, Y) {
+    const layer = el("g", { "clip-path": `url(#${clipId})` }, svg);
+    const legend = h("div", "legend regression-legend");
+    for (const { label, min, max, predict, color } of curves) {
+      const coords = Array.from({ length: 49 }, (_, i) => {
+        const share = i / 48;
+        const value = logX ? min * (max / min) ** share : min + (max - min) * share;
+        return [X(value), Y(predict(value))];
+      }).filter(([px, py]) => Number.isFinite(px) && Number.isFinite(py));
+      if (coords.length < 2) continue;
+      const path = "M" + coords.map(([px, py]) => `${px.toFixed(2)},${py.toFixed(2)}`).join("L");
+      el("path", { d: path, stroke: color, class: "regression-line", "data-regression-fit": "" }, layer);
+      const key = h("span", "legend-item", null, legend);
+      const line = h("span", "legend-fit", null, key);
+      line.style.color = color;
+      line.setAttribute("aria-hidden", "true");
+      h("span", null, label, key);
+    }
+    if (legend.childElementCount) root.prepend(legend);
+  }
+
+  function pointPlot(id, points, { x, y, own, xGuide, bands = [], reference, fits = [] }) {
     const root = document.getElementById(id);
     root.replaceChildren();
     if (root.closest("[hidden]")) return;
@@ -1145,10 +1175,13 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     el("text", { x: (m.l + W - m.r) / 2, y: H - 7, "text-anchor": "middle", class: "axis-title" }, svg).textContent = caption(x);
     const centerY = (m.t + H - m.b) / 2;
     el("text", { x: 14, y: centerY, "text-anchor": "middle", class: "axis-title", transform: `rotate(-90 14 ${centerY})` }, svg).textContent = caption(y);
-    if (reference) {
-      const clipId = id + "-clip";
+    const curves = fits.filter((fit) => fit && fit.min < fit.max);
+    const clipId = id + "-clip";
+    if (reference || curves.length) {
       const clip = el("clipPath", { id: clipId }, el("defs", {}, svg));
       el("rect", { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b }, clip);
+    }
+    if (reference) {
       const layer = el("g", { "clip-path": `url(#${clipId})` }, svg);
       reference({ layer, X, Y, xs, ys, W });
     }
@@ -1160,6 +1193,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
         "stroke-width": 1, "fill-opacity": points.length > 500 ? 0.62 : 0.8, "data-survey-point": "" }, svg);
       return { cx, cy, r };
     });
+    if (curves.length) drawRegressionCurves(root, svg, curves, clipId, x.log, X, Y);
     bands.filter((r) => r.count >= MIN_ASSET_GROUP).forEach((r) => {
       const cx = X(r.x);
       el("line", { x1: cx, x2: cx, y1: Y(r.lower), y2: Y(r.upper), stroke: ink, "stroke-width": 2.5 }, svg);
@@ -1205,10 +1239,9 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     S.nwHist = NW_BANDS.map(([lo, hi, band]) => ({ band, n: withNW.filter((r) => r.nw >= lo && r.nw < hi).length }));
     S.spHist = SP_BANDS.map(([lo, hi, band]) => ({ band, n: withSp.filter((r) => r.sp >= lo && r.sp < hi).length }));
     S.nwMed = med(withNW.map((r) => r.nw)); S.spMed = med(withSp.map((r) => r.sp)); S.wrMed = med(both.map(wr));
-    if (both.length >= 10) {
-      const [b] = ols(both.map((r) => [1, Math.log(r.nw)]), both.map((r) => Math.log(r.sp)));
-      S.slope = b ? b[1] : null;
-    }
+    S.spendFit = both.length >= 10
+      ? ols(both.map((r) => [1, Math.log(r.nw)]), both.map((r) => Math.log(r.sp)))[0]
+      : null;
     S.byNW = NW_BANDS.map(([lo, hi, band]) => {
       const g = both.filter((r) => r.nw >= lo && r.nw < hi); if (!g.length) return null;
       const sp = g.map((r) => r.sp), w = g.map(wr);
@@ -1222,8 +1255,8 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     }).filter(Boolean);
     if (inc.length >= 40) {
       const y = inc.map((r) => Math.log(r.sp));
-      const [b2, r22] = ols(inc.map((r) => [1, Math.log(r.nw), Math.log(r.inc)]), y);
-      if (b2) S.incFit = { bNW: b2[1], bInc: b2[2], r2: r22, n: inc.length };
+      const [b2] = ols(inc.map((r) => [1, Math.log(r.nw), Math.log(r.inc)]), y);
+      if (b2) S.incFit = { intercept: b2[0], bNW: b2[1], bInc: b2[2], n: inc.length };
     }
     S.byStatus = NW_BANDS.map(([lo, hi, band]) => {
       const cell = (w) => { const g = both.filter((r) => r.nw >= lo && r.nw < hi && r.work === w); return g.length >= 3 ? { n: g.length, wrMed: med(g.map(wr)), spMed: med(g.map((r) => r.sp)) } : null; };
@@ -1276,8 +1309,9 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
   function ledger(S) {
     const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
     set("k-nw", fmtM(S.nwMed)); set("k-sp", fmtK(S.spMed)); set("k-wr", pct(S.wrMed));
-    set("k-el", S.slope != null ? S.slope.toFixed(2) : "–");
-    set("k-el-pct", S.slope != null ? Math.round((2 ** S.slope - 1) * 100) + "%" : "–");
+    const slope = S.spendFit?.[1];
+    set("k-el", slope != null ? slope.toFixed(2) : "–");
+    set("k-el-pct", slope != null ? Math.round((2 ** slope - 1) * 100) + "%" : "–");
     set("n-nw", fmtN(S.nNW)); set("n-sp", fmtN(S.nSp)); set("n-item", fmtN(S.nItem)); set("n-priced", fmtN(S.nPriced));
   }
 
@@ -1317,6 +1351,8 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     }));
     pointPlot("scatter", points, {
       x: wealthAxis(), y: spendingAxis, own, bands: groups,
+      fits: [S.spendFit && regressionCurve("Log–log regression fit", S.both, (r) => r.nw,
+        (nw) => Math.exp(S.spendFit[0] + S.spendFit[1] * Math.log(nw)))],
       reference: ({ layer, X, Y, xs, ys, W }) => {
         for (const rate of [1, 2, 4, 8]) {
           const spend = (nw) => nw * 10 * rate;
@@ -1386,9 +1422,12 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       x: r.inc, y: r.sp,
       tip: [[fmtK(r.inc), "annual income"], [fmtK(r.sp), "annual spending"], [fmtM(r.nw), "net worth"]],
     }));
+    const nw = S.incFit ? med(peers.map((r) => r.nw)) : null;
+    const incomeCurve = S.incFit && regressionCurve(`Regression fit at ${fmtM(nw)} net worth (sample median)`,
+      peers, (r) => r.inc, (inc) => Math.exp(S.incFit.intercept + S.incFit.bNW * Math.log(nw) + S.incFit.bInc * Math.log(inc)));
     pointPlot("income-chart", points, {
       x: { title: "Annual household income", log: true, low: 50, high: 2500, format: spendLabel },
-      y: spendingAxis, own,
+      y: spendingAxis, own, fits: [incomeCurve],
     });
     const fit = document.getElementById("income-fit");
     if (fit) fit.textContent = S.incFit
@@ -1630,7 +1669,12 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     const rows = [...f.map((r) => [r, 0]), ...c.map((r) => [r, 1])];
     const X = rows.map(([r, k]) => [1, Math.log(r.nw), k, ...(withInc ? [Math.log(r.inc)] : []), ...ctl.map((fn) => fn(r))]);
     const [b] = ols(X, rows.map(([r]) => Math.log(r.sp)));
-    return b ? { gap: Math.exp(b[2]) - 1, n: rows.length } : null;
+    if (!b) return null;
+    // Use the same pooled mix of household characteristics for both lines.
+    const intercept = b.slice(3).reduce((offset, coefficient, i) =>
+      offset + coefficient * X.reduce((sum, row) => sum + row[i + 3], 0) / X.length, b[0]);
+    return { gap: Math.exp(b[2]) - 1, n: rows.length,
+      predict: (nw, forum) => Math.exp(intercept + b[1] * Math.log(nw) + b[2] * forum) };
   }
   function chubby(F) {
     const onlyVerified = verifiedOnly();
@@ -1653,6 +1697,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     set("c-gap", g ? pctGap(g.gap) : "–");
     set("c-fit", g
       ? `The gap comes from a regression on ${fmtN(g.n)} households from both forums: log spend on log net worth, forum, and whether the household is single, has kids or is retired (where the filters leave those varying).` +
+        " The fitted lines use the same mix of household characteristics for both forums." +
         (gi ? ` Holding income equal as well, among the ${fmtN(gi.n)} who gave one, the gap is ${pctGap(gi.gap)}.` : "")
       : "Too few r/ChubbyFIRE households match these filters to estimate the gap.");
 
@@ -1688,8 +1733,12 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       x: r.nw, y: r.sp, color,
       tip: [[fmtM(r.nw), "net worth"], [fmtK(r.sp), "annual spending"], [null, name]],
     }));
+    const fits = g ? [
+      regressionCurve("r/fatFIRE adjusted fit", F, (r) => r.nw, (nw) => g.predict(nw, 0), "var(--s1)"),
+      regressionCurve("r/ChubbyFIRE adjusted fit", C, (r) => r.nw, (nw) => g.predict(nw, 1), "var(--s3)"),
+    ] : [];
     pointPlot("chubby-points", [...series(F, "r/fatFIRE", "var(--s1)"), ...series(C, "r/ChubbyFIRE", "var(--s3)")], {
-      x: wealthAxis(), y: spendingAxis, own,
+      x: wealthAxis(), y: spendingAxis, own, fits,
     });
 
     const root = document.getElementById("chubby-chart");
@@ -1797,7 +1846,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     let fit = null;
     if (work.length >= 30) {
       const [b, r2] = ols(work.map((r) => [1, r.age, Math.log(r.inc)]), work.map((r) => Math.log(r.nw)));
-      if (b) fit = { age: Math.exp(b[1]) - 1, inc: 2 ** b[2] - 1, r2, n: work.length };
+      if (b) fit = { coefficients: b, age: Math.exp(b[1]) - 1, inc: 2 ** b[2] - 1, r2, n: work.length };
     }
     set("a-gr", fit ? (fit.age >= 0 ? "+" : "−") + Math.abs(fit.age * 100).toFixed(1) + "%" : "–");
     set("a-mult", work.length >= 5 ? med(work.map((r) => (r.nw * 1000) / r.inc)).toFixed(1) + "×" : "–");
@@ -1862,9 +1911,13 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
         [null, [r.inc > 0 ? fmtK(r.inc) + " income" : "no income given", r.sp ? fmtK(r.sp) + "/yr spend" : null].filter(Boolean).join(" · ")],
         [null, [r.work, r.hh, r.date].filter(Boolean).join(" · ")]],
     }));
+    const typicalIncome = fit ? med(work.map((r) => r.inc)) : null;
+    const ageCurve = fit && A.length && regressionCurve(
+      `Working-household fit at ${fmtK(typicalIncome)} annual income (median across bands)`, work, (r) => r.age,
+      (age) => Math.exp(fit.coefficients[0] + fit.coefficients[1] * age + fit.coefficients[2] * Math.log(typicalIncome)));
     pointPlot("age-chart", points, {
       x: { title: "Age at report", low: 18, high: 90, step: 10, format: fmtN },
-      y: wealthAxis(), own, bands: groups,
+      y: wealthAxis(), own, bands: groups, fits: [ageCurve],
     });
   }
 
@@ -2064,6 +2117,8 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       x: wealthAxis("Total net worth"), y: { title: "Primary-home market value", low: 0, high: 2, format: dollarLabel },
       own: marker?.value != null ? { x: comparison.nw, y: marker.value, text } : null,
       xGuide: marker && marker.value == null ? { value: comparison.nw, text } : null,
+      fits: [coefficients && regressionCurve("Log–log regression fit", homes, (r) => r.total,
+        (nw) => Math.exp(coefficients[0] + coefficients[1] * Math.log(nw)))],
     });
 
     const table = document.querySelector("#home-table tbody");

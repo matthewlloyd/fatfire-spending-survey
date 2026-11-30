@@ -18,7 +18,7 @@ Charts, tables and summary figures can be filtered by household, kids, work stat
 
 Readers can enter their own net worth, spending, income, age, primary-home value and investable assets to see where they fall against the selected survey households. The site saves plotted figures in a report-scoped browser cookie for 30 days. When opened as a local file, the report keeps figures in the current browser tab across refreshes. Clear my figures removes saved values. Personal figures have no effect on the survey statistics.
 
-The two-variable exhibits offer Points, Bands and Table views for the same set of eligible households. Points show each observation, Bands show the median and middle half of observed values, and Table gives exact figures and counts. Views share the wealth bands where net worth is the grouping variable and keep the reader's comparison figures when switching. The age exhibit lets readers toggle income bands across all three views.
+The two-variable exhibits offer Points, Bands and Table views for the same set of eligible households. Points show each observation and any regression fit for the plotted relationship. The legend names any variables held fixed. Bands show the median and middle half of observed values, and Table gives exact figures and counts. Views share the wealth bands where net worth is the grouping variable and keep the reader's comparison figures when switching. The age exhibit lets readers toggle income bands across all three views.
 
 ## Data
 
