@@ -3,6 +3,7 @@
 import argparse
 import html
 import json
+import math
 import re
 from datetime import date, timedelta
 from pathlib import Path
@@ -14,6 +15,7 @@ FILENAMES = ("data", "panel", "decomp", "chubby")
 BASELINE_COUNTS = (2181, 1039, 274, 238, 619)
 BASELINE_CHUBBY_TOTAL = 999
 CHUBBY_FIELDS = {"nw", "sp", "inc", "rel", "kids", "work"}
+COL_BANDS = {"LCOL", "MCOL", "HCOL", "VHCOL"}
 FAT_FIELDS = CHUBBY_FIELDS | {
     "liq",
     "plan",
@@ -55,6 +57,49 @@ def source_id(row):
     return row["url"].rstrip("/").rsplit("/", 1)[-1]
 
 
+def attach_investable_assets(records, reviewed):
+    sources = {row["url"]: row for row in records}
+    if not reviewed.keys() <= sources.keys():
+        raise ValueError("Investable assets refer to missing r/fatFIRE sources.")
+    for url, amounts in reviewed.items():
+        if (
+            not {"total", "investable"} <= amounts.keys()
+            or not amounts.keys() <= {"total", "investable", "spend", "home", "private"}
+            or any(
+                type(amount) not in (int, float)
+                or not math.isfinite(amount)
+                or amount <= 0
+                for amount in amounts.values()
+            )
+            or amounts["investable"] > amounts["total"]
+            or sum(amounts.get(field, 0) for field in ("home", "private"))
+            > amounts["total"] - amounts["investable"] + 0.002
+        ):
+            raise ValueError(f"Invalid investable asset amounts for {url}.")
+        sources[url]["assets"] = amounts
+
+
+def attach_primary_homes(records, reviewed):
+    sources = {row["url"]: row for row in records}
+    if not reviewed.keys() <= sources.keys():
+        raise ValueError("Primary-home values refer to missing r/fatFIRE sources.")
+    for url, amounts in reviewed.items():
+        if amounts.keys() != {"total", "value"} or any(
+            type(amount) not in (int, float) or not math.isfinite(amount) or amount <= 0
+            for amount in amounts.values()
+        ):
+            raise ValueError(f"Invalid primary-home amounts for {url}.")
+        sources[url]["primaryHome"] = amounts
+
+
+def attach_cost_of_living(rows, reviewed):
+    for index, band in reviewed.items():
+        i = int(index)
+        if str(i) != index or not 0 <= i < len(rows) or band not in COL_BANDS:
+            raise ValueError(f"Invalid cost-of-living label at row {index}.")
+        rows[i]["col"] = band
+
+
 def load_inputs(through=None):
     root = ROOT / "data"
     original = root / BASELINE.isoformat()
@@ -70,6 +115,12 @@ def load_inputs(through=None):
     )
     if baseline_counts != BASELINE_COUNTS:
         raise ValueError(f"October baseline counts changed: {baseline_counts}")
+    attach_investable_assets(data["records"], read_json(original / "investable.json"))
+    homes = read_json(root / "primary_home.json")
+    attach_primary_homes(data["records"], homes.get(BASELINE.isoformat(), {}))
+    cost_of_living = read_json(root / "cost_of_living.json")
+    for rows, name in ((panel, "panel"), (decomp, "decomposition"), (chubby, "chubby")):
+        attach_cost_of_living(rows, cost_of_living[name])
 
     end = BASELINE
     cpi_month = "2026-10"
@@ -108,14 +159,20 @@ def load_inputs(through=None):
                 or not SOURCE_URL.fullmatch(row["url"])
                 or row["url"] in sources
                 or ("verified" in row and type(row["verified"]) is not bool)
+                or row.get("col") not in COL_BANDS | {None}
             ):
                 raise ValueError(
                     f"{path.name} contains an invalid or duplicate r/fatFIRE row."
                 )
             sources.add(row["url"])
         for row in update["chubbyfire"]:
-            if row.keys() != CHUBBY_FIELDS or not paired(row):
+            if (
+                not CHUBBY_FIELDS <= row.keys() <= CHUBBY_FIELDS | {"col"}
+                or not paired(row)
+                or row.get("col") not in COL_BANDS | {None}
+            ):
                 raise ValueError(f"{path.name} contains an invalid r/ChubbyFIRE row.")
+        attach_primary_homes(update["fatfire"], homes.get(day.isoformat(), {}))
         data["records"].extend(update["fatfire"])
         chubby.extend(update["chubbyfire"])
         end = day

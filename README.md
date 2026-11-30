@@ -10,9 +10,11 @@ The page covers:
 - the net worth at which people report business class, second homes, household staff, private schools, private aviation and boats;
 - how net worth changed for 274 people who reported it more than once, years apart, compared with the S&P 500 over the same dates;
 - how spending compares with households from the neighbouring r/ChubbyFIRE forum at the same net worth;
-- how net worth and income vary with age, and how posters compare with the *Millionaire Next Door* benchmark.
+- how net worth and income vary with age, and how posters compare with the *Millionaire Next Door* benchmark;
+- how much of reported net worth is investable and how using each measure changes the spending ratios;
+- how reported primary-home market values vary by total net worth.
 
-Charts, tables and summary figures can be filtered by household, kids, work status and archived r/fatFIRE moderator verification. The verification filter uses explicit evidence on source posts and comments. Spending and other survey figures are self-reported.
+Charts, tables and summary figures can be filtered by household, kids, work status, cost of living and archived r/fatFIRE moderator verification. The verification filter uses explicit evidence on source posts and comments. Spending and other survey figures are self-reported.
 
 ## Data
 
@@ -32,7 +34,13 @@ node scripts/smoke_report.mjs
 
 `report.html` is the editable template, including the Google Search Console verification tag. The builder combines the reviewed public extracts in `data/2026-10-31/` with the additions in `data/snapshots/` and the flair assignments in `data/mod_verification.json`, then writes `public/index.html`. The baseline includes a few early-November observations carried forward from the original release. Snapshot filenames specify the last included UTC day. Render an earlier data cutoff with the current template and corrections using `--through YYYY-MM-DD --output /tmp/survey.html`. The build uses the Python standard library and local files. The smoke test uses Node and Chrome, with `CHROME_BIN` available to select the executable.
 
-`public/index.html` is self-contained except for the IBM Plex web fonts. The GitHub Pages workflow checks that the file matches a clean rebuild and that the figures render across all 54 filter combinations, then deploys `public/` on pushes to `main` or a manual run from **Actions**. The Pages source is **GitHub Actions**.
+`public/index.html` is self-contained except for the IBM Plex web fonts. The GitHub Pages workflow checks that the file matches a clean rebuild and that the figures render across all 270 filter combinations, then deploys `public/` on pushes to `main` or a manual run from **Actions**. The Pages source is **GitHub Actions**.
+
+`data/2026-10-31/investable.json` contains the reviewed balance-sheet figures for Exhibit 10 in 2026 dollars. The builder attaches them to existing survey records by source URL, which lets the exhibit use the same filters.
+
+`data/primary_home.json` contains the reviewed market values and total net worth for Exhibit 11. It groups sources by the snapshot in which the household entered the survey.
+
+`data/cost_of_living.json` joins archived area labels to the anonymous repeat-poster, decomposition and r/ChubbyFIRE records from the October baseline.
 
 ## Copyright and reuse
 

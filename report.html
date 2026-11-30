@@ -127,6 +127,16 @@ section > .sec-head > .eyebrow { color: var(--orangered); }
 .hb-track { height: 18px; display: block; }
 .hb-bar { display: block; height: 100%; background: var(--s1); border-radius: 0 4px 4px 0; min-width: 2px; }
 .hb-val { font-variant-numeric: tabular-nums; color: var(--ink-2); font-family: var(--font-data); }
+.asset-scale { display: flex; justify-content: space-between; color: var(--muted); font-family: var(--font-data); }
+.asset-track { position: relative; background: var(--grid); border-radius: 3px; }
+.asset-iqr { position: absolute; top: 4px; bottom: 4px; border-radius: 3px; background: var(--s1); }
+.asset-median { position: absolute; top: 1px; bottom: 1px; width: 3px; border-radius: 2px; background: var(--ink); transform: translateX(-50%); }
+.asset-ranges .hb-row { grid-template-columns: 92px minmax(0, 1fr) var(--range-value-width, 84px); }
+.asset-ranges .hb-val { white-space: nowrap; }
+#home-ranges { --range-value-width: 106px; margin-bottom: 16px; }
+@media (max-width: 560px) {
+  .asset-ranges .hb-row { grid-template-columns: 70px minmax(0, 1fr) var(--range-value-width, 82px); }
+}
 
 /* scatter */
 #scatter { width: 100%; min-height: 340px; }
@@ -287,6 +297,8 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
         <li><a href="#h-panel"><span class="tn">07</span><span>The same people, years apart</span></a></li>
         <li><a href="#h-chubby"><span class="tn">08</span><span>Next door on r/ChubbyFIRE</span></a></li>
         <li><a href="#h-age"><span class="tn">09</span><span>Age, income and net worth</span></a></li>
+        <li><a href="#h-investable"><span class="tn">10</span><span>How much of net worth is investable?</span></a></li>
+        <li><a href="#h-primary-home"><span class="tn">11</span><span>Primary-home value by net worth</span></a></li>
         <li><a href="#h-method"><span class="tn">—</span><span>How this was put together</span></a></li>
       </ol>
     </nav>
@@ -312,6 +324,14 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       <button type="button" class="fbtn" data-f="work" data-v="all" aria-pressed="true">All</button>
       <button type="button" class="fbtn" data-f="work" data-v="working" aria-pressed="false">Working</button>
       <button type="button" class="fbtn" data-f="work" data-v="retired" aria-pressed="false">Retired</button>
+    </div>
+    <div class="fgroup" role="group" aria-labelledby="fl-col">
+      <span class="flabel" id="fl-col">Cost of living</span>
+      <button type="button" class="fbtn" data-f="col" data-v="all" aria-pressed="true">All</button>
+      <button type="button" class="fbtn" data-f="col" data-v="LCOL" aria-pressed="false">Low</button>
+      <button type="button" class="fbtn" data-f="col" data-v="MCOL" aria-pressed="false">Medium</button>
+      <button type="button" class="fbtn" data-f="col" data-v="HCOL" aria-pressed="false">High</button>
+      <button type="button" class="fbtn" data-f="col" data-v="VHCOL" aria-pressed="false">Very high</button>
     </div>
     <div class="fgroup" role="group" aria-labelledby="fl-verified">
       <span class="flabel" id="fl-verified">Verification</span>
@@ -623,6 +643,72 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     <p class="small muted">Comparing people of different ages is not the same as following one person, which is why the repeat posters are shown separately. Their ages come from their own posts or survey records, adjusted to the date of the first report, and only 29 are over 50. Posters over 50 are mostly retirees who still read the forum, and only 16 are 60 or older. Income is pre-tax household income as stated, and many retirees don't give one.</p>
   </section>
 
+  <section aria-labelledby="h-investable">
+    <div class="sec-head">
+      <span class="eyebrow">Exhibit 10</span>
+      <h2 id="h-investable">How much of net worth is investable?</h2>
+      <p>For households that reported both balances, we compared total net worth with cash, tradable investments and retirement accounts. Home equity and private holdings can leave a wide gap. The spending ratios use the same budgets with each denominator. See <a href="#h-primary-home">primary-home value by net worth</a> for the market value of the home itself.</p>
+    </div>
+    <div class="ledger">
+      <div><span class="fig" id="asset-n">–</span><span class="lab">Households with both balances</span></div>
+      <div><span class="fig" id="asset-share">–</span><span class="lab">Median investable share of net worth</span></div>
+      <div><span class="fig" id="asset-spend-total">–</span><span class="lab">Median annual spend ÷ total net worth</span></div>
+      <div><span class="fig" id="asset-spend-investable">–</span><span class="lab">Median annual spend ÷ investable assets</span></div>
+    </div>
+    <p class="small muted" id="asset-near-ten"></p>
+    <div class="exhibit">
+      <div class="exhibit-cap"><span class="eyebrow">Investable share by total net worth</span><span class="small muted">Marker = median, bar = middle half</span></div>
+      <div class="hb asset-ranges" id="asset-ranges" aria-hidden="true"></div>
+    </div>
+    <div class="exhibit">
+      <div class="exhibit-cap"><span class="eyebrow">Assets and spending by total net worth</span><span class="small muted" id="asset-budget-count"></span></div>
+      <div class="table-wrap">
+        <table id="asset-table" aria-label="Investable assets and annual spending by total net worth">
+          <thead><tr><th scope="col">Total net worth</th><th scope="col" class="num">Households</th><th scope="col" class="num">Median investable</th><th scope="col" class="num">Investable share<small>median and middle half</small></th><th scope="col" class="num">With spending</th><th scope="col" class="num">Spend ÷ total</th><th scope="col" class="num">Spend ÷ investable</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p id="asset-fit" class="small muted" hidden></p>
+    </div>
+    <div class="exhibit">
+      <div class="exhibit-cap"><span class="eyebrow">What makes up the gap?</span><span class="small muted">Among households that gave a value for each asset</span></div>
+      <div class="table-wrap">
+        <table id="asset-components" aria-label="Reported assets outside the investable subtotal">
+          <thead><tr><th scope="col">Asset</th><th scope="col" class="num">Households</th><th scope="col" class="num">Median value</th><th scope="col" class="num">Median share of the gap</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="small muted">The gap is total net worth minus investable assets. The rows cover different households and can overlap. Other property, dedicated education accounts and assets without a breakdown can also account for part of the gap.</p>
+    </div>
+    <p class="small muted">The sample is self-selected. Medians and ranges are shown for groups of at least five households. Retirement accounts can have access restrictions, and the amounts reflect taxes and liabilities only where the source accounts for them.</p>
+  </section>
+
+  <section aria-labelledby="h-primary-home">
+    <div class="sec-head">
+      <span class="eyebrow">Exhibit 11</span>
+      <h2 id="h-primary-home">Primary-home value by net worth</h2>
+      <p>How expensive a home do people own at different levels of wealth? Home value is the current market value they reported, before mortgage debt. Total net worth includes their home equity after the mortgage.</p>
+    </div>
+    <div class="ledger">
+      <div><span class="fig" id="home-n">–</span><span class="lab">Homeowners who gave both figures</span></div>
+      <div><span class="fig" id="home-median">–</span><span class="lab">Median primary-home value</span></div>
+      <div><span class="fig" id="home-share">–</span><span class="lab">Median home value ÷ net worth</span></div>
+      <div><span class="fig" id="home-doubling">–</span><span class="lab">Change in home value associated with twice the net worth</span></div>
+    </div>
+    <div class="exhibit">
+      <div class="exhibit-cap"><span class="eyebrow">Primary-home value by total net worth</span><span class="small muted">Marker = median, bar = middle half</span></div>
+      <div class="hb asset-ranges" id="home-ranges" aria-hidden="true"></div>
+      <div class="table-wrap">
+        <table id="home-table" aria-label="Primary-home market values by total net worth">
+          <thead><tr><th scope="col">Total net worth</th><th scope="col" class="num">Homeowners</th><th scope="col" class="num">Median home value</th><th scope="col" class="num">Middle half</th><th scope="col" class="num">Home value ÷ net worth<small>median</small></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="small muted" id="home-fit" hidden></p>
+    </div>
+    <p class="small muted">The sample covers owners who gave a value for their main home. All amounts are in 2026 dollars. Medians and ranges require at least five homes per band.</p>
+  </section>
+
 <section aria-labelledby="h-method" class="method">
     <div class="sec-head">
       <span class="eyebrow">Method</span>
@@ -635,8 +721,11 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       <li><strong>Inflation.</strong> Every dollar figure (net worth, spending, income, category amounts, luxury costs) is restated in 2026 dollars using the CPI for the year of the post, from ×1.38 for 2016 to ×1.22 for 2021 and ×1.05 for 2024. 29% of households come from posts before 2022.</li>
       <li><strong>Filters.</strong> "Married or partnered" includes everyone who describes a spouse, partner or kids together; "with kids" means the author mentions children of their own; "retired" includes semi-retired. People who don't say are left out once that filter is on, so filtered views are smaller than the full sample. Luxury-thread accounts often give no household details, so the luxury chart thins out quickly under filters.</li>
       <li><strong>Moderator verification.</strong> The filter uses explicit r/fatFIRE user flair from the Arctic Shift archive. An account qualifies if its survey source or a source evaluated for the repeat-poster analysis carried “Verified by Mods” or “Mod Verified.” The <a href="https://www.reddit.com/r/fatFIRE/comments/tp2ds9/rfatfire_frequently_asked_questions/">subreddit FAQ</a> describes how moderators review proof of income or wealth. The archived flair reflects the account at the time of capture. The individual survey figures are self-reported. The filtered luxury chart uses mentions from the main survey, where the sources have flair metadata.</li>
+      <li><strong>Cost of living.</strong> The bands use the survey's broad area labels. All includes households without a label. For repeat posters and growth decomposition we use the household's survey location, which may differ from where the author lived earlier. The filtered luxury chart uses the main sample, where cost-of-living labels are available.</li>
       <li><strong>Source review.</strong> A follow-up review removed duplicate household stories and several disputed sources. It also cleared two household income values that had been taken from business profit figures.</li>
       <li><strong>Definitions.</strong> Net worth is total net worth where given; some points give only liquid or investable assets. Spending definitions vary: some include income tax or mortgage principal, most don't say. Some points are planned retirement budgets rather than current spending; they look much like the rest.</li>
+      <li><strong>Investable assets.</strong> For Exhibit 10, we screened the archived r/fatFIRE sources in the survey for asset breakdowns and checked the candidates most likely to give both balances. Each pair is from one source and one point in time. We used stated subtotals or added clearly itemized holdings, including cash, tradable securities and crypto, and retirement accounts. We deducted investment debt where it was shown against the balance. Home equity, private holdings and dedicated education accounts are outside the investable subtotal. The spending comparison uses actual spending reported in the same source. We excluded planned budgets and projected balances. Dollar amounts use annual CPI-U for the source year and the January–October 2026 average as the base.</li>
+      <li><strong>Primary-home value.</strong> Exhibit 11 uses one current balance sheet per household. We reviewed the strongest matches for a current home value and searched additional high-net-worth records to fill out the top band. We used the reported market value or added explicitly stated home equity and the mortgage balance for the same property. Where net worth was reported without the home, we added the net equity when it was known. We excluded rentals, second homes, purchase budgets and historical prices without a current estimate. We used the midpoint for stated ranges and the same inflation basis as Exhibit 10.</li>
       <li><strong>Who posts.</strong> The sample is self-selected: people post when deciding whether to retire, when proud, or when worried. Above $50M there are only a handful of people. Luxury counts are floors, because people mention only what is relevant to the thread.</li>
       <li><strong>Same people over time.</strong> For Exhibit 7, I downloaded every r/fatFIRE comment by the survey's authors and by anyone with two or more posts mentioning net worth: 216,000 comments from 2,539 accounts. Language models read the 4,516 posts and comments in which an author mentioned a net worth figure at least twice, 180 or more days apart, and kept only the author's own figures. I kept people with two reports at least a year apart that used the same definition (total, liquid or investable). Growth is from the first report to the last, restated in 2026 dollars with monthly CPI; the index comparison uses the S&amp;P 500 total return over the same months. Work status, household and kids come from the person's own posts, or from their survey record, and the filters apply to this exhibit too.</li>
 
@@ -660,7 +749,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
 <script>window.CHUBBY = {{CHUBBY}};</script>
 <script>
 // FatFIRE spending survey: every chart and table is computed here from per-household records, so the filter bar
-// (household, kids, work) can rescope the whole page. Vanilla SVG/DOM, no libraries.
+// can rescope the whole page. Vanilla SVG/DOM, no libraries.
 (function () {
   const ALL = window.DATA.records, LUXR = window.DATA.lux;
   const NS = "http://www.w3.org/2000/svg";
@@ -723,13 +812,14 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     ["school", "Private school"], ["pa", "Private aviation, any form"], ["boat", "Boat or yacht"]];
 
   // ---------- filters ----------
-  const defaultFilters = { rel: "all", kids: "all", work: "all", verification: "all" };
+  const defaultFilters = { rel: "all", kids: "all", work: "all", col: "all", verification: "all" };
   const state = { ...defaultFilters };
   const active = () => Object.values(state).some((value) => value !== "all");
   const verifiedOnly = () => state.verification === "verified";
   const match = (r) => (state.rel === "all" || r.rel === state.rel) &&
     (state.kids === "all" || r.kids === (state.kids === "yes")) &&
-    (state.work === "all" || r.work === state.work) && (!verifiedOnly() || r.verified === true);
+    (state.work === "all" || r.work === state.work) &&
+    (state.col === "all" || r.col === state.col) && (!verifiedOnly() || r.verified === true);
 
   function compute(recs) {
     const S = {};
@@ -1390,6 +1480,158 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     hit.addEventListener("pointerleave", () => { hideTip(); if (ring) { ring.remove(); ring = null; } });
   }
 
+  // ---------- Exhibit 10: investable assets ----------
+  const ASSET_BANDS = [[0, 3, "<$3M"], [3, 5, "$3–5M"], [5, 8, "$5–8M"], [8, 12, "$8–12M"], [12, 20, "$12–20M"], [20, Infinity, "$20M+"]];
+  const MIN_ASSET_GROUP = 5;
+  const investableShare = (r) => 100 * r.investable / r.total;
+  const spendShare = (r, field) => r.spend / (10 * r[field]);
+
+  function rangeBars(id, groups, ticks, formatValue) {
+    const root = document.getElementById(id);
+    const plotted = groups.filter((r) => r.count >= MIN_ASSET_GROUP);
+    if (!plotted.length) return empty(root, "No net-worth band has five matching households.");
+    root.replaceChildren();
+    const axis = h("div", "hb-row", null, root);
+    h("span", null, null, axis);
+    const scale = h("div", "asset-scale", null, axis);
+    ticks.forEach((tick) => h("span", null, formatValue(tick), scale));
+    const position = (value) => 100 * value / ticks.at(-1) + "%";
+    for (const r of plotted) {
+      const row = h("div", "hb-row", null, root);
+      h("span", "hb-label", r.label, row);
+      const track = h("span", "hb-track asset-track", null, row);
+      const middle = h("span", "asset-iqr", null, track);
+      middle.style.left = position(r.lower);
+      middle.style.width = position(r.upper - r.lower);
+      h("span", "asset-median", null, track).style.left = position(r.median);
+      h("span", "hb-val", `${formatValue(r.median)} · n=${fmtN(r.count)}`, row);
+    }
+  }
+
+  function assetsExhibit(recs) {
+    const rows = recs.filter((r) => r.assets).map((r) => r.assets);
+    const budgets = rows.filter((r) => r.spend);
+    const medianSpend = (list, denominator) => {
+      if (list.length < MIN_ASSET_GROUP) return "–";
+      return pct(med(list.map((r) => spendShare(r, denominator))));
+    };
+    const set = (id, value) => { document.getElementById(id).textContent = value; };
+    set("asset-n", fmtN(rows.length));
+    set("asset-share", rows.length >= MIN_ASSET_GROUP ? pct(med(rows.map(investableShare)), 0) : "–");
+    set("asset-spend-total", medianSpend(budgets, "total"));
+    set("asset-spend-investable", medianSpend(budgets, "investable"));
+    set("asset-budget-count", `${fmtN(budgets.length)} with actual spending`);
+
+    const groups = ASSET_BANDS.map(([lo, hi, label]) => {
+      const group = rows.filter((r) => lo <= r.total && r.total < hi);
+      const shares = group.map(investableShare);
+      return {
+        label, group, count: group.length,
+        budgets: group.filter((r) => r.spend),
+        median: med(shares), lower: quant(shares, 0.25), upper: quant(shares, 0.75),
+      };
+    }).filter((r) => r.count);
+
+    const near = groups.find((r) => r.label === "$8–12M");
+    const nearNote = document.getElementById("asset-near-ten");
+    nearNote.hidden = !near || near.count < MIN_ASSET_GROUP;
+    if (!nearNote.hidden) {
+      const amounts = near.group.map((r) => r.investable);
+      nearNote.textContent = `Among ${fmtN(near.count)} households at $8M to under $12M in total net worth, the median investable balance was ${fmtM(med(amounts))}. Reported investable balances ranged from ${fmtM(Math.min(...amounts))} to ${fmtM(Math.max(...amounts))}.`;
+    }
+
+    rangeBars("asset-ranges", groups, [0, 50, 100], (value) => pct(value, 0));
+
+    const table = document.querySelector("#asset-table tbody");
+    table.replaceChildren();
+    groups.forEach((r) => {
+      const enough = r.count >= MIN_ASSET_GROUP;
+      const tr = h("tr", null, null, table);
+      h("th", null, r.label, tr).scope = "row";
+      h("td", "num", fmtN(r.count), tr);
+      h("td", "num strong", enough ? fmtM(med(r.group.map((a) => a.investable))) : "–", tr);
+      h("td", "num", enough ? `${pct(r.median, 0)} (${pct(r.lower, 0)}–${pct(r.upper, 0)})` : "–", tr);
+      h("td", "num", fmtN(r.budgets.length), tr);
+      h("td", "num", medianSpend(r.budgets, "total"), tr);
+      h("td", "num strong", medianSpend(r.budgets, "investable"), tr);
+    });
+    if (!groups.length) {
+      const td = h("td", "muted", "No households with both balances match these filters.", h("tr", null, null, table));
+      td.colSpan = 7;
+    }
+
+    const fit = document.getElementById("asset-fit");
+    fit.hidden = true;
+    if (budgets.length >= 25) {
+      const spend = budgets.map((r) => Math.log(r.spend));
+      const varianceExplained = (field) => ols(budgets.map((r) => [1, Math.log(r[field])]), spend)[1];
+      const total = varianceExplained("total"), invested = varianceExplained("investable");
+      if (Number.isFinite(total) && Number.isFinite(invested)) {
+        fit.textContent = `On the same ${fmtN(budgets.length)} budgets, total net worth explains ${pct(100 * total, 0)} of the variation in log spending, and investable assets explain ${pct(100 * invested, 0)}. Both regressions use log assets.`;
+        fit.hidden = false;
+      }
+    }
+
+    const components = document.querySelector("#asset-components tbody");
+    components.replaceChildren();
+    [["home", "Primary home equity"], ["private", "Private business interests and investments"]].forEach(([field, label]) => {
+      const group = rows.filter((r) => r[field]);
+      const enough = group.length >= MIN_ASSET_GROUP;
+      const tr = h("tr", null, null, components);
+      h("th", null, label, tr).scope = "row";
+      h("td", "num", fmtN(group.length), tr);
+      h("td", "num", enough ? fmtM(med(group.map((r) => r[field]))) : "–", tr);
+      h("td", "num", enough ? pct(med(group.map((r) => 100 * r[field] / (r.total - r.investable))), 0) : "–", tr);
+    });
+  }
+
+  // ---------- Exhibit 11: primary-home value ----------
+  function primaryHomeExhibit(recs) {
+    const homes = recs.filter((r) => r.primaryHome).map((r) => r.primaryHome);
+    const enough = homes.length >= MIN_ASSET_GROUP;
+    const valueShare = (r) => 100 * r.value / r.total;
+    document.getElementById("home-n").textContent = fmtN(homes.length);
+    document.getElementById("home-median").textContent = enough ? fmtM(med(homes.map((r) => r.value))) : "–";
+    document.getElementById("home-share").textContent = enough ? pct(med(homes.map(valueShare)), 0) : "–";
+
+    const fit = document.getElementById("home-fit");
+    const coefficients = homes.length >= 20
+      ? ols(homes.map((r) => [1, Math.log(r.total)]), homes.map((r) => Math.log(r.value)))[0]
+      : null;
+    document.getElementById("home-doubling").textContent = coefficients ? pct(100 * (2 ** coefficients[1] - 1), 0) : "–";
+    fit.hidden = !coefficients;
+    if (coefficients) {
+      fit.textContent = `The log–log fit uses ${fmtN(homes.length)} homeowners across locations and years. It describes differences between households.`;
+    }
+
+    const groups = ASSET_BANDS.map(([lo, hi, label]) => {
+      const group = homes.filter((r) => lo <= r.total && r.total < hi);
+      const values = group.map((r) => r.value);
+      return {
+        label, count: group.length, median: med(values),
+        lower: quant(values, 0.25), upper: quant(values, 0.75), share: med(group.map(valueShare)),
+      };
+    }).filter((r) => r.count);
+    const step = Math.ceil(Math.max(1, ...groups.filter((r) => r.count >= MIN_ASSET_GROUP).map((r) => r.upper)) / 2);
+    rangeBars("home-ranges", groups, [0, step, 2 * step], (value) => value === 0 ? "$0" : fmtM(value));
+
+    const table = document.querySelector("#home-table tbody");
+    table.replaceChildren();
+    for (const r of groups) {
+      const show = r.count >= MIN_ASSET_GROUP;
+      const tr = h("tr", null, null, table);
+      h("th", null, r.label, tr).scope = "row";
+      h("td", "num", fmtN(r.count), tr);
+      h("td", "num strong", show ? fmtM(r.median) : "–", tr);
+      h("td", "num", show ? `${fmtM(r.lower)}–${fmtM(r.upper)}` : "–", tr);
+      h("td", "num", show ? pct(r.share, 0) : "–", tr);
+    }
+    if (!groups.length) {
+      const td = h("td", "muted", "No homeowners with both figures match these filters.", h("tr", null, null, table));
+      td.colSpan = 5;
+    }
+  }
+
   // ---------- filter bar ----------
   function render() {
     const recs = active() ? ALL.filter(match) : ALL;
@@ -1403,6 +1645,8 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     document.body.classList.toggle("filtered", active());
     ledger(S); hbars("nw-hist", S.nwHist); hbars("spend-hist", S.spHist);
     scatter(S); bandTable(S); incomeTables(S); categories(S); luxRange(S); profiles(S); panel(); decomp(); chubby(S.both); ageExhibit();
+    assetsExhibit(recs);
+    primaryHomeExhibit(recs);
   }
   const filterButtons = document.querySelectorAll(".fbtn");
   const syncButtons = () => filterButtons.forEach((x) => x.setAttribute("aria-pressed", String(state[x.dataset.f] === x.dataset.v)));
