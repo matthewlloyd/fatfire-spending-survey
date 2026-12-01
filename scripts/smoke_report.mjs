@@ -22,6 +22,8 @@ function testPage() {
   const ledgerBadge = (id) => select('#' + id).parentElement.querySelector('.stat-badge');
   const summaryFinding = select('#h-summary .findings li:first-child');
   const originalFinding = summaryFinding.textContent;
+  const homeCosts = select('#home-running-cost-table');
+  const fixedHomeCosts = homeCosts.textContent;
   const quotedBadge = summaryFinding.querySelector('.stat-badge');
   verify(quotedBadge?.getAttribute('aria-label') === 'Fixed figures' && scopeDetail(quotedBadge).includes('original survey'),
     'Written findings are labeled as original figures');
@@ -31,6 +33,9 @@ function testPage() {
     'The sticky legend explains both compact statistic dots');
   verify([...document.querySelectorAll('.findings li')].every((finding) => finding.querySelector('[data-stat-kind="fixed"]')),
     'Every written finding has a fixed-sample label');
+  verify(homeCosts.tBodies.length === 2 && homeCosts.querySelectorAll('tbody td.strong').length >= 6 &&
+    homeCosts.closest('#home-running-costs').querySelector('[data-stat-kind="fixed"]'),
+    'Home costs show sourced ratios in separate operating and mortgage-inclusive groups');
   const checkHeadline = () => {
     verify(select('.lede').textContent.includes(number(records.length)), 'Household total');
     const mast = select('.mast-meta').textContent;
@@ -78,7 +83,8 @@ function testPage() {
     verify(tableTenure.every((total, i) => total === tenureCounts[i]), 'Tenure rows preserve all four classifications and sum to the filtered population');
     verify(ledgerBadge('k-wr').getAttribute('aria-label') === 'Follows filters' &&
       scopeDetail(ledgerBadge('k-wr')).includes(`${number(matching.filter(paired).length)} household`) &&
-      summaryFinding.textContent === originalFinding, 'Live sample details change with filters while fixed findings stay stable');
+      summaryFinding.textContent === originalFinding && homeCosts.textContent === fixedHomeCosts,
+      'Live sample details change with filters while fixed findings and sourced examples stay stable');
     verify(!/NaN|Infinity/.test(select('#c-fit').textContent), 'Invalid comparison estimate');
     verify(select('#asset-n').textContent === number(balances.length), 'Filtered balance-sheet total');
     verify(select('#asset-budget-count').textContent === `${number(budgets.length)} with actual spending`, 'Filtered balance-sheet spending total');

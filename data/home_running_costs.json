@@ -1,0 +1,74 @@
+[
+  {
+    "url": "https://www.reddit.com/r/fatFIRE/comments/1enl3gf/comment/lh92zrp/",
+    "group": "operating",
+    "home": "Primary home",
+    "value": 6364958,
+    "annual_cost": 31825,
+    "detail": "Tax, insurance, utilities and the owner's estimate for occasional upkeep. The owner said most of the property value was in the land.",
+    "date": "2024-08-09"
+  },
+  {
+    "url": "https://www.reddit.com/r/fatFIRE/comments/18jd0ev/comment/kdjh193/",
+    "group": "operating",
+    "home": "Primary home",
+    "value": 3276347,
+    "annual_cost": 30579,
+    "detail": "Property tax and insurance, utilities, maintenance and repairs.",
+    "date": "2023-12-15"
+  },
+  {
+    "url": "https://www.reddit.com/r/fatFIRE/comments/1e4r09u/comment/ldh75bd/",
+    "group": "operating",
+    "home": "Second home",
+    "value": 2121653,
+    "annual_cost": 26521,
+    "detail": "Reported total outside the mortgage. Property tax, insurance, HOA with landscaping and club dues were discussed.",
+    "date": "2024-07-16"
+  },
+  {
+    "url": "https://www.reddit.com/r/fatFIRE/comments/l1fe3b/",
+    "group": "operating",
+    "home": "Primary home",
+    "value": 2578944,
+    "annual_cost": 50842,
+    "detail": "Annualized property tax, home insurance, utilities and internet, gardening, cleaning and maintenance.",
+    "date": "2021-01-20"
+  },
+  {
+    "url": "https://www.reddit.com/r/fatFIRE/comments/1e4r09u/comment/ldln71k/",
+    "group": "operating",
+    "home": "Second home",
+    "value": 636496,
+    "annual_cost": 15912,
+    "detail": "Reported total for a mortgage-free lake house, including HOA and boat-slip fees.",
+    "date": "2024-07-17"
+  },
+  {
+    "url": "https://www.reddit.com/r/fatFIRE/comments/1repq72/",
+    "group": "operating",
+    "home": "Primary home",
+    "value": 1400000,
+    "annual_cost": 60000,
+    "detail": "Paid-off home. Reported annual carrying cost includes $28K of property tax and substantial upkeep.",
+    "date": "2026-02-25"
+  },
+  {
+    "url": "https://www.reddit.com/r/fatFIRE/comments/17w0oku/",
+    "group": "mortgage",
+    "home": "Primary home",
+    "value": 2730289,
+    "annual_cost": 92830,
+    "detail": "Quoted housing total includes mortgage, property tax, utilities and insurance. Upkeep unspecified.",
+    "date": "2023-11-15"
+  },
+  {
+    "url": "https://www.reddit.com/r/fatFIRE/comments/l1fe3b/",
+    "group": "mortgage",
+    "home": "Primary home",
+    "value": 2578944,
+    "annual_cost": 117895,
+    "detail": "Same home as the 2021 operating-cost example, adding the monthly principal and interest payment.",
+    "date": "2021-01-20"
+  }
+]

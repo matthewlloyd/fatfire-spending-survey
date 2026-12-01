@@ -47,6 +47,8 @@ node scripts/smoke_report.mjs
 
 `data/primary_home.json` contains the reviewed market values and total net worth for Exhibit 10. It groups sources by the snapshot in which the household entered the survey.
 
+`data/home_running_costs.json` records selected archived examples that pair home value and annual housing costs. The report lists operating costs and mortgage-inclusive cash outlays with source links. The amounts use the survey's 2026-dollar basis.
+
 `data/housing_tenure.json` contains reviewed primary-residence tenure by source and snapshot for Exhibit 11. The tenure table counts unknowns explicitly and calculates renting shares among documented owners and renters. A renter can own property elsewhere.
 
 `data/real_estate.json` contains reviewed residential property disclosures for Exhibit 12, likewise grouped by snapshot. The property count is a documented minimum. Separate flags identify personally used second homes and residential rentals. Gross market value and outstanding mortgages are present when the source establishes those amounts. Ownership counts describe documented cases in a targeted review.

@@ -137,6 +137,54 @@ def attach_cost_of_living(rows, reviewed):
         rows[i]["col"] = band
 
 
+def home_running_cost_rows(through):
+    quotes = read_json(ROOT / "data" / "home_running_costs.json")
+    groups = {
+        "operating": "Operating costs excluding mortgage payments",
+        "mortgage": "Housing payments including the mortgage",
+    }
+    included = {group: [] for group in groups}
+    for quote in quotes:
+        posted = date.fromisoformat(quote["date"])
+        value, cost, source = quote["value"], quote["annual_cost"], quote["url"]
+        if (
+            not SOURCE_URL.fullmatch(source)
+            or quote["group"] not in groups
+            or any(type(amount) is not int or amount <= 0 for amount in (value, cost))
+        ):
+            raise ValueError(f"Invalid home running-cost quote: {source}")
+        if posted <= through:
+            included[quote["group"]].append((quote, posted))
+
+    bodies = []
+    for group, title in groups.items():
+        if not included[group]:
+            continue
+        body = [
+            '<tbody><tr class="cost-group">'
+            f'<th scope="rowgroup" colspan="3">{title}</th></tr>'
+        ]
+        for quote, posted in included[group]:
+            value, cost = quote["value"], quote["annual_cost"]
+            value_label = (
+                f"${value / 1e6:.1f}".removesuffix(".0") + "M"
+                if value >= 1_000_000
+                else f"${value / 1000:,.0f}K"
+            )
+            source = html.escape(quote["url"], quote=True)
+            source_type = "comment" if "/comment/" in quote["url"] else "post"
+            body.append(
+                f'<tr><th scope="row">{value_label}<small>{html.escape(quote["home"])}</small></th>'
+                f'<td class="num strong">{cost / value:.1%}<small>${cost / 1000:,.0f}K</small></td>'
+                f'<td>{html.escape(quote["detail"])} '
+                f'<a class="home-cost-source" href="{source}" target="_blank" rel="noopener">'
+                f"{posted.year} {source_type}</a></td></tr>"
+            )
+        body.append("</tbody>")
+        bodies.append("\n".join(body))
+    return "\n".join(bodies)
+
+
 def load_inputs(through=None):
     root = ROOT / "data"
     original = root / BASELINE.isoformat()
@@ -240,6 +288,7 @@ def render(through):
         "COUNT_CHUBBY_PAIRED": f"{len(chubby):,}",
         "COUNT_CHUBBY_ALL": f"{BASELINE_CHUBBY_TOTAL + added_chubby:,}",
         "COUNT_VERIFIED": f"{sum(row.get('verified') is True for row in records):,}",
+        "HOME_RUNNING_COST_ROWS": home_running_cost_rows(end),
         "REPORT_MONTH": "November 2026" if end == BASELINE else end.strftime("%B %Y"),
         "REPORT_END": readable(end),
     }
