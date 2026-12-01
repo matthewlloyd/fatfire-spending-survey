@@ -15,7 +15,7 @@ The page covers:
 - how reported primary-home market values vary by total net worth;
 - what households disclose about additional homes, residential rentals, and total residential property value and mortgage debt.
 
-Charts, tables and summary figures can be filtered by household, kids, work status, cost of living and archived r/fatFIRE moderator verification. The verification filter uses explicit evidence on source posts and comments. Spending and other survey figures are self-reported.
+Charts, tables and summary figures can be filtered by household, kids, work status, cost of living and archived r/fatFIRE moderator verification. The sticky filter bar identifies the filled dot for figures that follow filters and the hollow dot for fixed figures. Hover, focus or tap a dot for sample or source details. The verification filter uses explicit evidence on source posts and comments. Spending and other survey figures are self-reported.
 
 Readers can enter their own net worth, spending, income, age, primary-home value and investable assets to see where they fall against the selected survey households. The site saves plotted figures in a report-scoped browser cookie for 30 days. When opened as a local file, the report keeps figures in the current browser tab across refreshes. Clear my figures removes saved values. Personal figures have no effect on the survey statistics.
 

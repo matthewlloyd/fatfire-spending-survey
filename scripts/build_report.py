@@ -240,7 +240,10 @@ def render(through):
             "the original survey unless a different cutoff is given. "
             f"The latest CPI observation in this release is {cpi_label}."
         )
-        values["REFRESH_NOTE"] = f'<p class="small muted">{html.escape(note)}</p>'
+        values["REFRESH_NOTE"] = (
+            '<p class="small muted" data-stat-fixed="This note describes the published data snapshot.">'
+            f"{html.escape(note)}</p>"
+        )
         values["REFRESH_METHOD"] = (
             "<li><strong>Household refresh.</strong> For both forums, the archive posts and "
             "comments in each new window were screened for a net-worth amount and spending "

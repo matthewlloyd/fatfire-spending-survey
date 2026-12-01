@@ -18,6 +18,19 @@ function testPage() {
   const count = select('#fcount');
   const pairedCount = select('#f-paired');
   const reset = select('#freset');
+  const scopeDetail = (button) => document.getElementById(button.getAttribute('aria-describedby')).textContent;
+  const ledgerBadge = (id) => select('#' + id).parentElement.querySelector('.stat-badge');
+  const summaryFinding = select('#h-summary .findings li:first-child');
+  const originalFinding = summaryFinding.textContent;
+  const quotedBadge = summaryFinding.querySelector('.stat-badge');
+  verify(quotedBadge?.getAttribute('aria-label') === 'Fixed figures' && scopeDetail(quotedBadge).includes('original survey'),
+    'Written findings are labeled as original figures');
+  const statLegend = select('#report-toolbar .stat-legend');
+  verify(statLegend && [...statLegend.querySelectorAll('.stat-key')].map((key) => key.dataset.statKind + ':' + key.textContent).join('|') ===
+    'live:Follows filters|fixed:Fixed figures' && !quotedBadge.textContent && quotedBadge.getBoundingClientRect().width === 24,
+    'The sticky legend explains both compact statistic dots');
+  verify([...document.querySelectorAll('.findings li')].every((finding) => finding.querySelector('[data-stat-kind="fixed"]')),
+    'Every written finding has a fixed-sample label');
   const checkHeadline = () => {
     verify(select('.lede').textContent.includes(number(records.length)), 'Household total');
     const mast = select('.mast-meta').textContent;
@@ -54,6 +67,9 @@ function testPage() {
     verify(count.textContent.startsWith(expected), 'Filtered household total');
     verify(pairedCount.textContent.startsWith(`${number(matching.filter(paired).length)} selected households give net worth and spend`),
       'Filtered paired total');
+    verify(ledgerBadge('k-wr').getAttribute('aria-label') === 'Follows filters' &&
+      scopeDetail(ledgerBadge('k-wr')).includes(`${number(matching.filter(paired).length)} household`) &&
+      summaryFinding.textContent === originalFinding, 'Live sample details change with filters while fixed findings stay stable');
     verify(!/NaN|Infinity/.test(select('#c-fit').textContent), 'Invalid comparison estimate');
     verify(select('#asset-n').textContent === number(balances.length), 'Filtered balance-sheet total');
     verify(select('#asset-budget-count').textContent === `${number(budgets.length)} with actual spending`, 'Filtered balance-sheet spending total');
@@ -76,6 +92,7 @@ function testPage() {
     verify(assetTableCount === balances.length, 'Balance-sheet rows sum to the selected total');
     verify((select('#asset-spend-investable').textContent === '–') === (budgets.length < 5), 'Small spending groups are suppressed');
     verify(select('#home-n').textContent === number(homes.length), 'Filtered primary-home total');
+    verify(scopeDetail(ledgerBadge('home-median')).includes(`${number(homes.length)} household`), 'Property summary shows its own filtered sample size');
     const homeTableCount = [...document.querySelectorAll('#home-table tbody th + td')]
       .reduce((total, cell) => total + Number(cell.textContent), 0);
     verify(homeTableCount === homes.length, 'Primary-home rows sum to the selected total');
@@ -114,6 +131,15 @@ function testPage() {
     select('#asset-fit').textContent.includes('held out of its own prediction'), 'Matched regressions and held-out errors are shown');
   verify(document.querySelectorAll('#spending-map [data-spending-contour]').length >= 2, 'The joint spending fit renders contours');
   verify(!select('#spending-map .personal-contour'), 'Personal contour is absent before comparison');
+  const statTip = select('.stat-tip');
+  ledgerBadge('k-wr').focus();
+  verify(!statTip.hidden && statTip.textContent === scopeDetail(ledgerBadge('k-wr')), 'A keyboard-focused figure opens its sample details');
+  document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+  verify(statTip.hidden, 'Escape dismisses the sample details');
+  quotedBadge.click();
+  verify(!statTip.hidden && statTip.textContent === scopeDetail(quotedBadge), 'Clicking a fixed figure opens its source details');
+  quotedBadge.click();
+  verify(statTip.hidden, 'Clicking the label again dismisses its details');
 
   const chart = (name) => select(`[data-chart="${name}"]`);
   const pickView = (name, mode) => {
@@ -141,6 +167,7 @@ function testPage() {
     for (const mode of ["points", "bands", "table"]) {
       const pane = pickView(name, mode);
       verify(Number(group.querySelector("[data-chart-sample]").dataset.count) === n, `${name} keeps the same sample in ${mode}`);
+      verify(group.querySelector('.chart-view-meta [data-stat-kind="live"]'), `${name} labels the filtering scope of its views`);
       if (mode === "points") {
         verify(pane.querySelectorAll('[data-survey-point]').length === n, `${name} plots every eligible observation`);
         const fits = [...pane.querySelectorAll('[data-regression-fit]')];
@@ -326,6 +353,8 @@ function testPage() {
     ageCount() === samples.age - omittedAge && ageDots() === ageCount() && marker('age-chart'),
     'Toggling the personal income band removes only eligible survey dots in that band');
   verify(count.textContent === initial && medianFigures() === unplotted, 'Age income selection applies only to its views');
+  verify(scopeDetail(chart('age').querySelector('.chart-view-meta .stat-badge')).includes(`${number(ageCount())} households`) &&
+    scopeDetail(ledgerBadge('a-gr')).includes('working with age, income and net worth'), 'Age chart and regression use their own sample details');
   pickView('age', 'bands');
   verify(ageCount() === samples.age - omittedAge && marker('age-ranges'), 'Age bands use the selected peers');
   pickView('age', 'table');
