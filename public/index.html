@@ -157,7 +157,7 @@ section > .exhibit-heading {
 .asset-median { position: absolute; top: 1px; bottom: 1px; width: 3px; border-radius: 2px; background: var(--ink); transform: translateX(-50%); }
 .asset-ranges .hb-row { grid-template-columns: 92px minmax(0, 1fr) var(--range-value-width, 84px); }
 .asset-ranges .hb-val { white-space: nowrap; }
-#home-ranges { --range-value-width: 106px; margin-bottom: 16px; }
+.property-ranges { --range-value-width: 106px; }
 #spending-ranges, #age-ranges, #panel-ranges { --range-value-width: 106px; }
 @media (max-width: 560px) {
   .asset-ranges .hb-row { grid-template-columns: 70px minmax(0, 1fr) var(--range-value-width, 82px); }
@@ -884,16 +884,17 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     </div>
     <div class="view-set" data-chart="home" data-default-view="points" data-chart-title="Primary-home value by net worth">
     <div class="exhibit" data-chart-view="points">
+      <div class="legend"><span class="legend-item"><span class="legend-med"></span>Wealth-band median, bar = middle half</span></div>
       <div class="point-plot" id="home-chart"></div>
     </div>
     <div class="exhibit" data-chart-view="bands" hidden>
-      <div class="exhibit-cap"><span class="eyebrow">Primary-home value by total net worth</span><span class="small muted">Line = median, bar = middle half</span></div>
-      <div class="hb asset-ranges" id="home-ranges" aria-hidden="true"></div>
+      <div class="exhibit-cap"><span class="eyebrow">Value by net-worth band</span><span class="small muted">Line = median, bar = middle half</span></div>
+      <div class="hb asset-ranges property-ranges" id="home-ranges" aria-hidden="true"></div>
     </div>
     <div class="exhibit" data-chart-view="table" hidden>
       <div class="table-wrap">
         <table id="home-table" aria-label="Primary-home market values by total net worth">
-          <thead><tr><th scope="col">Total net worth</th><th scope="col" class="num">Homeowners</th><th scope="col" class="num">Median home value</th><th scope="col" class="num">Middle half</th><th scope="col" class="num">Home value ÷ net worth<small>median</small></th></tr></thead>
+          <thead><tr><th scope="col">Total net worth</th><th scope="col" class="num">Households</th><th scope="col" class="num">Median value</th><th scope="col" class="num">Middle half</th><th scope="col" class="num">Value ÷ net worth<small>median</small></th></tr></thead>
           <tbody></tbody>
         </table>
       </div>
@@ -901,7 +902,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     <p class="compare-note" id="home-comparison" hidden></p>
     </div>
     <p class="small muted" id="home-fit" hidden></p>
-    <p class="small muted">The sample covers owners who gave a value for their main home. All amounts are in 2026 dollars. Medians and ranges require at least five homes per band.</p>
+    <p class="small muted">The sample covers owners who gave a value for their main home. Medians and ranges require at least five households per band. Values are in 2026 dollars.</p>
   </section>
 
   <section class="report-exhibit" id="h-real-estate" aria-labelledby="title-real-estate" tabindex="-1">
@@ -911,27 +912,44 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     </div>
     <p class="exhibit-intro">How much wealth is tied up in all the homes a household owns? The review covers primary residences, other personally used homes and directly held residential rentals reported with net worth.</p>
     <div class="ledger">
-      <div><span class="fig" id="estate-n">–</span><span class="lab">Households with reviewed property disclosures</span></div>
-      <div><span class="fig" id="estate-multiple">–</span><span class="lab">Documented owning at least two properties</span></div>
-      <div><span class="fig" id="estate-value">–</span><span class="lab" id="estate-value-label">Median total property value</span></div>
+      <div><span class="fig" id="estate-valued">–</span><span class="lab">Households reporting total property value and net worth</span></div>
+      <div><span class="fig" id="estate-value">–</span><span class="lab">Median total property value</span></div>
+      <div><span class="fig" id="estate-share">–</span><span class="lab">Median gross property value ÷ net worth</span></div>
       <div><span class="fig" id="estate-equity">–</span><span class="lab" id="estate-equity-label">Median property equity as a share of net worth</span></div>
     </div>
-    <div class="exhibit">
-      <div class="exhibit-cap"><h3>All reported property value by net worth</h3><span class="small muted" id="estate-chart-count"></span></div>
-      <div class="legend"><span class="legend-item"><span class="legend-med"></span>Wealth-band median, bar = middle half</span></div>
-      <div class="point-plot" id="estate-chart"></div>
+    <div class="view-set" data-chart="estate" data-default-view="points" data-chart-title="Total property value by net worth">
+      <div class="exhibit" data-chart-view="points">
+        <div class="legend"><span class="legend-item"><span class="legend-med"></span>Wealth-band median, bar = middle half</span></div>
+        <div class="point-plot" id="estate-chart"></div>
+      </div>
+      <div class="exhibit" data-chart-view="bands" hidden>
+        <div class="exhibit-cap"><span class="eyebrow">Value by net-worth band</span><span class="small muted">Line = median, bar = middle half</span></div>
+        <div class="hb asset-ranges property-ranges" id="estate-ranges" aria-hidden="true"></div>
+      </div>
+      <div class="exhibit" data-chart-view="table" hidden>
+        <div class="table-wrap">
+          <table id="estate-value-table" aria-label="Total residential property values by total net worth">
+            <thead><tr><th scope="col">Total net worth</th><th scope="col" class="num">Households</th><th scope="col" class="num">Median value</th><th scope="col" class="num">Middle half</th><th scope="col" class="num">Value ÷ net worth<small>median</small></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
       <p class="compare-note" id="estate-comparison" hidden></p>
-      <p class="small muted" id="estate-primary-pair" hidden></p>
     </div>
+    <p class="small muted" id="estate-primary-pair" hidden></p>
+    <p class="small muted">The value views use the same scales as the primary-home exhibit. Medians and ranges require at least five households per band. Values are in 2026 dollars.</p>
     <div class="exhibit">
-      <div class="exhibit-cap"><h3>Documented ownership and exposure by wealth</h3></div>
+      <div class="exhibit-cap">
+        <h3>Documented ownership and equity by net worth</h3>
+        <span class="small muted"><span id="estate-n">–</span> reviewed · <span id="estate-multiple">–</span> documented with 2+ properties</span>
+      </div>
       <div class="table-wrap">
         <table id="estate-table" aria-label="Documented property ownership, value, and equity by net worth">
-          <thead><tr><th scope="col">Net worth</th><th scope="col" class="num">Survey households<small>with total net worth</small></th><th scope="col" class="num">Reviewed disclosures</th><th scope="col" class="num">2+ properties</th><th scope="col" class="num">2+ personal homes</th><th scope="col" class="num">Residential rentals</th><th scope="col" class="num">Gross property value<small>median / count</small></th><th scope="col" class="num">Equity ÷ net worth<small>median / count</small></th></tr></thead>
+          <thead><tr><th scope="col">Total net worth</th><th scope="col" class="num">Survey households<small>with total net worth</small></th><th scope="col" class="num">Reviewed disclosures</th><th scope="col" class="num">2+ properties</th><th scope="col" class="num">2+ personal homes</th><th scope="col" class="num">Residential rentals</th><th scope="col" class="num">Equity ÷ net worth<small>median / count</small></th></tr></thead>
           <tbody></tbody>
         </table>
       </div>
-      <p class="small muted">The review prioritized sources that mention multiple properties. The counts are documented minimums. A source that reports just a primary-home value leaves second-home ownership unknown. The gross-value median includes single-property households when the source establishes that the primary home is their only property. Households can appear in both the personal-home and rental columns. Equity uses gross value less reported mortgage balances. Medians use at least five disclosures with the relevant figures.</p>
+      <p class="small muted">The review prioritized sources that mention multiple properties. The counts are documented minimums. A source that reports just a primary-home value leaves second-home ownership unknown. The gross-value views include single-property households when the source establishes that the primary home is their only property. Households can appear in both the personal-home and rental columns. Equity uses gross value less reported mortgage balances. Equity medians require at least five households per band.</p>
     </div>
   </section>
 
@@ -1158,12 +1176,12 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     count.dataset.count = n;
   }
 
-  function bandSummary(rows, bands, x, y) {
+  function bandSummary(rows, bands, x, y, extra) {
     return bands.map(([low, high, label]) => {
       const group = rows.filter((r) => low <= x(r) && x(r) < high);
       const values = group.map(y);
       return { label, count: group.length, x: med(group.map(x)), median: med(values),
-        lower: quant(values, 0.25), upper: quant(values, 0.75) };
+        lower: quant(values, 0.25), upper: quant(values, 0.75), ...extra?.(group) };
     });
   }
 
@@ -2300,68 +2318,51 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     });
   }
 
-  // ---------- Exhibit 11: primary-home value ----------
-  function primaryHomeExhibit(homes, model) {
-    chartSample("home", homes.length, `${fmtN(homes.length)} homeowners`);
-    const enough = homes.length >= MIN_ASSET_GROUP;
-    const valueShare = (r) => 100 * r.value / r.total;
-    document.getElementById("home-n").textContent = fmtN(homes.length);
-    document.getElementById("home-median").textContent = enough ? fmtM(med(homes.map((r) => r.value))) : "–";
-    document.getElementById("home-share").textContent = enough ? pct(med(homes.map(valueShare)), 0) : "–";
+  // ---------- Exhibits 11 and 12: property values ----------
+  const propertyValueShare = (r) => 100 * r.value / r.total;
 
-    const fit = document.getElementById("home-fit");
-    document.getElementById("home-doubling").textContent = model ? pct(100 * (2 ** model.slope - 1), 0) : "–";
-    fit.hidden = !model;
-    if (model) {
-      fit.textContent = `The log–log fit uses ${fmtN(homes.length)} homeowners across locations and years. It describes differences between households.`;
-    }
-
-    const allGroups = NW_BANDS.map(([lo, hi, label]) => {
-      const group = homes.filter((r) => lo <= r.total && r.total < hi);
-      const values = group.map((r) => r.value);
-      return {
-        label, count: group.length, median: med(values),
-        lower: quant(values, 0.25), upper: quant(values, 0.75), share: med(group.map(valueShare)),
-      };
-    });
-    const groups = allGroups.filter((r) => r.count);
+  function propertyValueViews(chart, rows, bands, scales, {
+    valueTitle, ownValue, model, extraTip, tableId = `${chart}-table`,
+  }) {
+    chartSample(chart, rows.length, `${fmtN(rows.length)} with values`);
     const ownLabel = comparisonBand(comparison.nw, NW_BANDS);
-    const marker = comparison.nw > 0 ? { label: ownLabel, value: comparison.home } : null;
-    rangeBars("home-ranges", allGroups, rangeTicks(groups, marker), (value) => plotMoney(value, 1e6), marker);
-    const ownBand = allGroups.find((r) => r.label === ownLabel);
+    const marker = comparison.nw > 0 ? { label: ownLabel, value: ownValue } : null;
+    rangeBars(`${chart}-ranges`, bands, scales.ticks, dollarLabel, marker);
+    const ownBand = bands.find((r) => r.label === ownLabel);
     let text = "";
     if (marker) {
       text = marker.value == null
         ? `Your net worth is ${comparisonMoney.format(comparison.nw * 1000000)}.`
-        : `Your ${comparisonMoney.format(marker.value * 1000000)} primary-home value is ${pct(100 * marker.value / comparison.nw)} of your net worth.`;
-      if (ownBand.count < MIN_ASSET_GROUP) text += " Fewer than five selected homeowners reported a value in your net-worth band.";
+        : `Your ${comparisonMoney.format(marker.value * 1000000)} ${valueTitle.toLowerCase()} is ${pct(100 * marker.value / comparison.nw)} of your net worth.`;
+      if (ownBand.count < MIN_ASSET_GROUP) text += " Fewer than five selected households reported a value in your net-worth band.";
     }
-    comparisonNote("home-comparison", text);
-    const points = homes.map((r) => ({
+    comparisonNote(`${chart}-comparison`, text);
+    const points = rows.map((r) => ({
       x: r.total, y: r.value,
-      tip: [[fmtM(r.value), "primary-home market value"], [fmtM(r.total), "total net worth"], [pct(valueShare(r)), "home value as a share of net worth"]],
+      tip: [[dollarLabel(r.value), valueTitle.toLowerCase()], [dollarLabel(r.total), "total net worth"],
+        [pct(propertyValueShare(r)), "value as a share of net worth"], ...(extraTip?.(r) ?? [])],
     }));
-    pointPlot("home-chart", points, {
-      x: wealthAxis("Total net worth"), y: { title: "Primary-home market value", low: 0, high: 2, format: dollarLabel },
+    pointPlot(`${chart}-chart`, points, {
+      x: scales.wealth, y: { title: valueTitle, low: 0, high: scales.maxValue, format: dollarLabel }, bands,
       own: marker?.value != null ? { x: comparison.nw, y: marker.value, text } : null,
       xGuide: marker && marker.value == null ? { value: comparison.nw, text } : null,
-      fits: [model && regressionCurve("Log–log regression fit", homes, (r) => r.total, model.predict)],
+      fits: [model && regressionCurve("Log–log regression fit", rows, (r) => r.total, model.predict)],
     });
 
-    const table = document.querySelector("#home-table tbody");
-    const tableRows = allGroups.filter((r) => r.count || r.label === ownLabel);
+    const table = document.querySelector(`#${tableId} tbody`);
+    const tableRows = bands.filter((r) => r.count || r.label === ownLabel);
     table.replaceChildren();
     for (const r of tableRows) {
       const show = r.count >= MIN_ASSET_GROUP;
       const tr = h("tr", null, null, table);
       tableBandHeader(tr, r.label, ownLabel);
       h("td", "num", fmtN(r.count), tr);
-      h("td", "num strong", show ? fmtM(r.median) : "–", tr);
-      h("td", "num", show ? `${fmtM(r.lower)}–${fmtM(r.upper)}` : "–", tr);
+      h("td", "num strong", show ? dollarLabel(r.median) : "–", tr);
+      h("td", "num", show ? `${dollarLabel(r.lower)}–${dollarLabel(r.upper)}` : "–", tr);
       h("td", "num", show ? pct(r.share, 0) : "–", tr);
     }
     if (!tableRows.length) {
-      const td = h("td", "muted", "No homeowners with both figures match these filters.", h("tr", null, null, table));
+      const td = h("td", "muted", "No households with both figures match these filters.", h("tr", null, null, table));
       td.colSpan = 5;
     }
   }
@@ -2442,26 +2443,20 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     status.textContent = notes.join(" ");
   }
 
-  function realEstateExhibit(recs) {
+  function estateOwnership(recs, reviewed, values) {
     const cohort = recs.map((r) => ({
       nw: r.realEstate?.total ?? r.primaryHome?.total ?? (r.liq ? null : r.nw),
       disclosure: r.realEstate,
     })).filter((r) => r.nw > 0);
-    const reviewed = cohort.filter((r) => r.disclosure).map((r) => r.disclosure);
-    const values = reviewed.filter((r) => r.value != null);
     const equity = values.filter((r) => r.mortgage != null);
     const equityShare = (r) => 100 * (r.value - r.mortgage) / r.total;
     const enough = (rows) => rows.length >= MIN_ASSET_GROUP;
-    const medianValue = (rows) => enough(rows) ? dollarLabel(med(rows.map((r) => r.value))) : "–";
     const medianEquity = (rows) => enough(rows) ? pct(med(rows.map(equityShare)), 0) : "–";
     const set = (id, text) => { document.getElementById(id).textContent = text; };
     set("estate-n", fmtN(reviewed.length));
     set("estate-multiple", fmtN(reviewed.filter((r) => r.properties >= 2).length));
-    set("estate-value", medianValue(values));
-    set("estate-value-label", `Median gross value · ${fmtN(values.length)} reported all values`);
     set("estate-equity", medianEquity(equity));
     set("estate-equity-label", `Median equity ÷ net worth · ${fmtN(equity.length)} also reported debt`);
-    set("estate-chart-count", `${fmtN(values.length)} with gross property value`);
     const primaryPairs = recs.filter((r) => r.realEstate?.value >= r.primaryHome?.value);
     const pairedNote = document.getElementById("estate-primary-pair");
     pairedNote.hidden = !enough(primaryPairs);
@@ -2471,20 +2466,6 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       pairedNote.textContent = `Among ${fmtN(primaryPairs.length)} households that reported both values in the same source, the median was ${dollarLabel(primary)} for the primary home and ${dollarLabel(gross)} for all residential properties.`;
     }
 
-    const text = comparison.nw > 0 ? `Your net worth is ${dollarLabel(comparison.nw)}.` : "";
-    comparisonNote("estate-comparison", text);
-    const points = values.map((r) => ({
-      x: r.total, y: r.value,
-      tip: [[dollarLabel(r.value), "gross property value"], [dollarLabel(r.total), "total net worth"],
-        [null, `${r.properties >= 2 ? "At least " : ""}${r.properties} ${r.properties === 1 ? "property" : "properties"} documented`],
-        ...(r.mortgage == null ? [] : [[dollarLabel(r.mortgage), "outstanding property debt"]])],
-    }));
-    pointPlot("estate-chart", points, {
-      x: wealthAxis("Total net worth"), y: { title: "Gross residential property value", low: 0, high: 2, format: dollarLabel },
-      bands: bandSummary(values, NW_BANDS, (r) => r.total, (r) => r.value),
-      xGuide: text ? { value: comparison.nw, text } : null,
-    });
-
     const table = document.querySelector("#estate-table tbody");
     table.replaceChildren();
     const ownBand = comparisonBand(comparison.nw, NW_BANDS);
@@ -2492,8 +2473,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       const group = cohort.filter((r) => r.nw >= low && r.nw < high);
       if (!group.length && label !== ownBand) continue;
       const evidence = group.filter((r) => r.disclosure).map((r) => r.disclosure);
-      const propertyValues = evidence.filter((r) => r.value != null);
-      const propertyEquity = propertyValues.filter((r) => r.mortgage != null);
+      const propertyEquity = evidence.filter((r) => r.value != null && r.mortgage != null);
       const tr = h("tr", null, null, table);
       tableBandHeader(tr, label, ownBand);
       h("td", "num", fmtN(group.length), tr);
@@ -2501,12 +2481,57 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       h("td", "num", fmtN(evidence.filter((r) => r.properties >= 2).length), tr);
       h("td", "num", fmtN(evidence.filter((r) => r.secondHome).length), tr);
       h("td", "num", fmtN(evidence.filter((r) => r.rentals).length), tr);
-      h("td", "num", `${medianValue(propertyValues)} / ${fmtN(propertyValues.length)}`, tr);
       h("td", "num", `${medianEquity(propertyEquity)} / ${fmtN(propertyEquity.length)}`, tr);
     }
     if (!table.children.length) {
-      h("td", "muted", "No households report net worth under these filters.", h("tr", null, null, table)).colSpan = 8;
+      h("td", "muted", "No households report net worth under these filters.", h("tr", null, null, table)).colSpan = 7;
     }
+  }
+
+  function housingExhibits(recs, homes, homeFit) {
+    const reviewed = recs.flatMap((r) => r.realEstate ? [r.realEstate] : []);
+    const properties = reviewed.filter((r) => r.value != null);
+    const groups = (rows) => bandSummary(rows, NW_BANDS, (r) => r.total, (r) => r.value,
+      (group) => ({ share: med(group.map(propertyValueShare)) }));
+    const homeBands = groups(homes), estateBands = groups(properties);
+    const allValues = [...homes, ...properties];
+    const wealth = wealthAxis("Total net worth");
+    const reportedWealth = allValues.map((r) => r.total);
+    wealth.low = Math.min(wealth.low, ...reportedWealth);
+    wealth.high = Math.max(wealth.high, ...reportedWealth);
+    const ownHome = comparison.nw > 0 ? comparison.home : null;
+    const scales = {
+      wealth,
+      maxValue: Math.max(2, ownHome ?? 0, ...allValues.map((r) => r.value)),
+      ticks: rangeTicks([...homeBands, ...estateBands], { value: ownHome }),
+    };
+
+    const set = (id, text) => { document.getElementById(id).textContent = text; };
+    for (const [rows, count, value, share] of [
+      [homes, "home-n", "home-median", "home-share"],
+      [properties, "estate-valued", "estate-value", "estate-share"],
+    ]) {
+      const enough = rows.length >= MIN_ASSET_GROUP;
+      set(count, fmtN(rows.length));
+      set(value, enough ? dollarLabel(med(rows.map((r) => r.value))) : "–");
+      set(share, enough ? pct(med(rows.map(propertyValueShare)), 0) : "–");
+    }
+    set("home-doubling", homeFit ? pct(100 * (2 ** homeFit.slope - 1), 0) : "–");
+    document.getElementById("home-fit").hidden = !homeFit;
+    if (homeFit) {
+      set("home-fit", `The log–log fit uses ${fmtN(homes.length)} homeowners across locations and years. It describes differences between households.`);
+    }
+    propertyValueViews("home", homes, homeBands, scales, {
+      valueTitle: "Primary-home market value", ownValue: ownHome, model: homeFit,
+    });
+    propertyValueViews("estate", properties, estateBands, scales, {
+      valueTitle: "Gross residential property value", tableId: "estate-value-table",
+      extraTip: (r) => [
+        [null, `${r.properties >= 2 ? "At least " : ""}${r.properties} ${r.properties === 1 ? "property" : "properties"} documented`],
+        ...(r.mortgage == null ? [] : [[dollarLabel(r.mortgage), "outstanding property debt"]]),
+      ],
+    });
+    estateOwnership(recs, reviewed, properties);
   }
 
   // ---------- filter bar ----------
@@ -2530,9 +2555,8 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     assetsExhibit(recs);
     const homes = recs.filter((r) => r.primaryHome).map((r) => r.primaryHome);
     const homeFit = logFit(homes, (r) => r.total, (r) => r.value, 20);
-    primaryHomeExhibit(homes, homeFit);
+    housingExhibits(recs, homes, homeFit);
     wealthLookup(S, homes, homeFit);
-    realEstateExhibit(recs);
   }
 
   // ---------- household comparison form ----------

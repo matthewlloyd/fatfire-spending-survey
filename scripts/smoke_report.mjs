@@ -67,6 +67,10 @@ function testPage() {
     verify(select('#estate-n').textContent === number(properties.length) &&
       select('#estate-multiple').textContent === number(properties.filter((row) => row.properties >= 2).length), 'Filtered property ownership counts');
     verify(document.querySelectorAll('#estate-chart [data-survey-point]').length === propertyValues.length, 'Property chart uses the reviewed gross values');
+    const estateTableCount = [...document.querySelectorAll('#estate-value-table tbody th + td')]
+      .reduce((total, cell) => total + Number(cell.textContent), 0);
+    verify(select('#estate-valued').textContent === number(propertyValues.length) && estateTableCount === propertyValues.length,
+      'Gross property counts agree in the ledger, chart and value table');
     const assetTableCount = [...document.querySelectorAll('#asset-table tbody th + td')]
       .reduce((total, cell) => total + Number(cell.textContent), 0);
     verify(assetTableCount === balances.length, 'Balance-sheet rows sum to the selected total');
@@ -129,6 +133,7 @@ function testPage() {
     age: records.filter((r) => r.nw > 0 && r.age >= 18 && r.age <= 90).length,
     assets: records.filter((r) => r.assets).length,
     home: records.filter((r) => r.primaryHome).length,
+    estate: records.filter((r) => r.realEstate?.value != null).length,
   };
   const expectedFits = { spending: 1, income: 1, chubby: 2, age: 1, home: 1 };
   for (const [name, n] of Object.entries(samples)) {
@@ -150,6 +155,16 @@ function testPage() {
     }
     pickView(name, group.dataset.defaultView);
   }
+
+  const housingTicks = (name, selector) => [...document.querySelectorAll(`#${name} ${selector}`)]
+    .map((node) => node.textContent).join('|');
+  verify(housingTicks('home-chart', '.tick') === housingTicks('estate-chart', '.tick'), 'Housing point plots share axes');
+  pickView('home', 'bands');
+  pickView('estate', 'bands');
+  verify(housingTicks('home-ranges', '.asset-scale span') === housingTicks('estate-ranges', '.asset-scale span'),
+    'Both housing band charts use the same value scale');
+  pickView('home', 'points');
+  pickView('estate', 'points');
 
   const homePairs = records.flatMap((r) => r.primaryHome ? [r.primaryHome] : []);
   const mean = (values) => values.reduce((sum, value) => sum + value, 0) / values.length;
@@ -232,7 +247,7 @@ function testPage() {
   const comparisonBands = {
     'band-table': '$10–20M', 'income-table': '$600K–1.2M', 'status-table': '$10–20M',
     'cat-amounts': '$10–20M', 'chubby-table': '$10–20M', 'age-table': '45–49',
-    'asset-table': '$10–20M', 'home-table': '$10–20M', 'estate-table': '$10–20M',
+    'asset-table': '$10–20M', 'home-table': '$10–20M', 'estate-value-table': '$10–20M', 'estate-table': '$10–20M',
   };
   for (const [table, label] of Object.entries(comparisonBands)) {
     const badge = tableMarker(table);
@@ -244,7 +259,7 @@ function testPage() {
     verify(!tableMarker(table), `Current figures have no comparable row in ${table}`);
   }
 
-  for (const name of ['spending', 'income', 'age', 'assets', 'home', 'chubby']) {
+  for (const name of ['spending', 'income', 'age', 'assets', 'home', 'estate', 'chubby']) {
     for (const mode of ['points', 'bands', 'table']) {
       const pane = pickView(name, mode);
       if (mode === 'table') {
@@ -343,6 +358,10 @@ function testPage() {
   form.requestSubmit();
   const [, pointX] = marker('home-chart').querySelector('path').getAttribute('d').split(' ');
   verify(!select('#home-chart [data-comparison-guide]') && pointX === xGuide, 'Explicitly entering zero home value plots a point at the same net worth');
+  verify(marker('estate-chart')?.dataset.comparisonGuide === 'net-worth', 'Primary-home value leaves the total property value guide at net worth alone');
+  pickView('estate', 'bands');
+  verify(marker('estate-ranges')?.matches('.hb-label .you-badge'), 'The property band chart marks net worth without treating home value as total property');
+  pickView('estate', 'points');
   clear.click();
 
   input('sp').value = '200K';
@@ -407,7 +426,7 @@ try {
   assert.equal(result.status, 0, result.stderr.slice(-2000));
   const outcome = result.stdout.match(/<body[^>]+data-smoke="([^"]+)"/)?.[1];
   assert.equal(outcome, 'passed', 'The page or a filter did not render as expected.');
-  console.log('Report rendered. All 270 filter combinations, seven exhibit view switches, regression fits, household comparisons, and sticky header checks passed.');
+  console.log('Report rendered. All 270 filter combinations, eight exhibit view switches, regression fits, household comparisons, and sticky header checks passed.');
 } finally {
   rmSync(working, { recursive: true, force: true });
 }
