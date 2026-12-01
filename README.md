@@ -51,6 +51,8 @@ node scripts/smoke_report.mjs
 
 `data/real_estate.json` contains reviewed residential property disclosures for Exhibit 12, likewise grouped by snapshot. The property count is a documented minimum. Separate flags identify personally used second homes and residential rentals. Gross market value and outstanding mortgages are present when the source establishes those amounts. Ownership counts describe documented cases in a targeted review.
 
+Both housing exhibits share a **Dollars / % of net worth** control for Points, Bands, and Table. Percentage summaries use each household's gross property value divided by its own net worth. The equity figures deduct reported mortgage debt.
+
 `data/cost_of_living.json` joins archived area labels to the anonymous repeat-poster, decomposition and r/ChubbyFIRE records from the October baseline.
 
 ## Copyright and reuse

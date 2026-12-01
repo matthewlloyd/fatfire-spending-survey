@@ -137,6 +137,16 @@ section > .exhibit-heading {
 .chart-view-buttons button { border: 0; padding: 6px 12px; border-radius: 3px; background: transparent; color: var(--ink-2); font: inherit; font-size: var(--step--1); cursor: pointer; }
 .chart-view-buttons button:hover { background: var(--pill); }
 .chart-view-buttons button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.property-value-views .chart-viewbar { justify-content: flex-start; gap: 6px 12px; }
+.property-value-views [data-chart-sample] { margin-left: auto; }
+.property-value-units button { white-space: nowrap; }
+@media (max-width: 560px) {
+  .property-value-views .chart-viewbar { gap: 6px 8px; }
+  .property-value-views .chart-view-buttons button { padding-inline: 9px; }
+  .property-value-views :is(th, td) { padding-inline: 6px; }
+  .property-value-views .table-wrap tbody th { min-width: 5.25rem; }
+  .property-value-views thead th.num { white-space: normal; }
+}
 .view-set > .compare-note { padding: 0 2px; }
 .point-plot { width: 100%; min-width: 0; }
 .point-plot svg { display: block; width: 100%; height: auto; overflow: visible; }
@@ -882,19 +892,19 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       <div><span class="fig" id="home-share">–</span><span class="lab">Median home value ÷ net worth</span></div>
       <div><span class="fig" id="home-doubling">–</span><span class="lab">Change in home value associated with twice the net worth</span></div>
     </div>
-    <div class="view-set" data-chart="home" data-default-view="points" data-chart-title="Primary-home value by net worth">
+    <div class="view-set property-value-views" data-chart="home" data-default-view="points" data-chart-title="Primary-home value by net worth">
     <div class="exhibit" data-chart-view="points">
       <div class="legend"><span class="legend-item"><span class="legend-med"></span>Wealth-band median, bar = middle half</span></div>
       <div class="point-plot" id="home-chart"></div>
     </div>
     <div class="exhibit" data-chart-view="bands" hidden>
-      <div class="exhibit-cap"><span class="eyebrow">Value by net-worth band</span><span class="small muted">Line = median, bar = middle half</span></div>
+      <div class="exhibit-cap"><span class="eyebrow" data-property-band-title>Value by net-worth band</span><span class="small muted">Line = median, bar = middle half</span></div>
       <div class="hb asset-ranges property-ranges" id="home-ranges" aria-hidden="true"></div>
     </div>
     <div class="exhibit" data-chart-view="table" hidden>
       <div class="table-wrap">
         <table id="home-table" aria-label="Primary-home market values by total net worth">
-          <thead><tr><th scope="col">Total net worth</th><th scope="col" class="num">Households</th><th scope="col" class="num">Median value</th><th scope="col" class="num">Middle half</th><th scope="col" class="num">Value ÷ net worth<small>median</small></th></tr></thead>
+          <thead><tr><th scope="col">Total net worth</th><th scope="col" class="num">Households</th><th scope="col" class="num" data-property-median>Median value</th><th scope="col" class="num">Middle half</th><th scope="col" class="num" data-property-share>Value ÷ net worth<small>median</small></th></tr></thead>
           <tbody></tbody>
         </table>
       </div>
@@ -902,7 +912,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     <p class="compare-note" id="home-comparison" hidden></p>
     </div>
     <p class="small muted" id="home-fit" hidden></p>
-    <p class="small muted">The sample covers owners who gave a value for their main home. Medians and ranges require at least five households per band. Values are in 2026 dollars.</p>
+    <p class="small muted">The sample covers owners who gave a value for their main home. Medians and ranges require at least five households per band. Dollar values are in 2026 terms.</p>
   </section>
 
   <section class="report-exhibit" id="h-real-estate" aria-labelledby="title-real-estate" tabindex="-1">
@@ -917,19 +927,19 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       <div><span class="fig" id="estate-share">–</span><span class="lab">Median gross property value ÷ net worth</span></div>
       <div><span class="fig" id="estate-equity">–</span><span class="lab" id="estate-equity-label">Median property equity as a share of net worth</span></div>
     </div>
-    <div class="view-set" data-chart="estate" data-default-view="points" data-chart-title="Total property value by net worth">
+    <div class="view-set property-value-views" data-chart="estate" data-default-view="points" data-chart-title="Total property value by net worth">
       <div class="exhibit" data-chart-view="points">
         <div class="legend"><span class="legend-item"><span class="legend-med"></span>Wealth-band median, bar = middle half</span></div>
         <div class="point-plot" id="estate-chart"></div>
       </div>
       <div class="exhibit" data-chart-view="bands" hidden>
-        <div class="exhibit-cap"><span class="eyebrow">Value by net-worth band</span><span class="small muted">Line = median, bar = middle half</span></div>
+        <div class="exhibit-cap"><span class="eyebrow" data-property-band-title>Value by net-worth band</span><span class="small muted">Line = median, bar = middle half</span></div>
         <div class="hb asset-ranges property-ranges" id="estate-ranges" aria-hidden="true"></div>
       </div>
       <div class="exhibit" data-chart-view="table" hidden>
         <div class="table-wrap">
           <table id="estate-value-table" aria-label="Total residential property values by total net worth">
-            <thead><tr><th scope="col">Total net worth</th><th scope="col" class="num">Households</th><th scope="col" class="num">Median value</th><th scope="col" class="num">Middle half</th><th scope="col" class="num">Value ÷ net worth<small>median</small></th></tr></thead>
+            <thead><tr><th scope="col">Total net worth</th><th scope="col" class="num">Households</th><th scope="col" class="num" data-property-median>Median value</th><th scope="col" class="num">Middle half</th><th scope="col" class="num" data-property-share>Value ÷ net worth<small>median</small></th></tr></thead>
             <tbody></tbody>
           </table>
         </div>
@@ -937,7 +947,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       <p class="compare-note" id="estate-comparison" hidden></p>
     </div>
     <p class="small muted" id="estate-primary-pair" hidden></p>
-    <p class="small muted">The value views use the same scales as the primary-home exhibit. Medians and ranges require at least five households per band. Values are in 2026 dollars.</p>
+    <p class="small muted">The value views use the same scales as the primary-home exhibit. Gross property value can exceed net worth because net worth deducts liabilities. Medians and ranges require at least five households per band. Dollar values are in 2026 terms.</p>
     <div class="exhibit">
       <div class="exhibit-cap">
         <h3>Documented ownership and equity by net worth</h3>
@@ -2319,51 +2329,85 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
   }
 
   // ---------- Exhibits 11 and 12: property values ----------
+  let propertyUnit = "dollars";
   const propertyValueShare = (r) => 100 * r.value / r.total;
 
+  function configurePropertyUnits() {
+    const controls = [];
+    for (const exhibit of document.querySelectorAll(".property-value-views")) {
+      const bar = exhibit.querySelector(".chart-viewbar");
+      const select = h("div", "chart-view-buttons property-value-units");
+      select.setAttribute("role", "group");
+      select.setAttribute("aria-label", `Value units for ${exhibit.dataset.chartTitle}`);
+      bar.querySelector("[data-chart-sample]").before(select);
+      for (const [unit, label] of [["dollars", "Dollars"], ["share", "% of net worth"]]) {
+        const button = h("button", null, label, select);
+        button.type = "button";
+        button.dataset.propertyUnit = unit;
+        button.setAttribute("aria-pressed", String(unit === propertyUnit));
+        controls.push(button);
+        button.addEventListener("click", () => {
+          if (propertyUnit === unit) return;
+          propertyUnit = unit;
+          controls.forEach((control) => control.setAttribute("aria-pressed", String(control.dataset.propertyUnit === unit)));
+          render();
+        });
+      }
+    }
+  }
+
   function propertyValueViews(chart, rows, bands, scales, {
-    valueTitle, ownValue, model, extraTip, tableId = `${chart}-table`,
+    valueTitle, shareTitle, ownValue, model, extraTip, tableId = `${chart}-table`,
   }) {
+    const { relative, format, valueOf } = scales;
+    const viewSet = document.querySelector(`[data-chart="${chart}"]`);
+    viewSet.querySelector("[data-property-band-title]").textContent = relative ? "Share of net worth by band" : "Value by net-worth band";
     chartSample(chart, rows.length, `${fmtN(rows.length)} with values`);
     const ownLabel = comparisonBand(comparison.nw, NW_BANDS);
-    const marker = comparison.nw > 0 ? { label: ownLabel, value: ownValue } : null;
-    rangeBars(`${chart}-ranges`, bands, scales.ticks, dollarLabel, marker);
+    const marker = comparison.nw > 0 ? {
+      label: ownLabel, value: ownValue == null ? null : valueOf({ value: ownValue, total: comparison.nw }),
+    } : null;
+    rangeBars(`${chart}-ranges`, bands, scales.ticks, format, marker);
     const ownBand = bands.find((r) => r.label === ownLabel);
     let text = "";
     if (marker) {
-      text = marker.value == null
+      text = ownValue == null
         ? `Your net worth is ${comparisonMoney.format(comparison.nw * 1000000)}.`
-        : `Your ${comparisonMoney.format(marker.value * 1000000)} ${valueTitle.toLowerCase()} is ${pct(100 * marker.value / comparison.nw)} of your net worth.`;
+        : `Your ${comparisonMoney.format(ownValue * 1000000)} ${valueTitle.toLowerCase()} is ${pct(propertyValueShare({ value: ownValue, total: comparison.nw }))} of your net worth.`;
       if (ownBand.count < MIN_ASSET_GROUP) text += " Fewer than five selected households reported a value in your net-worth band.";
     }
     comparisonNote(`${chart}-comparison`, text);
     const points = rows.map((r) => ({
-      x: r.total, y: r.value,
+      x: r.total, y: valueOf(r),
       tip: [[dollarLabel(r.value), valueTitle.toLowerCase()], [dollarLabel(r.total), "total net worth"],
         [pct(propertyValueShare(r)), "value as a share of net worth"], ...(extraTip?.(r) ?? [])],
     }));
     pointPlot(`${chart}-chart`, points, {
-      x: scales.wealth, y: { title: valueTitle, low: 0, high: scales.maxValue, format: dollarLabel }, bands,
+      x: scales.wealth, y: { title: relative ? shareTitle : valueTitle, low: 0, high: scales.maxValue, format }, bands,
       own: marker?.value != null ? { x: comparison.nw, y: marker.value, text } : null,
       xGuide: marker && marker.value == null ? { value: comparison.nw, text } : null,
-      fits: [model && regressionCurve("Log–log regression fit", rows, (r) => r.total, model.predict)],
+      fits: [model && regressionCurve(relative ? "Fitted value as a share of net worth" : "Log–log regression fit",
+        rows, (r) => r.total, (nw) => valueOf({ value: model.predict(nw), total: nw }))],
     });
 
-    const table = document.querySelector(`#${tableId} tbody`);
+    const table = document.getElementById(tableId);
+    table.querySelector("[data-property-median]").textContent = relative ? "Median share" : "Median value";
+    table.querySelector("[data-property-share]").hidden = relative;
+    const body = table.querySelector("tbody");
     const tableRows = bands.filter((r) => r.count || r.label === ownLabel);
-    table.replaceChildren();
+    body.replaceChildren();
     for (const r of tableRows) {
       const show = r.count >= MIN_ASSET_GROUP;
-      const tr = h("tr", null, null, table);
+      const tr = h("tr", null, null, body);
       tableBandHeader(tr, r.label, ownLabel);
       h("td", "num", fmtN(r.count), tr);
-      h("td", "num strong", show ? dollarLabel(r.median) : "–", tr);
-      h("td", "num", show ? `${dollarLabel(r.lower)}–${dollarLabel(r.upper)}` : "–", tr);
-      h("td", "num", show ? pct(r.share, 0) : "–", tr);
+      h("td", "num strong", show ? format(r.median) : "–", tr);
+      h("td", "num", show ? `${format(r.lower)}–${format(r.upper)}` : "–", tr);
+      if (!relative) h("td", "num", show ? shareLabel(r.share) : "–", tr);
     }
     if (!tableRows.length) {
-      const td = h("td", "muted", "No households with both figures match these filters.", h("tr", null, null, table));
-      td.colSpan = 5;
+      const td = h("td", "muted", "No households with both figures match these filters.", h("tr", null, null, body));
+      td.colSpan = relative ? 4 : 5;
     }
   }
 
@@ -2491,8 +2535,11 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
   function housingExhibits(recs, homes, homeFit) {
     const reviewed = recs.flatMap((r) => r.realEstate ? [r.realEstate] : []);
     const properties = reviewed.filter((r) => r.value != null);
-    const groups = (rows) => bandSummary(rows, NW_BANDS, (r) => r.total, (r) => r.value,
-      (group) => ({ share: med(group.map(propertyValueShare)) }));
+    const relative = propertyUnit === "share";
+    const valueOf = relative ? propertyValueShare : (r) => r.value;
+    const format = relative ? shareLabel : dollarLabel;
+    const groups = (rows) => bandSummary(rows, NW_BANDS, (r) => r.total, valueOf,
+      relative ? undefined : (group) => ({ share: med(group.map(propertyValueShare)) }));
     const homeBands = groups(homes), estateBands = groups(properties);
     const allValues = [...homes, ...properties];
     const wealth = wealthAxis("Total net worth");
@@ -2500,10 +2547,11 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     wealth.low = Math.min(wealth.low, ...reportedWealth);
     wealth.high = Math.max(wealth.high, ...reportedWealth);
     const ownHome = comparison.nw > 0 ? comparison.home : null;
+    const ownValue = ownHome == null ? null : valueOf({ value: ownHome, total: comparison.nw });
     const scales = {
-      wealth,
-      maxValue: Math.max(2, ownHome ?? 0, ...allValues.map((r) => r.value)),
-      ticks: rangeTicks([...homeBands, ...estateBands], { value: ownHome }),
+      wealth, relative, valueOf, format,
+      maxValue: Math.max(relative ? 100 : 2, ownValue ?? 0, ...allValues.map(valueOf)),
+      ticks: rangeTicks([...homeBands, ...estateBands], { value: ownValue }, relative ? 5 : 1),
     };
 
     const set = (id, text) => { document.getElementById(id).textContent = text; };
@@ -2522,10 +2570,10 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       set("home-fit", `The log–log fit uses ${fmtN(homes.length)} homeowners across locations and years. It describes differences between households.`);
     }
     propertyValueViews("home", homes, homeBands, scales, {
-      valueTitle: "Primary-home market value", ownValue: ownHome, model: homeFit,
+      valueTitle: "Primary-home market value", shareTitle: "Primary-home value ÷ net worth", ownValue: ownHome, model: homeFit,
     });
     propertyValueViews("estate", properties, estateBands, scales, {
-      valueTitle: "Gross residential property value", tableId: "estate-value-table",
+      valueTitle: "Gross residential property value", shareTitle: "Gross property value ÷ net worth", tableId: "estate-value-table",
       extraTip: (r) => [
         [null, `${r.properties >= 2 ? "At least " : ""}${r.properties} ${r.properties === 1 ? "property" : "properties"} documented`],
         ...(r.mortgage == null ? [] : [[dollarLabel(r.mortgage), "outstanding property debt"]]),
@@ -2758,6 +2806,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
   setComparisonFigures(figures);
   syncComparisonLinks();
   configureChartViews();
+  configurePropertyUnits();
   configureAgeIncomeFilters();
   syncButtons();
   render();

@@ -158,6 +158,10 @@ function testPage() {
 
   const housingTicks = (name, selector) => [...document.querySelectorAll(`#${name} ${selector}`)]
     .map((node) => node.textContent).join('|');
+  const setPropertyUnits = (name, unit) => chart(name).querySelector(`[data-property-unit="${unit}"]`).click();
+  const propertyUnits = () => [...document.querySelectorAll('[data-property-unit][aria-pressed="true"]')]
+    .map((button) => button.dataset.propertyUnit).join('|');
+  verify(propertyUnits() === 'dollars|dollars', 'Both housing exhibits start in dollars');
   verify(housingTicks('home-chart', '.tick') === housingTicks('estate-chart', '.tick'), 'Housing point plots share axes');
   pickView('home', 'bands');
   pickView('estate', 'bands');
@@ -184,6 +188,43 @@ function testPage() {
   verify(Math.abs(fitX - Math.min(...homeDots.map((dot) => Number(dot.getAttribute('cx'))))) < 0.01 &&
     Math.abs(fitY - (yAtFirst + (predictedValue - homePairs[0].value) * yPerMillion)) < 0.01,
     'The home curve starts at the fitted value for the lowest observed net worth on linear dollar coordinates');
+
+  setPropertyUnits('estate', 'share');
+  const estateTicks = housingTicks('estate-chart', '.tick');
+  verify(propertyUnits() === 'share|share' && housingTicks('home-chart', '.tick') === estateTicks &&
+    estateTicks.split('|').some((tick) => tick.endsWith('%') && Number(tick.slice(0, -1)) > 100),
+    'Both point plots share percentage axes that include leveraged property values');
+  const homeShares = homePairs.map((r) => 100 * r.value / r.total);
+  const shareDots = [...document.querySelectorAll('#home-chart [data-survey-point]')];
+  const otherShare = homeShares.findIndex((share) => share !== homeShares[0]);
+  const shareY = Number(shareDots[0].getAttribute('cy'));
+  const yPerPoint = (Number(shareDots[otherShare].getAttribute('cy')) - shareY) / (homeShares[otherShare] - homeShares[0]);
+  const [, fittedShareY] = select('#home-chart [data-regression-fit]').getAttribute('d').slice(1).split('L')[0].split(',').map(Number);
+  verify(Math.abs(fittedShareY - (shareY + (100 * predictedValue / Math.exp(Math.min(...logWealth)) - homeShares[0]) * yPerPoint)) < 0.01,
+    'The primary-home regression is converted to a share using net worth at each point');
+  for (const [name, table, key] of [['home', 'home-table', 'primaryHome'], ['estate', 'estate-value-table', 'realEstate']]) {
+    pickView(name, 'table');
+    const wealthBand = [...document.querySelectorAll(`#${table} tbody tr`)].find((row) => row.cells[0].textContent === '$10–20M');
+    const shares = records.flatMap((row) => {
+      const property = row[key];
+      return property?.value != null && property.total >= 10 && property.total < 20 ? [100 * property.value / property.total] : [];
+    }).sort((a, b) => a - b);
+    const at = (quantile) => {
+      const position = quantile * (shares.length - 1);
+      const lower = Math.floor(position);
+      return (shares[lower] + (position - lower) * (shares[Math.ceil(position)] - shares[lower])).toFixed(0) + '%';
+    };
+    verify(wealthBand.cells[2].textContent === at(.5) && wealthBand.cells[3].textContent === `${at(.25)}–${at(.75)}` &&
+      wealthBand.cells.length === 4, `${name} shows the median and middle half of household shares`);
+    pickView(name, 'bands');
+  }
+  verify(housingTicks('home-ranges', '.asset-scale span') === housingTicks('estate-ranges', '.asset-scale span') &&
+    housingTicks('home-ranges', '.asset-scale span').includes('%'), 'The band charts share percentage scales');
+  setPropertyUnits('home', 'dollars');
+  verify(propertyUnits() === 'dollars|dollars' && !housingTicks('home-ranges', '.asset-scale span').includes('%'),
+    'Switching back to dollars preserves both selected views');
+  pickView('home', 'points');
+  pickView('estate', 'points');
 
   const form = select('#compare-form');
   const clear = select('#compare-clear');
@@ -302,9 +343,14 @@ function testPage() {
   reset.click();
   verify(count.textContent === initial && charts.every((chart) => marker(chart)), 'Clearing filters leaves the comparison visible');
   pickView('home', 'bands');
+  setPropertyUnits('estate', 'share');
+  verify(marker('home-ranges')?.title === 'You · 19%' && marker('estate-chart')?.dataset.comparisonGuide === 'net-worth',
+    'Personal comparison uses the entered primary-home share and the estate guide uses net worth alone');
   options('col').find((button) => button.dataset.v === 'VHCOL').click();
-  verify(!select('#view-home-bands').hidden && marker('home-ranges'), 'Filtering leaves a non-default view and its comparison in place');
+  verify(!select('#view-home-bands').hidden && marker('home-ranges')?.title === 'You · 19%' && propertyUnits() === 'share|share',
+    'Filtering preserves the selected units, view and comparison');
   reset.click();
+  setPropertyUnits('home', 'dollars');
   pickView('home', 'points');
 
   input('nw').value = '250M';
