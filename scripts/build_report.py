@@ -119,6 +119,16 @@ def attach_real_estate(records, reviewed):
         sources[url]["realEstate"] = disclosure
 
 
+def attach_housing_tenure(records, reviewed):
+    sources = {row["url"]: row for row in records}
+    if not reviewed.keys() <= sources.keys():
+        raise ValueError("Housing tenure refers to missing r/fatFIRE sources.")
+    for url, tenure in reviewed.items():
+        if tenure not in {"own", "rent", "other"}:
+            raise ValueError(f"Invalid housing tenure for {url}.")
+        sources[url]["tenure"] = tenure
+
+
 def attach_cost_of_living(rows, reviewed):
     for index, band in reviewed.items():
         i = int(index)
@@ -147,6 +157,8 @@ def load_inputs(through=None):
     attach_primary_homes(data["records"], homes.get(BASELINE.isoformat(), {}))
     real_estate = read_json(root / "real_estate.json")
     attach_real_estate(data["records"], real_estate.get(BASELINE.isoformat(), {}))
+    tenure = read_json(root / "housing_tenure.json")
+    attach_housing_tenure(data["records"], tenure.get(BASELINE.isoformat(), {}))
     cost_of_living = read_json(root / "cost_of_living.json")
     for rows, name in ((panel, "panel"), (decomp, "decomposition"), (chubby, "chubby")):
         attach_cost_of_living(rows, cost_of_living[name])
@@ -203,6 +215,7 @@ def load_inputs(through=None):
                 raise ValueError(f"{path.name} contains an invalid r/ChubbyFIRE row.")
         attach_primary_homes(update["fatfire"], homes.get(day.isoformat(), {}))
         attach_real_estate(update["fatfire"], real_estate.get(day.isoformat(), {}))
+        attach_housing_tenure(update["fatfire"], tenure.get(day.isoformat(), {}))
         data["records"].extend(update["fatfire"])
         chubby.extend(update["chubbyfire"])
         end = day

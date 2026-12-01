@@ -44,6 +44,8 @@ function testPage() {
     (sets, field) => sets.flatMap((set) => options(field).map((button) => [...set, button])), [[]],
   );
   verify(records.some((row) => row.verified === true), 'Missing archived moderator flair');
+  verify(records.some((row) => row.tenure === 'rent' && row.realEstate?.properties >= 2),
+    'Primary-home rental can coexist with ownership of other properties');
   for (const buttons of combinations) {
     buttons.forEach((button) => {
       if (button.getAttribute('aria-pressed') !== 'true') button.click();
@@ -61,12 +63,19 @@ function testPage() {
     const homes = matching.filter((row) => row.primaryHome);
     const properties = matching.flatMap((row) => row.realEstate ? [row.realEstate] : []);
     const propertyValues = properties.filter((row) => row.value != null);
+    const tenureCounts = ['own', 'rent', 'other', undefined].map((tenure) =>
+      matching.filter((row) => row.tenure === tenure).length);
     const expected = active
       ? `${number(matching.length)} of ${number(records.length)} match`
       : `All ${number(records.length)} households`;
     verify(count.textContent.startsWith(expected), 'Filtered household total');
     verify(pairedCount.textContent.startsWith(`${number(matching.filter(paired).length)} selected households give net worth and spend`),
       'Filtered paired total');
+    verify(select('#tenure-coverage').textContent ===
+      `${number(matching.length - tenureCounts[3])} of ${number(matching.length)} with tenure reported`, 'Filtered tenure coverage');
+    const tableTenure = [...document.querySelectorAll('#tenure-table tbody tr')].filter((row) => row.cells.length === 6)
+      .reduce((totals, row) => totals.map((sum, i) => sum + Number(row.cells[i + 1].textContent.replaceAll(',', ''))), [0, 0, 0, 0]);
+    verify(tableTenure.every((total, i) => total === tenureCounts[i]), 'Tenure rows preserve all four classifications and sum to the filtered population');
     verify(ledgerBadge('k-wr').getAttribute('aria-label') === 'Follows filters' &&
       scopeDetail(ledgerBadge('k-wr')).includes(`${number(matching.filter(paired).length)} household`) &&
       summaryFinding.textContent === originalFinding, 'Live sample details change with filters while fixed findings stay stable');
@@ -316,6 +325,7 @@ function testPage() {
     'band-table': '$10–20M', 'income-table': '$600K–1.2M', 'status-table': '$10–20M',
     'cat-amounts': '$10–20M', 'chubby-table': '$10–20M', 'age-table': '45–49',
     'asset-table': '$10–20M', 'home-table': '$10–20M', 'estate-value-table': '$10–20M', 'estate-table': '$10–20M',
+    'tenure-table': '$10–20M',
   };
   for (const [table, label] of Object.entries(comparisonBands)) {
     const badge = tableMarker(table);
@@ -464,11 +474,20 @@ function testPage() {
   verify(count.closest('.filter-controls')?.closest('#report-toolbar') === toolbar &&
     getComputedStyle(toolbar).position === 'sticky' && !toolbar.querySelector('.contents-link'),
     'The sticky filter bar contains the match count and filter controls');
-  verify(document.querySelectorAll('.report-exhibit > .exhibit-heading').length === 12, 'Every exhibit uses its own sticky heading');
+  const exhibitHeadings = [...document.querySelectorAll('.report-exhibit > .exhibit-heading')];
+  verify(exhibitHeadings.length === 13, 'Every exhibit uses its own sticky heading');
+  const numberedEntries = [...document.querySelectorAll('#report-contents a')].filter((link) => /^\d+$/.test(link.querySelector('.tn').textContent));
+  verify(numberedEntries.length === exhibitHeadings.length && numberedEntries.every((link, index) =>
+    link.hash === '#' + exhibitHeadings[index].parentElement.id &&
+    Number(link.querySelector('.tn').textContent) === index + 1 &&
+    exhibitHeadings[index].querySelector('.eyebrow').textContent === 'Exhibit ' + (index + 1)),
+    'The contents and sticky exhibit numbers are consecutive and match the report order');
+  verify(numberedEntries.slice(-4).map((link) => link.hash).join('|') ===
+    '#h-primary-home|#housing-tenure|#h-real-estate|#h-investable', 'The housing exhibits precede investable assets');
   const sectionLinks = [...document.querySelectorAll('section > .exhibit-heading > .contents-link')];
-  verify(sectionLinks.length === 14 && sectionLinks.every((link) => link.hash === '#report-contents'),
+  verify(sectionLinks.length === 15 && sectionLinks.every((link) => link.hash === '#report-contents'),
     'Contents is available in every exhibit, Summary and Method');
-  for (const id of ['#h-age', '#h-primary-home', '#h-real-estate']) {
+  for (const id of ['#h-age', '#h-primary-home', '#housing-tenure', '#h-real-estate', '#h-investable']) {
     const section = select(id);
     const heading = section.querySelector('.exhibit-heading');
     window.scrollTo(0, section.getBoundingClientRect().top + window.scrollY + 48);
@@ -478,7 +497,7 @@ function testPage() {
       'The exhibit’s own number, title and Contents link sit under the sticky toolbar');
   }
   select('#h-method').scrollIntoView();
-  verify(select('#h-real-estate .exhibit-heading').getBoundingClientRect().bottom <
+  verify(select('#h-investable .exhibit-heading').getBoundingClientRect().bottom <
     toolbar.getBoundingClientRect().bottom, 'The last sticky heading leaves with its exhibit');
 }
 

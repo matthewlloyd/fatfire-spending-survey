@@ -12,7 +12,7 @@ The page covers:
 - how spending compares with households from the neighbouring r/ChubbyFIRE forum at the same net worth;
 - how net worth and income vary with age, and how posters compare with the *Millionaire Next Door* benchmark;
 - how much of reported net worth is investable and how total and investable wealth predict spending on the same household budgets;
-- how reported primary-home market values vary by total net worth;
+- how reported primary-home market values and documented ownership and renting vary by total net worth;
 - what households disclose about additional homes, residential rentals, and total residential property value and mortgage debt.
 
 Charts, tables and summary figures can be filtered by household, kids, work status, cost of living and archived r/fatFIRE moderator verification. The sticky filter bar identifies the filled dot for figures that follow filters and the hollow dot for fixed figures. Hover, focus or tap a dot for sample or source details. The verification filter uses explicit evidence on source posts and comments. Spending and other survey figures are self-reported.
@@ -45,11 +45,13 @@ node scripts/smoke_report.mjs
 
 `public/index.html` is self-contained except for the IBM Plex web fonts. The GitHub Pages workflow checks that the file matches a clean rebuild and that the figures render across all 270 filter combinations, then deploys `public/` on pushes to `main` or a manual run from **Actions**. The Pages source is **GitHub Actions**.
 
-`data/2026-10-31/investable.json` contains the reviewed balance-sheet figures for Exhibit 10 in 2026 dollars. The builder attaches them to existing survey records by source URL, which lets the exhibit use the same filters.
+`data/primary_home.json` contains the reviewed market values and total net worth for Exhibit 10. It groups sources by the snapshot in which the household entered the survey.
 
-`data/primary_home.json` contains the reviewed market values and total net worth for Exhibit 11. It groups sources by the snapshot in which the household entered the survey.
+`data/housing_tenure.json` contains reviewed primary-residence tenure by source and snapshot for Exhibit 11. The tenure table counts unknowns explicitly and calculates renting shares among documented owners and renters. A renter can own property elsewhere.
 
 `data/real_estate.json` contains reviewed residential property disclosures for Exhibit 12, likewise grouped by snapshot. The property count is a documented minimum. Separate flags identify personally used second homes and residential rentals. Gross market value and outstanding mortgages are present when the source establishes those amounts. Ownership counts describe documented cases in a targeted review.
+
+`data/2026-10-31/investable.json` contains the reviewed balance-sheet figures for Exhibit 13 in 2026 dollars. The builder attaches them to existing survey records by source URL, which lets the exhibit use the same filters.
 
 Both housing exhibits share a **Dollars / % of net worth** control for Points, Bands, and Table. Percentage summaries use each household's gross property value divided by its own net worth. The equity figures deduct reported mortgage debt.
 

@@ -212,6 +212,8 @@ thead th small { display: block; text-transform: none; letter-spacing: 0; color:
 .heat { color: var(--ink); }
 .heat.on-dark { color: #ffffff; }
 #lux-table tbody th { font-family: var(--font-body); font-weight: 500; white-space: normal; min-width: 180px; }
+#tenure-bars { display: grid; gap: 8px; }
+#tenure-bars [data-tenure="unknown"] .seg-label { color: var(--ink); }
 
 /* stacked category bars */
 #cat-bars { display: grid; gap: 14px; }
@@ -409,9 +411,10 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
         <li><a href="#h-panel"><span class="tn">07</span><span>The same people, years apart</span></a></li>
         <li><a href="#h-chubby"><span class="tn">08</span><span>Next door on r/ChubbyFIRE</span></a></li>
         <li><a href="#h-age"><span class="tn">09</span><span>Age, income and net worth</span></a></li>
-        <li><a href="#h-investable"><span class="tn">10</span><span>How much of net worth is investable?</span></a></li>
-        <li><a href="#h-primary-home"><span class="tn">11</span><span>Primary-home value by net worth</span></a></li>
+        <li><a href="#h-primary-home"><span class="tn">10</span><span>Primary-home value by net worth</span></a></li>
+        <li><a href="#housing-tenure"><span class="tn">11</span><span>Owning vs renting the primary home</span></a></li>
         <li><a href="#h-real-estate"><span class="tn">12</span><span>Total residential real estate</span></a></li>
+        <li><a href="#h-investable"><span class="tn">13</span><span>How much of net worth is investable?</span></a></li>
         <li><a href="#h-method"><span class="tn">—</span><span>How this was put together</span></a></li>
       </ol>
     </nav>
@@ -847,62 +850,9 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     <p class="small muted" data-stat-fixed="The quoted repeat-poster age counts come from the original analysis.">Comparing people of different ages is not the same as following one person, which is why the repeat posters are shown separately. Their ages come from their own posts or survey records, adjusted to the date of the first report, and only 29 are over 50. Posters over 50 are mostly retirees who still read the forum, and only 16 are 60 or older. Income is pre-tax household income as stated, and many retirees don't give one.</p>
   </section>
 
-  <section class="report-exhibit" id="h-investable" aria-labelledby="title-investable" tabindex="-1">
-    <div class="sec-head exhibit-heading">
-      <span class="eyebrow">Exhibit 10</span>
-      <h2 id="title-investable">How much of net worth is investable?</h2>
-    </div>
-    <p class="exhibit-intro">For households that reported both balances, we compared total net worth with cash, tradable investments and retirement accounts. Home equity and private holdings can leave a wide gap. The spending ratios use the same budgets with each denominator. See <a href="#h-primary-home">primary-home value by net worth</a> for the market value of the home itself.</p>
-    <div class="ledger">
-      <div><span class="fig" id="asset-n">–</span><span class="lab">Households with both balances</span></div>
-      <div><span class="fig" id="asset-share">–</span><span class="lab">Median investable share of net worth</span></div>
-      <div><span class="fig" id="asset-spend-total">–</span><span class="lab">Median annual spend ÷ total net worth</span></div>
-      <div><span class="fig" id="asset-spend-investable">–</span><span class="lab">Median annual spend ÷ investable assets</span></div>
-    </div>
-    <p class="small muted" id="asset-near-ten"></p>
-    <div class="view-set" data-chart="assets" data-default-view="bands" data-chart-title="Investable share by net worth">
-    <div class="exhibit" data-chart-view="points" hidden>
-      <div class="point-plot" id="asset-chart"></div>
-    </div>
-    <div class="exhibit" data-chart-view="bands">
-      <div class="exhibit-cap"><span class="eyebrow">Investable share by total net worth</span><span class="small muted">Line = median, bar = middle half</span></div>
-      <div class="hb asset-ranges" id="asset-ranges" aria-hidden="true"></div>
-    </div>
-    <div class="exhibit" data-chart-view="table" hidden>
-      <div class="exhibit-cap"><span class="eyebrow">Assets and spending by total net worth</span><span class="small muted" id="asset-budget-count"></span></div>
-      <div class="table-wrap">
-        <table id="asset-table" aria-label="Investable assets and annual spending by total net worth">
-          <thead><tr><th scope="col">Total net worth</th><th scope="col" class="num">Households</th><th scope="col" class="num">Median investable</th><th scope="col" class="num">Investable share<small>median and middle half</small></th><th scope="col" class="num">With spending</th><th scope="col" class="num">Spend ÷ total</th><th scope="col" class="num">Spend ÷ investable</th></tr></thead>
-          <tbody></tbody>
-        </table>
-      </div>
-    </div>
-    <p class="compare-note" id="asset-comparison" hidden></p>
-    </div>
-    <div class="exhibit" aria-labelledby="asset-spending-title">
-      <div class="exhibit-cap" data-stat-live="asset-spending"><h3 id="asset-spending-title">Spending by total and investable wealth</h3><span class="small muted" id="asset-fit-count"></span></div>
-      <div class="two matched-plots">
-        <div class="point-plot" id="asset-spending-total"></div>
-        <div class="point-plot" id="asset-spending-investable"></div>
-      </div>
-      <p id="asset-fit" class="small muted"></p>
-    </div>
-    <div class="exhibit">
-      <div class="exhibit-cap" data-stat-live="asset-components"><span class="eyebrow">What makes up the gap?</span><span class="small muted">Among households that gave a value for each asset</span></div>
-      <div class="table-wrap">
-        <table id="asset-components" aria-label="Reported assets outside the investable subtotal">
-          <thead><tr><th scope="col">Asset</th><th scope="col" class="num">Households</th><th scope="col" class="num">Median value</th><th scope="col" class="num">Median share of the gap</th></tr></thead>
-          <tbody></tbody>
-        </table>
-      </div>
-      <p class="small muted">The gap is total net worth minus investable assets. The rows cover different households and can overlap. Other property, dedicated education accounts and assets without a breakdown can also account for part of the gap.</p>
-    </div>
-    <p class="small muted">The sample is self-selected. Medians and ranges are shown for groups of at least five households. Retirement accounts can have access restrictions, and the amounts reflect taxes and liabilities only where the source accounts for them.</p>
-  </section>
-
   <section class="report-exhibit" id="h-primary-home" aria-labelledby="title-primary-home" tabindex="-1">
     <div class="sec-head exhibit-heading">
-      <span class="eyebrow">Exhibit 11</span>
+      <span class="eyebrow">Exhibit 10</span>
       <h2 id="title-primary-home">Primary-home value by net worth</h2>
     </div>
     <p class="exhibit-intro">How expensive a home do people own at different levels of wealth? Home value is the current market value they reported, before mortgage debt. Total net worth includes their home equity after the mortgage.</p>
@@ -933,6 +883,28 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     </div>
     <p class="small muted" id="home-fit" hidden></p>
     <p class="small muted">The sample covers owners who gave a value for their main home. Medians and ranges require at least five households per band. Dollar values are in 2026 terms.</p>
+  </section>
+
+  <section class="report-exhibit" id="housing-tenure" aria-labelledby="title-housing-tenure" tabindex="-1">
+    <div class="sec-head exhibit-heading">
+      <span class="eyebrow">Exhibit 11</span>
+      <h2 id="title-housing-tenure">Owning vs renting the primary home</h2>
+    </div>
+    <div class="exhibit">
+      <div class="exhibit-cap" data-stat-live="housing-tenure">
+        <span class="small muted" id="tenure-coverage"></span>
+      </div>
+      <p class="small" id="tenure-summary"></p>
+      <div class="legend" id="tenure-legend"></div>
+      <div id="tenure-bars"></div>
+      <div class="table-wrap">
+        <table id="tenure-table" aria-label="Current primary-residence tenure by total net worth">
+          <thead><tr><th scope="col">Total net worth</th><th scope="col" class="num">Own</th><th scope="col" class="num">Rent</th><th scope="col" class="num">Other</th><th scope="col" class="num">Unknown</th><th scope="col" class="num">Renting<small>among owners and renters</small></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="small muted">The bars include all selected households with positive total net worth. Renting shares require at least five documented owners or renters in the band. Other includes reported arrangements such as living with family. Tenure can be more likely to appear in sources that discuss housing.</p>
+    </div>
   </section>
 
   <section class="report-exhibit" id="h-real-estate" aria-labelledby="title-real-estate" tabindex="-1">
@@ -983,6 +955,59 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     </div>
   </section>
 
+  <section class="report-exhibit" id="h-investable" aria-labelledby="title-investable" tabindex="-1">
+    <div class="sec-head exhibit-heading">
+      <span class="eyebrow">Exhibit 13</span>
+      <h2 id="title-investable">How much of net worth is investable?</h2>
+    </div>
+    <p class="exhibit-intro">For households that reported both balances, we compared total net worth with cash, tradable investments and retirement accounts. Home equity and private holdings can leave a wide gap. The spending ratios use the same budgets with each denominator. See <a href="#h-primary-home">primary-home value by net worth</a> for the market value of the home itself.</p>
+    <div class="ledger">
+      <div><span class="fig" id="asset-n">–</span><span class="lab">Households with both balances</span></div>
+      <div><span class="fig" id="asset-share">–</span><span class="lab">Median investable share of net worth</span></div>
+      <div><span class="fig" id="asset-spend-total">–</span><span class="lab">Median annual spend ÷ total net worth</span></div>
+      <div><span class="fig" id="asset-spend-investable">–</span><span class="lab">Median annual spend ÷ investable assets</span></div>
+    </div>
+    <p class="small muted" id="asset-near-ten"></p>
+    <div class="view-set" data-chart="assets" data-default-view="bands" data-chart-title="Investable share by net worth">
+    <div class="exhibit" data-chart-view="points" hidden>
+      <div class="point-plot" id="asset-chart"></div>
+    </div>
+    <div class="exhibit" data-chart-view="bands">
+      <div class="exhibit-cap"><span class="eyebrow">Investable share by total net worth</span><span class="small muted">Line = median, bar = middle half</span></div>
+      <div class="hb asset-ranges" id="asset-ranges" aria-hidden="true"></div>
+    </div>
+    <div class="exhibit" data-chart-view="table" hidden>
+      <div class="exhibit-cap"><span class="eyebrow">Assets and spending by total net worth</span><span class="small muted" id="asset-budget-count"></span></div>
+      <div class="table-wrap">
+        <table id="asset-table" aria-label="Investable assets and annual spending by total net worth">
+          <thead><tr><th scope="col">Total net worth</th><th scope="col" class="num">Households</th><th scope="col" class="num">Median investable</th><th scope="col" class="num">Investable share<small>median and middle half</small></th><th scope="col" class="num">With spending</th><th scope="col" class="num">Spend ÷ total</th><th scope="col" class="num">Spend ÷ investable</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+    <p class="compare-note" id="asset-comparison" hidden></p>
+    </div>
+    <div class="exhibit" aria-labelledby="asset-spending-title">
+      <div class="exhibit-cap" data-stat-live="asset-spending"><h3 id="asset-spending-title">Spending by total and investable wealth</h3><span class="small muted" id="asset-fit-count"></span></div>
+      <div class="two matched-plots">
+        <div class="point-plot" id="asset-spending-total"></div>
+        <div class="point-plot" id="asset-spending-investable"></div>
+      </div>
+      <p id="asset-fit" class="small muted"></p>
+    </div>
+    <div class="exhibit">
+      <div class="exhibit-cap" data-stat-live="asset-components"><span class="eyebrow">What makes up the gap?</span><span class="small muted">Among households that gave a value for each asset</span></div>
+      <div class="table-wrap">
+        <table id="asset-components" aria-label="Reported assets outside the investable subtotal">
+          <thead><tr><th scope="col">Asset</th><th scope="col" class="num">Households</th><th scope="col" class="num">Median value</th><th scope="col" class="num">Median share of the gap</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="small muted">The gap is total net worth minus investable assets. The rows cover different households and can overlap. Other property, dedicated education accounts and assets without a breakdown can also account for part of the gap.</p>
+    </div>
+    <p class="small muted">The sample is self-selected. Medians and ranges are shown for groups of at least five households. Retirement accounts can have access restrictions, and the amounts reflect taxes and liabilities only where the source accounts for them.</p>
+  </section>
+
 <section id="h-method" aria-labelledby="title-method" class="method" tabindex="-1">
     <div class="sec-head exhibit-heading">
       <span class="eyebrow">Method</span>
@@ -999,9 +1024,10 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       <li><strong>Cost of living.</strong> The bands use the survey's broad area labels. All includes households without a label. For repeat posters and growth decomposition we use the household's survey location, which may differ from where the author lived earlier. The filtered luxury chart uses the main sample, where cost-of-living labels are available.</li>
       <li><strong>Source review.</strong> A follow-up review removed duplicate household stories and several disputed sources. It also cleared two household income values that had been taken from business profit figures.</li>
       <li><strong>Definitions.</strong> Net worth is total net worth where given; some points give only liquid or investable assets. Spending definitions vary: some include income tax or mortgage principal, most don't say. Some points are planned retirement budgets rather than current spending; they look much like the rest.</li>
-      <li><strong>Investable assets.</strong> For Exhibit 10, we screened the archived r/fatFIRE sources in the survey for asset breakdowns and checked the candidates most likely to give both balances. Each pair is from one source and one point in time. We used stated subtotals or added clearly itemized holdings, including cash, tradable securities and crypto, and retirement accounts. We deducted investment debt where it was shown against the balance. Home equity, private holdings and dedicated education accounts are outside the investable subtotal. The spending comparison uses actual spending reported in the same source. We excluded planned budgets and projected balances. Dollar amounts use annual CPI-U for the source year and the January–October 2026 average as the base.</li>
-      <li><strong>Primary-home value.</strong> Exhibit 11 uses one current balance sheet per household. We reviewed the strongest matches for a current home value and searched additional high-net-worth records to fill out the top band. We used the reported market value or added explicitly stated home equity and the mortgage balance for the same property. Where net worth was reported without the home, we added the net equity when it was known. We excluded rentals, second homes, purchase budgets and historical prices without a current estimate. We used the midpoint for stated ranges and the same inflation basis as Exhibit 10.</li>
-      <li><strong>Total residential real estate.</strong> We screened 2,185 available survey sources for property disclosures and reviewed ranked matches for current ownership. We used the smallest number of directly owned residential properties the source establishes. “2+ personal homes” requires evidence of a second property used by the household. We kept gross values and debt when they covered the relevant properties, and scaled partial ownership to the household's share when it was stated. Plans, reported sales, vacant land, commercial property and indirect investments were excluded. Dollar amounts follow the same inflation basis as Exhibit 10. A lack of disclosure gives no evidence about ownership.</li>
+      <li><strong>Primary-home value.</strong> Exhibit 10 uses one current balance sheet per household. We reviewed the strongest matches for a current home value and searched additional high-net-worth records to fill out the top band. We used the reported market value or added explicitly stated home equity and the mortgage balance for the same property. Where net worth was reported without the home, we added the net equity when it was known. We excluded rentals, second homes, purchase budgets and historical prices without a current estimate. We used the midpoint for stated ranges and the same inflation basis as the investable-assets exhibit.</li>
+      <li><strong>Housing tenure.</strong> We screened 2,185 available survey source texts and reviewed likely references to owning or renting the residence the household lives in. Evidence includes a stated current tenure, housing rent paid, or mortgage or equity on the main home. A household renting its own residence can also own rental or vacation property. Ambiguous cases, past arrangements and future housing plans leave current tenure unknown unless the source gives current evidence.</li>
+      <li><strong>Total residential real estate.</strong> We screened 2,185 available survey sources for property disclosures and reviewed ranked matches for current ownership. We used the smallest number of directly owned residential properties the source establishes. “2+ personal homes” requires evidence of a second property used by the household. We kept gross values and debt when they covered the relevant properties, and scaled partial ownership to the household's share when it was stated. Plans, reported sales, vacant land, commercial property and indirect investments were excluded. Dollar amounts follow the same inflation basis as the investable-assets exhibit. A lack of disclosure gives no evidence about ownership.</li>
+      <li><strong>Investable assets.</strong> For Exhibit 13, we screened the archived r/fatFIRE sources in the survey for asset breakdowns and checked the candidates most likely to give both balances. Each pair is from one source and one point in time. We used stated subtotals or added clearly itemized holdings, including cash, tradable securities and crypto, and retirement accounts. We deducted investment debt where it was shown against the balance. Home equity, private holdings and dedicated education accounts are outside the investable subtotal. The spending comparison uses actual spending reported in the same source. We excluded planned budgets and projected balances. Dollar amounts use annual CPI-U for the source year and the January–October 2026 average as the base.</li>
       <li><strong>Who posts.</strong> The sample is self-selected: people post when deciding whether to retire, when proud, or when worried. Above $50M there are only a handful of people. Luxury counts are floors, because people mention only what is relevant to the thread.</li>
       <li><strong>Same people over time.</strong> For Exhibit 7, I downloaded every r/fatFIRE comment by the survey's authors and by anyone with two or more posts mentioning net worth: 216,000 comments from 2,539 accounts. Language models read the 4,516 posts and comments in which an author mentioned a net worth figure at least twice, 180 or more days apart, and kept only the author's own figures. I kept people with two reports at least a year apart that used the same definition (total, liquid or investable). Growth is from the first report to the last, restated in 2026 dollars with monthly CPI; the index comparison uses the S&amp;P 500 total return over the same months. Work status, household and kids come from the person's own posts, or from their survey record, and the filters apply to this exhibit too.</li>
 
@@ -2331,7 +2357,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     });
   }
 
-  // ---------- Exhibit 10: investable assets ----------
+  // ---------- Exhibit 13: investable assets ----------
   const MIN_ASSET_GROUP = 5;
   const investableShare = (r) => 100 * r.investable / r.total;
   const spendShare = (r, field) => r.spend / (10 * r[field]);
@@ -2524,7 +2550,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     statSample("asset-components", componentSamples.join(" "));
   }
 
-  // ---------- Exhibits 11 and 12: property values ----------
+  // ---------- Exhibits 10 and 12: property values ----------
   let propertyUnit = "dollars";
   const propertyValueShare = (r) => 100 * r.value / r.total;
 
@@ -2697,9 +2723,11 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     status.textContent = notes.join(" ");
   }
 
+  const housingTotalWealth = (r) => r.realEstate?.total ?? r.primaryHome?.total ?? (r.liq ? null : r.nw);
+
   function estateOwnership(recs, reviewed, values) {
     const cohort = recs.map((r) => ({
-      nw: r.realEstate?.total ?? r.primaryHome?.total ?? (r.liq ? null : r.nw),
+      nw: housingTotalWealth(r),
       disclosure: r.realEstate,
     })).filter((r) => r.nw > 0);
     const equity = values.filter((r) => r.mortgage != null);
@@ -2802,6 +2830,91 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     estateOwnership(recs, reviewed, properties);
   }
 
+  function housingTenure(recs) {
+    const statuses = [
+      ["own", "Own", "--s1"], ["rent", "Rent", "--s2"],
+      ["other", "Other", "--s3"], ["unknown", "Unknown", "--axis"],
+    ];
+    const withoutWealth = "Without positive total net worth";
+    const blank = () => ({ own: 0, rent: 0, other: 0, unknown: 0 });
+    const total = blank();
+    const bands = new Map([...NW_BANDS.map(([, , label]) => label), withoutWealth].map((label) => [label, blank()]));
+    for (const row of recs) {
+      const nw = housingTotalWealth(row);
+      const band = nw > 0 ? bandOf(nw, NW_BANDS) : withoutWealth;
+      const tenure = row.tenure ?? "unknown";
+      bands.get(band)[tenure]++;
+      total[tenure]++;
+    }
+
+    const recorded = recs.length - total.unknown;
+    const known = total.own + total.rent;
+    document.getElementById("tenure-coverage").textContent =
+      `${fmtN(recorded)} of ${fmtN(recs.length)} with tenure reported`;
+    document.getElementById("tenure-summary").textContent = known
+      ? `Among ${fmtN(known)} households documented as owning or renting their primary home, ${fmtN(total.own)} own (${pct(100 * total.own / known)}) and ${fmtN(total.rent)} rent (${pct(100 * total.rent / known)}).`
+      : "No selected households have a documented own-or-rent status.";
+    statSample("housing-tenure", householdSample(recs.length, "selected") + " " +
+      householdSample(recorded, "with tenure reported") + " " +
+      householdSample(known, "in the own-or-rent comparison"));
+
+    const legend = document.getElementById("tenure-legend");
+    const chart = document.getElementById("tenure-bars");
+    const table = document.querySelector("#tenure-table tbody");
+    legend.replaceChildren();
+    chart.replaceChildren();
+    table.replaceChildren();
+    for (const [, label, color] of statuses) {
+      const item = h("span", "legend-item", null, legend);
+      h("span", "legend-swatch", null, item).style.background = `var(${color})`;
+      h("span", null, label, item);
+    }
+
+    const ownBand = comparison.nw > 0 ? comparisonBand(comparison.nw, NW_BANDS) : null;
+    for (const [label, counts] of bands) {
+      const n = Object.values(counts).reduce((sum, count) => sum + count, 0);
+      if (!n && label !== ownBand) continue;
+      const tr = h("tr", null, null, table);
+      tableBandHeader(tr, label, ownBand);
+      for (const [status] of statuses) h("td", "num", fmtN(counts[status]), tr);
+      const ownOrRent = counts.own + counts.rent;
+      h("td", "num", ownOrRent >= 5 ? pct(100 * counts.rent / ownOrRent, 0) : "–", tr);
+      if (!n || label === withoutWealth) continue;
+
+      const row = h("div", "stack-row", null, chart);
+      const heading = h("div", "stack-label", null, row);
+      const title = h("strong", null, label, heading);
+      if (label === ownBand) youBadge(title);
+      h("span", null, `n=${fmtN(n)}`, heading);
+      const bar = h("div", "stack", null, row);
+      for (const [status, name, color] of statuses) {
+        const count = counts[status];
+        if (!count) continue;
+        const share = pct(100 * count / n, 0);
+        const segment = h("span", "seg", null, bar);
+        segment.dataset.tenure = status;
+        segment.style.flexGrow = count;
+        segment.style.background = `var(${color})`;
+        segment.tabIndex = 0;
+        segment.setAttribute("aria-label", `${label}, ${name.toLowerCase()}, ${fmtN(count)} of ${fmtN(n)} households`);
+        if (100 * count / n >= 10) h("span", "seg-label" + (status === "rent" ? " dark" : ""), share, segment);
+        const show = (event) => showTip(event, [[share, `${name} · ${label}`],
+          [null, `${fmtN(count)} of ${fmtN(n)} households in the band`]]);
+        segment.addEventListener("pointermove", show);
+        segment.addEventListener("pointerleave", hideTip);
+        segment.addEventListener("focus", () => {
+          const rect = segment.getBoundingClientRect();
+          show({ clientX: rect.left + rect.width / 2, clientY: rect.top });
+        });
+        segment.addEventListener("blur", hideTip);
+      }
+    }
+    if (!chart.children.length) empty(chart, "No selected households have positive total net worth.");
+    if (!table.children.length) {
+      h("td", "muted", "No households match these filters.", h("tr", null, null, table)).colSpan = 6;
+    }
+  }
+
   // ---------- filter bar ----------
   function render() {
     hideTip();
@@ -2825,6 +2938,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     const homes = recs.filter((r) => r.primaryHome).map((r) => r.primaryHome);
     const homeFit = logFit(homes, (r) => r.total, (r) => r.value, 20);
     housingExhibits(recs, homes, homeFit);
+    housingTenure(recs);
     wealthLookup(S, homes, homeFit);
   }
 
