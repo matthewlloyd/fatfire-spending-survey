@@ -107,7 +107,7 @@ header.mast { padding-top: 48px; display: grid; gap: 20px; border-bottom: 2px so
 }
 h2[id], #report-contents, section[id] { scroll-margin-top: 16px; }
 #home-running-costs, #portfolio-break-even, #retirement-trajectories, #returning-to-work { scroll-margin-top: 88px; }
-#spending-headroom { scroll-margin-top: 88px; }
+#spending-headroom, #rotating-between-homes { scroll-margin-top: 88px; }
 
 /* summary ledger */
 .ledger { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); border-top: 1px solid var(--rule); }
@@ -230,6 +230,7 @@ thead th small { display: block; text-transform: none; letter-spacing: 0; color:
 #home-running-cost-table thead th:first-child { width: 16%; }
 #home-running-cost-table thead th:nth-child(2) { width: 14%; }
 #home-running-cost-table .home-cost-source { white-space: nowrap; }
+#home-rotation-table tbody th { font-family: var(--font-body); white-space: normal; }
 @media (max-width: 560px) {
   #break-even-table :is(th, td) { padding-inline: 6px; }
   #break-even-table tbody th { min-width: 4rem; }
@@ -238,6 +239,8 @@ thead th small { display: block; text-transform: none; letter-spacing: 0; color:
   #spending-headroom-table td.num { white-space: normal; }
   #home-running-cost-table :is(th, td) { padding-inline: 6px; }
   #home-running-cost-table tbody th { min-width: 0; }
+  #home-rotation-table :is(th, td) { padding-inline: 6px; }
+  #home-rotation-table tbody th { min-width: 0; }
   #home-running-cost-table thead th:first-child { width: 23%; }
   #home-running-cost-table thead th:nth-child(2) { width: 24%; }
 }
@@ -1011,6 +1014,23 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
         </table>
       </div>
       <p class="small muted">The review prioritized sources that mention multiple properties. The counts are documented minimums. A source that reports just a primary-home value leaves second-home ownership unknown. The gross-value views include single-property households when the source establishes that the primary home is their only property. Households can appear in both the personal-home and rental columns. Equity uses gross value less reported mortgage balances. Equity medians require at least five households per band.</p>
+    </div>
+    <div class="exhibit" id="rotating-between-homes" aria-labelledby="home-rotation-title" tabindex="-1">
+      <div class="exhibit-cap"><h3 id="home-rotation-title">Living in more than one place</h3></div>
+      <p class="small muted" data-stat-fixed="Targeted review of 2,185 available survey source texts, with additional examples from public r/fatFIRE threads.">At least six survey households explicitly described a regular rotation between homes. Many posts give property values and leave time in each place unknown, so the count is a documented minimum. Examples include owned homes and rentals. Amounts are as originally reported.</p>
+      <div class="table-wrap">
+        <table id="home-rotation-table" aria-label="Examples of households that regularly live in more than one place">
+          <thead><tr><th scope="col">Bases</th><th scope="col">Time and reason</th><th scope="col">Quoted cost</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">West Coast, New England and Maui</th><td>About five months on the West Coast, three to four on the East Coast in summer and three to four on Maui in winter. Family on both coasts, warm weather and diving on Maui. <a href="https://www.reddit.com/r/fatFIRE/comments/1m031fw/comment/n3jp1uw/" target="_blank" rel="noopener">Source</a></td><td>Total unstated. The manager rents out the Maui condo between stays.</td></tr>
+            <tr><th scope="row">Main home and work apartment</th><td>Weekly commute between two high-cost cities. The poster liked the job and tired of the travel. <a href="https://www.reddit.com/r/fatFIRE/comments/a4ian6/" target="_blank" rel="noopener">Source</a></td><td><strong>$60K/yr</strong> in property tax and maintenance fees for both.</td></tr>
+            <tr><th scope="row">Main home and a home abroad</th><td>Two to three months a year abroad. The owner liked the setup and paid people locally to take care of the house. <a href="https://www.reddit.com/r/fatFIRE/comments/z1jy0h/comment/ixc0wv1/" target="_blank" rel="noopener">Source</a></td><td><strong>$8K/yr</strong> to carry the paid-off $3M home abroad.</td></tr>
+            <tr><th scope="row">Main home and beach house</th><td>Part of most weeks at the beach from May to October. The owner felt the cost was manageable while working. <a href="https://www.reddit.com/r/fatFIRE/comments/1hwlnbu/comment/m629hvq/" target="_blank" rel="noopener">Source</a></td><td><strong>$125K/yr</strong> all-in for the beach house, as quoted.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted">One household paid <strong>$14K/month</strong> in combined rent for Los Angeles and New York, with time in each unstated. Another went from four properties to owning in California’s Coachella Valley and renting at the Jersey Shore, and liked the simpler setup. <a href="https://www.reddit.com/r/fatFIRE/comments/17e7d30/" target="_blank" rel="noopener">Two rentals</a> · <a href="https://www.reddit.com/r/fatFIRE/comments/oksygp/comment/h5a97yu/" target="_blank" rel="noopener">Own one, rent one</a>.</p>
+      <p class="small muted">Family ties can make even a short season worthwhile. One household questioned the cost of its East Coast home after a seven-week stay, while valuing the time its kids got with their grandparents. <a href="https://www.reddit.com/r/fatFIRE/comments/1vryzn5/" target="_blank" rel="noopener">Seven-week summer</a>.</p>
     </div>
   </section>
 
