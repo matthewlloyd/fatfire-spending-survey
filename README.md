@@ -23,11 +23,15 @@ Readers can enter their own net worth, spending, income, age, primary-home value
 
 The income exhibit shows fitted spending contours over net worth and income, within the convex hull of the observed pairs on log axes. The matched spending plots in the investable-assets exhibit report the median absolute percentage error when each household is held out of its own prediction.
 
+**Escape velocity** uses actual annual spending divided by investable assets to compare the break-even real return across households. The rate scenarios and personal asset targets show the one-year arithmetic. The repeat-poster exhibit shows how often inferred gains exceeded spending across reporting intervals for working households. Those gains are inferred from changes in net worth and can include nonportfolio assets.
+
+**When people actually stopped working** uses the archive screen and source-linked case timelines in `data/retirement_trajectories.json`. A candidate has a working report followed by a retired report in the same history. The selected exit accounts identify when people actually stopped and whether a spouse kept working where reported. The cases use dollars as originally quoted and stay fixed under the filters.
+
 The two-variable exhibits offer Points, Bands and Table views for the same set of eligible households. Points show each observation and any regression fit for the plotted relationship. The legend names any variables held fixed. Bands show the median and middle half of observed values, and Table gives exact figures and counts. Views share the wealth bands where net worth is the grouping variable and keep the reader's comparison figures when switching. The age exhibit lets readers toggle income bands across all three views.
 
 ## Data
 
-The survey draws on public posts and comments collected through the [Arctic Shift](https://github.com/ArthurHeitmann/arctic_shift) Reddit archive. The reviewed October baseline has 2,181 r/fatFIRE households, including 1,039 with both net worth and annual spending. The November 27, 2026 snapshot adds 9 r/fatFIRE households and 8 r/ChubbyFIRE households. The page shows the current counts and explains the coverage of each analysis. All dollar figures are in 2026 dollars.
+The survey draws on public posts and comments collected through the [Arctic Shift](https://github.com/ArthurHeitmann/arctic_shift) Reddit archive. The reviewed October baseline has 2,181 r/fatFIRE households, including 1,039 with both net worth and annual spending. The November 27, 2026 snapshot adds 9 r/fatFIRE households and 8 r/ChubbyFIRE households. The page shows the current counts and explains the coverage of each analysis. Survey statistics use 2026 dollars. The retirement timelines retain the originally quoted amounts.
 
 The sample is self-selected and the extraction is imperfect. The page's **Method** section explains the sources, definitions and limitations in detail.
 

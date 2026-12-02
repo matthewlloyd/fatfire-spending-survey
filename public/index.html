@@ -106,7 +106,7 @@ header.mast { padding-top: 48px; display: grid; gap: 20px; border-bottom: 2px so
   scroll-padding-top: var(--report-toolbar-bottom);
 }
 h2[id], #report-contents, section[id] { scroll-margin-top: 16px; }
-#home-running-costs { scroll-margin-top: 88px; }
+#home-running-costs, #portfolio-break-even, #retirement-trajectories { scroll-margin-top: 88px; }
 
 /* summary ledger */
 .ledger { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); border-top: 1px solid var(--rule); }
@@ -133,6 +133,11 @@ section > .exhibit-heading {
 .exhibit { background: var(--surface); border: 1px solid var(--rule); border-radius: 14px; padding: 20px; display: grid; gap: 14px; min-width: 0; }
 .exhibit-cap { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: baseline; }
 .exhibit-cap .eyebrow { color: var(--ink-2); }
+.retirement-case { display: grid; gap: 8px; padding-block: 14px 2px; border-top: 1px solid var(--rule); }
+#retirement-trajectories h4 { margin: 0; font-family: var(--font-display); font-size: var(--step-0); }
+.retirement-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 10px 16px; }
+.retirement-steps li { display: grid; align-content: start; gap: 3px; padding-inline-start: 10px; border-inline-start: 2px solid var(--rule); }
+.retirement-rules { display: grid; gap: 8px; margin: 0; padding-inline-start: 1.2rem; max-width: 72ch; }
 .view-set { display: grid; gap: 10px; min-width: 0; }
 .chart-viewbar { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 6px 18px; }
 .chart-view-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
@@ -215,6 +220,8 @@ thead th small { display: block; text-transform: none; letter-spacing: 0; color:
 #lux-table tbody th { font-family: var(--font-body); font-weight: 500; white-space: normal; min-width: 180px; }
 #tenure-bars { display: grid; gap: 8px; }
 #tenure-bars [data-tenure="unknown"] .seg-label { color: var(--ink); }
+#break-even-table th.num { white-space: normal; }
+#break-even-table td small { display: block; color: var(--muted); }
 #home-running-cost-table tbody small { display: block; font-family: var(--font-body); font-weight: 400; color: var(--muted); }
 #home-running-cost-table th { position: static; z-index: auto; background: transparent; }
 #home-running-cost-table .cost-group th { background: var(--row-hover); font-family: var(--font-body); white-space: normal; }
@@ -223,6 +230,8 @@ thead th small { display: block; text-transform: none; letter-spacing: 0; color:
 #home-running-cost-table thead th:nth-child(2) { width: 14%; }
 #home-running-cost-table .home-cost-source { white-space: nowrap; }
 @media (max-width: 560px) {
+  #break-even-table :is(th, td) { padding-inline: 6px; }
+  #break-even-table tbody th { min-width: 4rem; }
   #home-running-cost-table :is(th, td) { padding-inline: 6px; }
   #home-running-cost-table tbody th { min-width: 0; }
   #home-running-cost-table thead th:first-child { width: 23%; }
@@ -734,6 +743,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
         </table>
       </div>
       <p class="small muted">Income, tax, spend and investment gains add up to the change in net worth (trimmed means, dropping the top and bottom 5% of changes). Tax is modelled: 2025 federal brackets, FICA and a 5% state rate on stated pre-tax income. For retirees, stated income is mostly portfolio income, so it counts as investment gains and is not taxed separately. Implied return is the median real, after-tax return that reconciles each pair of reports with the income, tax and spending in between; the S&amp;P 500 column is the median real total return over the same dates.</p>
+      <p class="small" id="growth-spending-coverage" hidden><span id="growth-spending-result"></span> See the <a href="#portfolio-break-even">break-even comparison using investable assets</a>.</p>
     </div>
 
 <ol class="findings" data-finding-sample="These figures come from the original repeat-poster and successive-report analyses.">
@@ -744,6 +754,58 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
 
 </ol>
     <p class="small muted" data-stat-fixed="The examples and wealth bands refer to the original repeat-poster analysis.">People who come back to post again are probably the ones doing well, so read these growth rates as optimistic. The biggest jumps, such as $4M to $35M in two years, are mostly real company sales and stock grants; medians keep them from dominating. A misread first figure also exaggerates how fast growth falls with wealth. Above $20M the counts are small. Usernames are not shown and these dots carry no links.</p>
+    <div class="exhibit" id="retirement-trajectories" aria-labelledby="retirement-trajectories-title" tabindex="-1">
+      <div class="exhibit-cap"><h3 id="retirement-trajectories-title">When people actually stopped working</h3></div>
+      <p class="small muted" data-stat-fixed="The archive screen includes repeat posters even when their definition of net worth changed. The timelines and rules are selected examples from public r/fatFIRE discussions.">In a broader screen of 327 repeat-poster histories, 34 had a working report followed by a retired report. The reports were a median 1.7 years apart. The selected cases below use exit accounts to locate the transition and illustrate individual decisions. Dollar figures are as originally reported.</p>
+      <article class="retirement-case">
+<h4>The target kept moving</h4>
+<ol class="retirement-steps small">
+<li><span class="muted">2020 · While working</span><strong>$2M → $2.5M → $3M</strong><p>The poster raised the target twice and was still working in their early 30s.</p></li>
+<li><span class="muted">2021 · Left work</span><strong>$4.5M net worth</strong><p>Took an indefinite sabbatical in the first quarter. By the November update, net worth was $5M and the decision felt more settled.</p></li>
+<li><span class="muted">2026 · Five-year update</span><strong>$16.5M net worth</strong><p>Reported $90K–$120K in annual spending and a portfolio heavily concentrated in one stock.</p></li>
+</ol>
+<p class="small muted"><a href="https://www.reddit.com/r/fatFIRE/comments/il9zo2/" target="_blank" rel="noopener">Original target</a> · <a href="https://www.reddit.com/r/fatFIRE/comments/qlxw2d/" target="_blank" rel="noopener">Sabbatical update</a> · <a href="https://www.reddit.com/r/fatFIRE/comments/1w6osr8/" target="_blank" rel="noopener">Five-year update</a></p>
+</article>
+<article class="retirement-case">
+<h4>A drawdown delayed the exit</h4>
+<ol class="retirement-steps small">
+<li><span class="muted">Before retirement</span><strong>$6M initial target</strong><p>Net worth reached $7.9M at the end of 2021, then fell to about $6.5M in 2022. Higher spending had also pushed the target up.</p></li>
+<li><span class="muted">2023 · Left work</span><strong>$7.2M net worth</strong><p>The author left a stressful job. Household expenses were about $220K a year and their spouse kept working.</p></li>
+<li><span class="muted">2024 · 18-month update</span><strong>$10M net worth</strong><p>The author took on most of the household and childcare duties. They reported less stress with one parent working.</p></li>
+</ol>
+<p class="small muted"><a href="https://www.reddit.com/r/fatFIRE/comments/1fqqwyf/" target="_blank" rel="noopener">Retirement and follow-up</a></p>
+</article>
+<article class="retirement-case">
+<h4>Both left with room to cut spending</h4>
+<ol class="retirement-steps small">
+<li><span class="muted">Before retirement</span><strong>$132K–$257K annual budgets</strong><p>The couple priced essentials at $132K, their preferred budget at $198K and a splurge budget at $257K.</p></li>
+<li><span class="muted">2025 · Both left work</span><strong>$8.7M in investments and cash</strong><p>They stopped in their early 40s. Their three budgets came to about 1.5%, 2.3% and 3.0% of the portfolio.</p></li>
+</ol>
+<p class="small muted"><a href="https://www.reddit.com/r/fatFIRE/comments/1kcdisl/" target="_blank" rel="noopener">Exit account and budgets</a></p>
+</article>
+<article class="retirement-case">
+<h4>The second spouse left a few months later</h4>
+<ol class="retirement-steps small">
+<li><span class="muted">April 2026 · Planning the exit</span><strong>$9M net worth</strong><p>The household reported $7.5M in liquid assets and a $220K annual budget.</p></li>
+<li><span class="muted">November 2026 · Both out of work</span><strong>$9.3M net worth</strong><p>The author stopped at 44, a few months after their spouse. The $250K annual budget was about 3.2% of the $7.8M in investments and cash.</p></li>
+</ol>
+<p class="small muted"><a href="https://www.reddit.com/r/fatFIRE/comments/1sxlld1/" target="_blank" rel="noopener">Before leaving</a> · <a href="https://www.reddit.com/r/fatFIRE/comments/1xm8zwe/" target="_blank" rel="noopener">Exit account</a></p>
+</article>
+<article class="retirement-case">
+<h4>An enjoyable job made it easier to stay</h4>
+<ol class="retirement-steps small">
+<li><span class="muted">2021 · While working</span><strong>$23M net worth</strong><p>The poster had expected to leave much earlier in the accumulation process. They were still working because they found the job rewarding.</p></li>
+<li><span class="muted">2025 · Reported retirement</span><strong>$33M net worth</strong><p>Retired at 58. About half the wealth was liquid, and the poster used that half to gauge whether annual spending of about $650K was comfortable.</p></li>
+</ol>
+<p class="small muted"><a href="https://www.reddit.com/r/fatFIRE/comments/ofknqn/comment/h4ixdwt/" target="_blank" rel="noopener">While working</a> · <a href="https://www.reddit.com/r/fatFIRE/comments/1irvgp0/comment/mdrkavw/" target="_blank" rel="noopener">After retiring</a></p>
+</article>
+      <h4>Rules of thumb people use</h4>
+      <ul class="retirement-rules small">
+        <li><strong>Use the spending the portfolio has to fund.</strong> The discussion ranges from 25× annual spending at 4% to about 33× at 3% and 40× at 2.5%. Some posters set separate essential and discretionary budgets so they know what they could cut after a downturn. <a href="https://www.reddit.com/r/fatFIRE/comments/13l0prw/" target="_blank" rel="noopener">Withdrawal-rate discussion</a>.</li>
+        <li><strong>Name what one more year buys.</strong> A final vest, a healthcare bridge or funding for children can give the extra year a purpose. At a 3% starting withdrawal rate, another $1M in after-tax savings adds $30K to the first year's budget. <a href="https://www.reddit.com/r/fatFIRE/comments/1quw3ce/" target="_blank" rel="noopener">One-more-year discussion</a>.</li>
+        <li><strong>Try an ordinary week away from work.</strong> Posters suggest a sabbatical, shorter hours or one spouse leaving first. They ask who is free on a weekday, what gives the week structure and how household duties change. Some return for interesting work or to fund a larger purchase. <a href="https://www.reddit.com/r/fatFIRE/comments/13bxh9x/" target="_blank" rel="noopener">Phased exits</a> · <a href="https://www.reddit.com/r/fatFIRE/comments/145bdk4/" target="_blank" rel="noopener">Returning to work</a>.</li>
+      </ul>
+    </div>
   </section>
 
 
@@ -1031,6 +1093,23 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
         <div class="point-plot" id="asset-spending-investable"></div>
       </div>
       <p id="asset-fit" class="small muted"></p>
+    </div>
+    <div class="exhibit" id="portfolio-break-even" aria-labelledby="portfolio-break-even-title" tabindex="-1">
+      <div class="exhibit-cap"><h3 id="portfolio-break-even-title">Escape velocity</h3></div>
+      <p class="small muted">Divide annual spending by investable assets to find the return that would cover a year’s spending and keep the portfolio’s purchasing power intact. The survey comparison assumes the portfolio pays the entire bill. Pension or other income that continues in retirement can reduce what the portfolio needs to cover.</p>
+      <p class="compare-note" id="break-even-comparison" hidden></p>
+      <div class="table-wrap">
+        <table id="break-even-table" aria-label="Investable assets needed and surveyed households covered by illustrative returns">
+          <thead><tr>
+            <th scope="col">Assumed real return<small>after taxes and fees</small></th>
+            <th scope="col" class="num"><span id="break-even-target-label">Assets per $100K spent</span><small>per year</small></th>
+            <th scope="col" class="num">Households whose spending is covered<span data-stat-live="break-even"></span></th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="small muted">These scenarios show one-year break-even rates. Retirement sustainability depends on how long withdrawals last, how spending changes and the order of investment returns. <a href="https://corporate.vanguard.com/content/dam/corp/research/pdf/vanguard_principles_retirement_income.pdf#page=10">How early losses affect retirement withdrawals</a>.</p>
+      <p class="small"><a href="#retirement-trajectories">See when people actually stopped working</a>.</p>
     </div>
     <div class="exhibit">
       <div class="exhibit-cap" data-stat-live="asset-components"><span class="eyebrow">What makes up the gap?</span><span class="small muted">Among households that gave a value for each asset</span></div>
@@ -2088,6 +2167,14 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     const rows = active() ? DECOMP.filter(match) : DECOMP;
     const eligible = rows.filter((r) => r.work === "working" || r.work === "retired").length;
     statSample("growth-decomp", `${fmtN(eligible)} pairs of reports with income, spending and working or retired status. Rows can overlap.`);
+    const working = rows.filter((r) => r.work === "working" && r.s > 0);
+    document.getElementById("growth-spending-coverage").hidden = working.length < 5;
+    if (working.length >= 5) {
+      const covered = working.filter((r) => r.g > r.s).length;
+      statQuote("growth-spending-result",
+        `In ${fmtN(covered)} of ${fmtN(working.length)} working-household intervals (${pct(100 * covered / working.length, 0)}), inferred gains exceeded spending. Those gains can include homes, businesses and other changes in reported wealth.`,
+        `${fmtN(working.length)} pairs of reports from working households with positive reported spending. A household can contribute more than one interval.`);
+    }
     const groups = [
       ["Working, under $3M", (r) => r.work === "working" && r.n0 < 3],
       ["Working, $3–10M", (r) => r.work === "working" && r.n0 >= 3 && r.n0 < 10],
@@ -2398,6 +2485,9 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
   const MIN_ASSET_GROUP = 5;
   const investableShare = (r) => 100 * r.investable / r.total;
   const spendShare = (r, field) => r.spend / (10 * r[field]);
+  const breakEvenMoney = new Intl.NumberFormat("en-US", {
+    style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 2,
+  });
 
   function rangeTicks(groups, marker, unit = 1) {
     const upper = groups.filter((r) => r.count >= MIN_ASSET_GROUP).map((r) => r.upper);
@@ -2489,6 +2579,36 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       : "The fits require at least 25 matched budgets with variation in wealth.", sample);
   }
 
+  function portfolioBreakEven(budgets) {
+    const rates = [2, 3, 4, 5];
+    const requiredRates = budgets.map((row) => spendShare(row, "investable"));
+    const count = requiredRates.length;
+    statSample("break-even", householdSample(count, "with investable assets and actual spending reported"));
+
+    const { sp, investable } = comparison;
+    const hasSpend = sp != null;
+    const annualSpend = (sp ?? 100) * 1e3;
+    const ownRate = hasSpend && investable > 0 ? spendShare({ spend: sp, investable }, "investable") : null;
+    const ownScenario = ownRate == null ? null : rates.find((rate) => rate >= ownRate);
+    document.getElementById("break-even-target-label").textContent = hasSpend
+      ? `Assets for your ${breakEvenMoney.format(annualSpend)} spending` : "Assets per $100K spent";
+    comparisonNote("break-even-comparison", !hasSpend ? "" : ownRate == null
+      ? "Add your investable assets to see the return your portfolio would need."
+      : `At ${breakEvenMoney.format(investable * 1e6)} in investable assets, your ${breakEvenMoney.format(annualSpend)} annual spending breaks even at a ${pct(ownRate, 2)} real return.` +
+        (ownScenario == null ? " That is above the rates shown." : " The You marker shows the lowest rate in the table that covers your spending."));
+
+    const table = document.querySelector("#break-even-table tbody");
+    table.replaceChildren();
+    for (const rate of rates) {
+      const tr = h("tr", null, null, table);
+      tableBandHeader(tr, pct(rate, 0), ownScenario === rate ? pct(rate, 0) : null);
+      h("td", "num", breakEvenMoney.format(annualSpend / (rate / 100)), tr);
+      const covered = requiredRates.filter((required) => required <= rate).length;
+      const cell = h("td", "num strong", `${fmtN(covered)} of ${fmtN(count)}`, tr);
+      if (count >= MIN_ASSET_GROUP) h("small", null, pct(100 * covered / count, 0), cell);
+    }
+  }
+
   function assetsExhibit(recs) {
     const rows = recs.filter((r) => r.assets).map((r) => r.assets);
     const budgets = rows.filter((r) => r.spend);
@@ -2570,6 +2690,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     }
 
     assetSpendingPlots(budgets);
+    portfolioBreakEven(budgets);
 
     const components = document.querySelector("#asset-components tbody");
     components.replaceChildren();
@@ -3067,6 +3188,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       ["#h-income", "Income and spending", inc != null || sp > 0],
       ["#h-age", "Net worth by age", comparisonAxes(age, nw)],
       ["#h-investable", "Investable assets", nw > 0 && investable != null],
+      ["#portfolio-break-even", "Escape velocity", sp != null],
       ["#h-primary-home", "Primary-home value", nw > 0],
       ["#h-real-estate", "Total residential real estate", nw > 0],
     ];

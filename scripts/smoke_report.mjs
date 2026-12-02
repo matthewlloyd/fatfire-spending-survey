@@ -24,6 +24,8 @@ function testPage() {
   const originalFinding = summaryFinding.textContent;
   const homeCosts = select('#home-running-cost-table');
   const fixedHomeCosts = homeCosts.textContent;
+  const trajectories = select('#retirement-trajectories');
+  const fixedTrajectories = trajectories.textContent;
   const quotedBadge = summaryFinding.querySelector('.stat-badge');
   verify(quotedBadge?.getAttribute('aria-label') === 'Fixed figures' && scopeDetail(quotedBadge).includes('original survey'),
     'Written findings are labeled as original figures');
@@ -36,6 +38,11 @@ function testPage() {
   verify(homeCosts.tBodies.length === 2 && homeCosts.querySelectorAll('tbody td.strong').length >= 6 &&
     homeCosts.closest('#home-running-costs').querySelector('[data-stat-kind="fixed"]'),
     'Home costs show sourced ratios in separate operating and mortgage-inclusive groups');
+  const retirementCases = [...trajectories.querySelectorAll('.retirement-case')];
+  verify(trajectories.closest('#h-panel') && select('#portfolio-break-even [href="#retirement-trajectories"]') &&
+    trajectories.querySelector('[data-stat-kind="fixed"]') && retirementCases.length >= 4 &&
+    retirementCases.every((row) => row.querySelectorAll('.retirement-steps li').length >= 2 && row.querySelector('a[href^="https://www.reddit.com/"]')),
+    'Retirement timelines sit within the repeat-poster exhibit, link back to sources and carry the fixed scope');
   const checkHeadline = () => {
     verify(select('.lede').textContent.includes(number(records.length)), 'Household total');
     const mast = select('.mast-meta').textContent;
@@ -83,11 +90,24 @@ function testPage() {
     verify(tableTenure.every((total, i) => total === tenureCounts[i]), 'Tenure rows preserve all four classifications and sum to the filtered population');
     verify(ledgerBadge('k-wr').getAttribute('aria-label') === 'Follows filters' &&
       scopeDetail(ledgerBadge('k-wr')).includes(`${number(matching.filter(paired).length)} household`) &&
-      summaryFinding.textContent === originalFinding && homeCosts.textContent === fixedHomeCosts,
+      summaryFinding.textContent === originalFinding && homeCosts.textContent === fixedHomeCosts &&
+      trajectories.textContent === fixedTrajectories,
       'Live sample details change with filters while fixed findings and sourced examples stay stable');
     verify(!/NaN|Infinity/.test(select('#c-fit').textContent), 'Invalid comparison estimate');
     verify(select('#asset-n').textContent === number(balances.length), 'Filtered balance-sheet total');
     verify(select('#asset-budget-count').textContent === `${number(budgets.length)} with actual spending`, 'Filtered balance-sheet spending total');
+    const breakEvenRows = [...document.querySelectorAll('#break-even-table tbody tr')];
+    verify(breakEvenRows.length === 4 && breakEvenRows.every((row) => {
+      const rate = parseInt(row.cells[0].textContent, 10);
+      const covered = budgets.filter(({ assets }) => assets.spend / (10 * assets.investable) <= rate).length;
+      return row.cells[2].firstChild.textContent === `${number(covered)} of ${number(budgets.length)}` &&
+        Boolean(row.cells[2].querySelector('small')) === (budgets.length >= 5);
+    }), 'Break-even rate counts use the selected matched household budgets');
+    const workers = window.DECOMP.filter((row) => row.work === 'working' && row.s > 0 && matches(row));
+    verify(select('#growth-spending-coverage').hidden === (workers.length < 5) &&
+      (workers.length < 5 || select('#growth-spending-result').textContent.includes(
+        `In ${number(workers.filter((row) => row.g > row.s).length)} of ${number(workers.length)} working-household intervals`)),
+    'Observed gains over spending use the selected working-household intervals');
     for (const chart of ['#asset-spending-total', '#asset-spending-investable']) {
       verify(document.querySelectorAll(chart + ' [data-survey-point]').length === budgets.length, 'Both spending plots use the matched budgets');
       if (budgets.length < 25) verify(!select(chart + ' [data-regression-fit]'), 'Small matched-budget fits are suppressed');
@@ -302,7 +322,12 @@ function testPage() {
   const saved = JSON.parse(decodeURIComponent(sessionStorage.getItem('ff-comparison')));
   verify(saved.nw === 14_000_000 && saved.age === 47 && saved.investable === 10_000_000,
     'The locally opened report saves the accepted amounts in tab storage');
-  verify(select('#compare-links').childElementCount === 7, 'Links target the available comparisons');
+  verify(select('#compare-links').childElementCount === 8 && select('#compare-links [href="#portfolio-break-even"]'),
+    'Links target the available comparisons');
+  verify(select('#break-even-comparison').textContent.includes('2.50% real return') &&
+    select('#break-even-table .you-badge')?.closest('th').textContent.startsWith('3%') &&
+    select('#break-even-table tbody tr:first-child td').textContent === '$12.5M',
+  'Break-even comparison shows the exact personal rate, nearest covering scenario and asset target');
   verify(select('#scatter-comparison').textContent.includes('1.8%'), 'Own spending percentage uses the submitted net worth');
   verify(Math.abs(parseFloat(marker('asset-ranges').style.left) - 100 * 10 / 14) < 0.01, 'Own asset share is positioned on the percent axis');
   verify(count.textContent === initial && medianFigures() === unplotted, 'Personal figures leave peer statistics unchanged');
@@ -427,6 +452,8 @@ function testPage() {
   input('sp').value = '10K';
   form.requestSubmit();
   verify(marker('nw-hist') && marker('spend-hist') && !marker('scatter'), 'Negative net worth appears in a band while log plots use positive figures');
+  verify(select('#break-even-table tbody tr:first-child td').textContent === '$500K' &&
+    !select('#break-even-table .you-badge'), 'Spending alone gives asset targets without a personal return marker');
   clear.click();
 
   input('nw').value = '14M';

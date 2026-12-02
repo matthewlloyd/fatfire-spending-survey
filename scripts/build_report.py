@@ -185,6 +185,47 @@ def home_running_cost_rows(through):
     return "\n".join(bodies)
 
 
+def retirement_trajectories(through):
+    review = read_json(ROOT / "data" / "retirement_trajectories.json")
+    screen = max(
+        (s for s in review["screens"] if date.fromisoformat(s["through"]) <= through),
+        key=lambda s: s["through"],
+    )
+    coverage = (
+        f"In a broader screen of {screen['histories']:,} repeat-poster histories, {screen['candidates']:,} "
+        "had a working report followed by a retired report. The reports were a median "
+        f"{screen['median_gap_years']:.1f} years apart. The selected cases below use exit accounts "
+        "to locate the transition and illustrate individual decisions. Dollar figures are as originally reported."
+    )
+    cases = []
+    for case in review["cases"]:
+        if date.fromisoformat(case["available_on"]) > through:
+            continue
+        sources = []
+        for source in case["sources"]:
+            if not SOURCE_URL.fullmatch(source["url"]):
+                raise ValueError(f"Invalid retirement source: {source['url']}")
+            url = html.escape(source["url"], quote=True)
+            label = html.escape(source["label"])
+            sources.append(f'<a href="{url}" target="_blank" rel="noopener">{label}</a>')
+        steps = "\n".join(
+            '<li>'
+            f'<span class="muted">{html.escape(step["label"])}</span>'
+            f'<strong>{html.escape(step["figure"])}</strong>'
+            f'<p>{html.escape(step["detail"])}</p>'
+            '</li>'
+            for step in case["steps"]
+        )
+        cases.append(
+            '<article class="retirement-case">\n'
+            f'<h4>{html.escape(case["title"])}</h4>\n'
+            f'<ol class="retirement-steps small">\n{steps}\n</ol>\n'
+            f'<p class="small muted">{" · ".join(sources)}</p>\n'
+            '</article>'
+        )
+    return html.escape(coverage), "\n".join(cases)
+
+
 def load_inputs(through=None):
     root = ROOT / "data"
     original = root / BASELINE.isoformat()
@@ -278,6 +319,7 @@ def render(through):
     records = data["records"]
     added_fat = len(records) - BASELINE_COUNTS[0]
     added_chubby = len(chubby) - BASELINE_COUNTS[-1]
+    retirement_coverage, retirement_cases = retirement_trajectories(end)
     values = {
         "DATA": script_json(data),
         "PANEL": script_json(panel),
@@ -289,6 +331,8 @@ def render(through):
         "COUNT_CHUBBY_ALL": f"{BASELINE_CHUBBY_TOTAL + added_chubby:,}",
         "COUNT_VERIFIED": f"{sum(row.get('verified') is True for row in records):,}",
         "HOME_RUNNING_COST_ROWS": home_running_cost_rows(end),
+        "RETIREMENT_COVERAGE": retirement_coverage,
+        "RETIREMENT_CASES": retirement_cases,
         "REPORT_MONTH": "November 2026" if end == BASELINE else end.strftime("%B %Y"),
         "REPORT_END": readable(end),
     }

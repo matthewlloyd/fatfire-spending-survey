@@ -1,0 +1,69 @@
+{
+  "screens": [
+    { "through": "2026-10-31", "histories": 326, "candidates": 33, "median_gap_years": 1.7 },
+    { "through": "2026-11-07", "histories": 327, "candidates": 34, "median_gap_years": 1.7 }
+  ],
+  "cases": [
+    {
+      "title": "The target kept moving",
+      "available_on": "2026-09-04",
+      "steps": [
+        { "label": "2020 · While working", "figure": "$2M → $2.5M → $3M", "detail": "The poster raised the target twice and was still working in their early 30s." },
+        { "label": "2021 · Left work", "figure": "$4.5M net worth", "detail": "Took an indefinite sabbatical in the first quarter. By the November update, net worth was $5M and the decision felt more settled." },
+        { "label": "2026 · Five-year update", "figure": "$16.5M net worth", "detail": "Reported $90K–$120K in annual spending and a portfolio heavily concentrated in one stock." }
+      ],
+      "sources": [
+        { "label": "Original target", "url": "https://www.reddit.com/r/fatFIRE/comments/il9zo2/" },
+        { "label": "Sabbatical update", "url": "https://www.reddit.com/r/fatFIRE/comments/qlxw2d/" },
+        { "label": "Five-year update", "url": "https://www.reddit.com/r/fatFIRE/comments/1w6osr8/" }
+      ]
+    },
+    {
+      "title": "A drawdown delayed the exit",
+      "available_on": "2024-09-27",
+      "steps": [
+        { "label": "Before retirement", "figure": "$6M initial target", "detail": "Net worth reached $7.9M at the end of 2021, then fell to about $6.5M in 2022. Higher spending had also pushed the target up." },
+        { "label": "2023 · Left work", "figure": "$7.2M net worth", "detail": "The author left a stressful job. Household expenses were about $220K a year and their spouse kept working." },
+        { "label": "2024 · 18-month update", "figure": "$10M net worth", "detail": "The author took on most of the household and childcare duties. They reported less stress with one parent working." }
+      ],
+      "sources": [
+        { "label": "Retirement and follow-up", "url": "https://www.reddit.com/r/fatFIRE/comments/1fqqwyf/" }
+      ]
+    },
+    {
+      "title": "Both left with room to cut spending",
+      "available_on": "2025-05-01",
+      "steps": [
+        { "label": "Before retirement", "figure": "$132K–$257K annual budgets", "detail": "The couple priced essentials at $132K, their preferred budget at $198K and a splurge budget at $257K." },
+        { "label": "2025 · Both left work", "figure": "$8.7M in investments and cash", "detail": "They stopped in their early 40s. Their three budgets came to about 1.5%, 2.3% and 3.0% of the portfolio." }
+      ],
+      "sources": [
+        { "label": "Exit account and budgets", "url": "https://www.reddit.com/r/fatFIRE/comments/1kcdisl/" }
+      ]
+    },
+    {
+      "title": "The second spouse left a few months later",
+      "available_on": "2026-11-02",
+      "steps": [
+        { "label": "April 2026 · Planning the exit", "figure": "$9M net worth", "detail": "The household reported $7.5M in liquid assets and a $220K annual budget." },
+        { "label": "November 2026 · Both out of work", "figure": "$9.3M net worth", "detail": "The author stopped at 44, a few months after their spouse. The $250K annual budget was about 3.2% of the $7.8M in investments and cash." }
+      ],
+      "sources": [
+        { "label": "Before leaving", "url": "https://www.reddit.com/r/fatFIRE/comments/1sxlld1/" },
+        { "label": "Exit account", "url": "https://www.reddit.com/r/fatFIRE/comments/1xm8zwe/" }
+      ]
+    },
+    {
+      "title": "An enjoyable job made it easier to stay",
+      "available_on": "2025-02-20",
+      "steps": [
+        { "label": "2021 · While working", "figure": "$23M net worth", "detail": "The poster had expected to leave much earlier in the accumulation process. They were still working because they found the job rewarding." },
+        { "label": "2025 · Reported retirement", "figure": "$33M net worth", "detail": "Retired at 58. About half the wealth was liquid, and the poster used that half to gauge whether annual spending of about $650K was comfortable." }
+      ],
+      "sources": [
+        { "label": "While working", "url": "https://www.reddit.com/r/fatFIRE/comments/ofknqn/comment/h4ixdwt/" },
+        { "label": "After retiring", "url": "https://www.reddit.com/r/fatFIRE/comments/1irvgp0/comment/mdrkavw/" }
+      ]
+    }
+  ]
+}
