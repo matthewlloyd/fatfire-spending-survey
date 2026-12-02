@@ -7,6 +7,7 @@ import math
 import re
 from datetime import date, timedelta
 from pathlib import Path
+from statistics import median
 from tempfile import NamedTemporaryFile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -245,6 +246,19 @@ def retired_spending_check(records):
     )
 
 
+def escape_velocity_rows():
+    rows = []
+    for spending in (100, 200, 300, 500, 1000):
+        spending_label = "$1M" if spending == 1000 else f"${spending}K"
+        targets = [f"{spending / (10 * rate):.2f}".rstrip("0").rstrip(".") for rate in (3, 4, 5)]
+        rows.append(
+            f'<tr><th scope="row">{spending_label}</th>'
+            + "".join(f'<td class="num">${target}M</td>' for target in targets)
+            + "</tr>"
+        )
+    return "\n".join(rows)
+
+
 def load_inputs(through=None):
     root = ROOT / "data"
     original = root / BASELINE.isoformat()
@@ -339,6 +353,9 @@ def render(through):
     added_fat = len(records) - BASELINE_COUNTS[0]
     added_chubby = len(chubby) - BASELINE_COUNTS[-1]
     retirement_coverage, retirement_cases = retirement_trajectories(end)
+    asset_shares = [r["assets"]["investable"] / r["assets"]["total"] for r in records if r.get("assets")]
+    categories = [r.get("cat") or {} for r in records if (r["nw"] or 0) >= 10]
+    big_ticket = {key: [cat[key] for cat in categories if cat.get(key, 0) > 0] for key in ("travel", "kids", "charity")}
     values = {
         "DATA": script_json(data),
         "PANEL": script_json(panel),
@@ -353,6 +370,14 @@ def render(through):
         "RETIREMENT_COVERAGE": retirement_coverage,
         "RETIREMENT_CASES": retirement_cases,
         "RETIRED_SPENDING_CHECK": retired_spending_check(records),
+        "ESCAPE_VELOCITY_ROWS": escape_velocity_rows(),
+        "INVESTABLE_MEDIAN_SHARE": f"{median(asset_shares):.0%}",
+        "COUNT_INVESTABLE_SHARES": f"{len(asset_shares):,}",
+        "BIG_TICKET_TRAVEL_MEDIAN": f"${median(big_ticket['travel']):,.0f}K",
+        "COUNT_BIG_TICKET_TRAVEL": f"{len(big_ticket['travel']):,}",
+        "BIG_TICKET_KIDS_MEDIAN": f"${median(big_ticket['kids']):,.0f}K",
+        "COUNT_BIG_TICKET_KIDS": f"{len(big_ticket['kids']):,}",
+        "COUNT_BIG_TICKET_CHARITY": f"{len(big_ticket['charity']):,}",
         "REPORT_MONTH": "November 2026" if end == BASELINE else end.strftime("%B %Y"),
         "REPORT_END": readable(end),
     }

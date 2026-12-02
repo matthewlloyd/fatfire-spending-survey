@@ -108,6 +108,7 @@ header.mast { padding-top: 48px; display: grid; gap: 20px; border-bottom: 2px so
 h2[id], #report-contents, section[id] { scroll-margin-top: 16px; }
 #home-running-costs, #portfolio-break-even, #retirement-trajectories, #returning-to-work { scroll-margin-top: 88px; }
 #spending-headroom, #rotating-between-homes { scroll-margin-top: 88px; }
+#escape-velocity-thresholds, #big-ticket-spending { scroll-margin-top: 88px; }
 
 /* summary ledger */
 .ledger { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); border-top: 1px solid var(--rule); }
@@ -135,7 +136,7 @@ section > .exhibit-heading {
 .exhibit-cap { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: baseline; }
 .exhibit-cap .eyebrow { color: var(--ink-2); }
 .retirement-case { display: grid; gap: 8px; padding-block: 14px 2px; border-top: 1px solid var(--rule); }
-#retirement-trajectories h4 { margin: 0; font-family: var(--font-display); font-size: var(--step-0); }
+:is(#retirement-trajectories, #portfolio-break-even) h4 { margin: 0; font-family: var(--font-display); font-size: var(--step-0); }
 .retirement-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 10px 16px; }
 .retirement-steps li { display: grid; align-content: start; gap: 3px; padding-inline-start: 10px; border-inline-start: 2px solid var(--rule); }
 .retirement-rules { display: grid; gap: 8px; margin: 0; padding-inline-start: 1.2rem; max-width: 72ch; }
@@ -230,7 +231,7 @@ thead th small { display: block; text-transform: none; letter-spacing: 0; color:
 #home-running-cost-table thead th:first-child { width: 16%; }
 #home-running-cost-table thead th:nth-child(2) { width: 14%; }
 #home-running-cost-table .home-cost-source { white-space: nowrap; }
-#home-rotation-table tbody th { font-family: var(--font-body); white-space: normal; }
+:is(#home-rotation-table, #big-ticket-table) tbody th { font-family: var(--font-body); white-space: normal; }
 @media (max-width: 560px) {
   #break-even-table :is(th, td) { padding-inline: 6px; }
   #break-even-table tbody th { min-width: 4rem; }
@@ -241,6 +242,8 @@ thead th small { display: block; text-transform: none; letter-spacing: 0; color:
   #home-running-cost-table tbody th { min-width: 0; }
   #home-rotation-table :is(th, td) { padding-inline: 6px; }
   #home-rotation-table tbody th { min-width: 0; }
+  :is(#escape-velocity-table, #big-ticket-table) :is(th, td) { padding-inline: 6px; }
+  :is(#escape-velocity-table, #big-ticket-table) tbody th { min-width: 0; }
   #home-running-cost-table thead th:first-child { width: 23%; }
   #home-running-cost-table thead th:nth-child(2) { width: 24%; }
 }
@@ -690,6 +693,23 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       <article class="lux-card"><h3>Second homes</h3><p class="small" data-stat-fixed="124 accounts in the original second-home review.">124 accounts: 96 own at least one second home (12 own three or more), 10 have sold one, and 18 rent instead or decided against.</p><dl class="kv"><dt>Median net worth, owners</dt><dd>$10M</dd><dt>Purchase prices mentioned</dt><dd>$270K – $2M</dd><dt>Running costs mentioned</dt><dd>$13K – $87K a year</dd><dt>Positive about it</dt><dd>69 of 96 owners</dd></dl><ul><li>The happiest owners are within about two hours' drive and use the place most summer weekends.</li><li>Regret comes from places too far to use, constant upkeep, and money tied up in a house that sits empty.</li><li>One retiree's math put the rent-versus-buy breakeven at about four months of use a year for a $2–3M house.</li></ul><p class="small muted">Threads: <a href="https://www.reddit.com/r/fatFIRE/comments/15twdey/" target="_blank" rel="noopener">At what point did you buy a vacation home?</a> · <a href="https://www.reddit.com/r/fatFIRE/comments/1nbyf1f/" target="_blank" rel="noopener">Ever regretted buying a vacation home?</a></p></article>
       <article class="lux-card"><h3>Household staff</h3><p class="small" data-stat-fixed="125 accounts in the original household-staff review.">125 accounts: 36 have several staff, 34 a nanny, 25 a chef, 10 a housekeeper, 6 a house manager, 6 an assistant; 7 decided against.</p><dl class="kv"><dt>Median net worth, people with staff</dt><dd>$10M</dd><dt>Full-time nanny</dt><dd>≈ $90K a year</dd><dt>Weekly meal prep, one household, groceries included</dt><dd>≈ $520–$620 a week</dd><dt>House manager</dt><dd>≈ $180K a year</dd><dt>Positive about it</dt><dd>84 of 118</dd></dl><ul><li>The most common comment is that help buys back time, and several wish they had hired sooner.</li><li>Recurring advice: pay on the books with benefits, and keep childcare and housework as separate jobs.</li></ul><p class="small muted">Threads: <a href="https://www.reddit.com/r/fatFIRE/comments/lt7q2r/" target="_blank" rel="noopener">Household staff</a> · <a href="https://www.reddit.com/r/fatFIRE/comments/1pjiie0/" target="_blank" rel="noopener">Hired a private chef and assistant</a> · <a href="https://www.reddit.com/r/fatFIRE/comments/1pjiie0/comment/ntdq4lt/" target="_blank" rel="noopener">Weekly meal-prep report</a></p></article>
     </div>
+    <div class="exhibit" id="big-ticket-spending" aria-labelledby="big-ticket-spending-title" tabindex="-1">
+      <div class="exhibit-cap"><h3 id="big-ticket-spending-title">Other big-ticket spending</h3></div>
+      <p class="small" data-stat-fixed="The medians and counts use the full survey at this cutoff and include households with at least $10M in reported net worth that quoted each category. Quotes include actual spending and planned budgets.">Among households reporting at least $10M in net worth, the median for annual travel was <strong>{{BIG_TICKET_TRAVEL_MEDIAN}}</strong> across {{COUNT_BIG_TICKET_TRAVEL}} reports. The median for children’s expenses was <strong>{{BIG_TICKET_KIDS_MEDIAN}}</strong> across {{COUNT_BIG_TICKET_KIDS}}. Both are in 2026 dollars. A separate charity figure appeared in {{COUNT_BIG_TICKET_CHARITY}} budgets in this group. One couple reported $170K for travel, and a family of five reported $200K for tuition and extracurriculars. <a href="https://www.reddit.com/r/fatFIRE/comments/1xi0tjh/">Travel budget</a> · <a href="https://www.reddit.com/r/fatFIRE/comments/1xi0tjh/comment/19ruk7qxoucyt/">Education budget</a>.</p>
+      <div class="table-wrap">
+        <table id="big-ticket-table" aria-label="Examples of other big-ticket spending reported on r/fatFIRE">
+          <thead><tr><th scope="col">Category</th><th scope="col">What people reported</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Supporting family</th><td>One household paid a <strong>$250K buy-in plus about $6K/month</strong> for two parents’ senior living. Another reported <strong>$100K</strong> for grandchildren’s college tuition, housing and private school. <a href="https://www.reddit.com/r/fatFIRE/comments/11br1bx/comment/ja3ykmr/">Senior living</a> · <a href="https://www.reddit.com/r/fatFIRE/comments/p0xdz4/comment/h8avu06/">Grandchildren’s education</a>.</td></tr>
+            <tr><th scope="row">Philanthropy</th><td>One household reported giving <strong>about $100K/year</strong>. <a href="https://www.reddit.com/r/fatFIRE/comments/1xi0tjh/comment/19rswb4qlfyg1/">Household budget</a>.</td></tr>
+            <tr><th scope="row">Major renovations</th><td>One remodel cost <strong>about $300K</strong>, up from an estimated $150K–$200K. <a href="https://www.reddit.com/r/fatFIRE/comments/t88y1d/comment/hzop6p4/">Remodel</a>.</td></tr>
+            <tr><th scope="row">Clubs and competitive hobbies</th><td>One household listed <strong>$24K/year</strong> in club dues and expenses. Another estimated <strong>$150K</strong> for horse care, training and shows. <a href="https://www.reddit.com/r/fatFIRE/comments/p0xdz4/comment/h8ahrua/">Club budget</a> · <a href="https://www.reddit.com/r/fatFIRE/comments/1oodg5v/comment/nn56o35/">Equestrian costs</a>.</td></tr>
+            <tr><th scope="row">Collectibles</th><td>A car collector reported <strong>$2.6M</strong> in purchases over a couple of years. Cars, watches, art and wine can also have resale proceeds and ongoing costs of ownership. <a href="https://www.reddit.com/r/fatFIRE/comments/1kin26a/">Collector account</a>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted" data-stat-fixed="The quoted amounts are selected first-hand accounts.">The examples use dollars as quoted. Family support spans recurring bills, one-time payments and gifts, each with a different effect on a household’s annual budget.</p>
+    </div>
   </section>
 
   <section class="report-exhibit" id="h-profiles" aria-labelledby="title-profiles" tabindex="-1">
@@ -1076,7 +1096,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     </div>
     <div class="exhibit" id="portfolio-break-even" aria-labelledby="portfolio-break-even-title" tabindex="-1">
       <div class="exhibit-cap"><h3 id="portfolio-break-even-title">Escape velocity</h3></div>
-      <p class="small muted">Divide annual spending by investable assets to find the return that would cover a year’s spending and keep the portfolio’s purchasing power intact. The survey comparison assumes the portfolio pays the entire bill. Pension or other income that continues in retirement can reduce what the portfolio needs to cover.</p>
+      <p class="small muted">Escape velocity is the point where expected investment gains cover spending without a paycheck. Divide annual spending the portfolio must cover by the expected real return after taxes and fees to find the investable balance needed. Pension or other income that continues in retirement can reduce what the portfolio needs to cover.</p>
       <p class="compare-note" id="break-even-comparison" hidden></p>
       <div class="table-wrap">
         <table id="break-even-table" aria-label="Investable assets needed and surveyed households covered by illustrative returns">
@@ -1088,7 +1108,19 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
           <tbody></tbody>
         </table>
       </div>
-      <p class="small muted">These scenarios show one-year break-even rates. Retirement sustainability depends on how long withdrawals last, how spending changes and the order of investment returns. <a href="https://corporate.vanguard.com/content/dam/corp/research/pdf/vanguard_principles_retirement_income.pdf#page=10">How early losses affect retirement withdrawals</a>.</p>
+      <h4 id="escape-velocity-thresholds" tabindex="-1">Wealth needed at different spending levels</h4>
+      <p class="small muted" data-stat-fixed="The median investable share uses the full reviewed sample with both balances at this report cutoff.">At a 4% real return, $300K in annual spending takes <strong>$7.5M invested</strong>, or about <strong>$10M total net worth</strong> if 75% is investable. The median investable share was {{INVESTABLE_MEDIAN_SHARE}} among {{COUNT_INVESTABLE_SHARES}} households that reported both balances.</p>
+      <div class="table-wrap">
+        <table id="escape-velocity-table" aria-label="Investable assets needed to cover annual spending at different real returns, after taxes and fees">
+          <thead><tr><th scope="col">Annual spending</th><th scope="col" class="num">3% real</th><th scope="col" class="num">4% real</th><th scope="col" class="num">5% real</th></tr></thead>
+          <tbody>
+            {{ESCAPE_VELOCITY_ROWS}}
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted" data-stat-fixed="Historical global 60/40 performance from 1901 to 2022 and Morningstar's 2025 withdrawal model.">A historical global 60/40 portfolio returned about 4% a year after inflation, before household taxes and fees. Early losses can jeopardize withdrawals even when long-run returns are strong. Morningstar modeled starting rates of 3.3% for 40 years and 2.9% for 50 years, with fixed inflation-adjusted withdrawals and 90% modeled success. <a href="https://rpc.cfainstitute.org/sites/default/files/docs/research-reports/monash-report-1_performance-of-the-6040_online.pdf#page=10">Historical returns</a> · <a href="https://www.morningstar.com/retirement/how-much-can-you-safely-withdraw-if-you-retire-early">Withdrawal research</a>.</p>
+      <h4>When people actually left</h4>
+      <p class="small muted" data-stat-fixed="Selected exit accounts from public r/fatFIRE discussions, with dollar figures as quoted.">A tech worker spending $70K was still working with about $3M invested and took a sabbatical at $4.5M after raising their target. A couple left with $8.7M, enough for their $198K preferred budget at 2.3% and their $257K splurge budget at about 3%. Another poster kept working because they enjoyed the job. One retiree with $250K liquid still had to fund $150K a year and had limited access to $6M in private equity. A spouse’s paycheck can also let one partner leave first. The survey rarely captures the first crossover date. <a href="https://www.reddit.com/r/fatFIRE/comments/qlxw2d/">Sabbatical</a> · <a href="https://www.reddit.com/r/fatFIRE/comments/1kcdisl/">Three-budget exit</a> · <a href="https://www.reddit.com/r/fatFIRE/comments/ofknqn/comment/h4ixdwt/">Enjoying the job</a> · <a href="https://www.reddit.com/r/fatFIRE/comments/1k083ej/">Illiquid portfolio</a> · <a href="https://www.reddit.com/r/fatFIRE/comments/1kh2kp0/">One spouse leaves first</a>.</p>
       <p class="small"><a href="#retirement-trajectories">See when people actually stopped working</a>.</p>
     </div>
     <div class="exhibit" id="spending-headroom" aria-labelledby="spending-headroom-title" tabindex="-1">
