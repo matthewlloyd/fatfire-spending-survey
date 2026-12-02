@@ -141,14 +141,22 @@ function testPage() {
       'Gross property counts agree in the ledger, chart and value table');
     const pairedProperties = matching.filter((r) => r.realEstate?.value >= r.primaryHome?.value);
     const pairedWealthNote = select('#estate-wealth-pair');
+    const highPairs = pairedProperties.filter((r) => r.realEstate.total >= 20);
     const pairedBands = [
       ['below $20M', pairedProperties.filter((r) => r.realEstate.total < 20).length],
-      ['at $20M and above', pairedProperties.filter((r) => r.realEstate.total >= 20).length],
+      ['at $20M and above', highPairs.length],
     ];
     verify(pairedWealthNote.hidden === pairedBands.every(([, n]) => n < 5) &&
       (pairedWealthNote.hidden || pairedBands.every(([label, n]) =>
         n < 5 ? !pairedWealthNote.textContent.includes(label) : pairedWealthNote.textContent.includes(`${label} (n = ${n})`))),
     'Paired property-value comparisons follow filters and suppress small wealth groups');
+    if (highPairs.length >= 5) {
+      const highHomeCount = matching.filter((r) => r.primaryHome && (r.realEstate?.total ?? r.primaryHome.total) >= 20).length;
+      const multipleCount = highPairs.filter((r) => r.realEstate.properties >= 2).length;
+      verify(pairedWealthNote.textContent.includes(`Of ${number(highHomeCount)} households at $20M and above`) &&
+        pairedWealthNote.textContent.includes(`${number(multipleCount)} of those reported more than one property`),
+      'High-wealth property coverage describes the filtered primary-home and paired samples');
+    }
     const assetTableCount = [...document.querySelectorAll('#asset-table tbody th + td')]
       .reduce((total, cell) => total + Number(cell.textContent), 0);
     verify(assetTableCount === balances.length, 'Balance-sheet rows sum to the selected total');
@@ -224,6 +232,15 @@ function testPage() {
     estate: records.filter((r) => r.realEstate?.value != null).length,
   };
   const expectedFits = { spending: 1, income: 1, chubby: 2, age: 1, home: 1 };
+  const sourceUrls = new Set(records.flatMap(({ url, incomeSource }) => incomeSource ? [url, incomeSource] : [url]));
+  const verifyPointSources = (plot, expected) => {
+    const links = [...plot.querySelectorAll('[data-point-source]')];
+    verify(links.length === expected && links.every((link) => sourceUrls.has(link.getAttribute('href')) &&
+      link.getAttribute('target') === '_blank' && link.getAttribute('rel') === 'noopener' &&
+      link.querySelector('[data-survey-point]')), 'Dots link to their public survey sources');
+    verify(links.filter((link) => link.getAttribute('tabindex') === '0').length === (expected ? 1 : 0),
+      'Source links use one tab stop per plot');
+  };
   for (const [name, n] of Object.entries(samples)) {
     const group = chart(name);
     for (const mode of ["points", "bands", "table"]) {
@@ -232,6 +249,7 @@ function testPage() {
       verify(group.querySelector('.chart-view-meta [data-stat-kind="live"]'), `${name} labels the filtering scope of its views`);
       if (mode === "points") {
         verify(pane.querySelectorAll('[data-survey-point]').length === n, `${name} plots every eligible observation`);
+        verifyPointSources(pane, name === 'growth' ? 0 : name === 'chubby' ? samples.spending : n);
         const fits = [...pane.querySelectorAll('[data-regression-fit]')];
         verify(fits.length === (expectedFits[name] ?? 0), `${name} shows the report's fitted relationships`);
         verify(fits.every((line) => line.getTotalLength() > 0 && !/NaN|Infinity/.test(line.getAttribute('d'))),
@@ -244,6 +262,24 @@ function testPage() {
     }
     pickView(name, group.dataset.defaultView);
   }
+  verifyPointSources(select('#spending-map'), samples.income);
+  const mapLinks = [...select('#spending-map').querySelectorAll('[data-point-source]')];
+  verify(records.filter((r) => paired(r) && r.inc > 0).every((r, i) =>
+    mapLinks[i].getAttribute('href') === (r.incomeSource ?? r.url)), 'Income dots open the evidence for the income figure');
+  for (const id of ['#asset-spending-total', '#asset-spending-investable']) {
+    verifyPointSources(select(id), records.filter((r) => r.assets?.spend).length);
+  }
+  const [firstSource, secondSource] = select('#scatter').querySelectorAll('[data-point-source]');
+  const expectedFirstSource = records.find(paired).url;
+  verify(firstSource.getAttribute('href') === expectedFirstSource, 'The spending dot opens its own source');
+  firstSource.focus();
+  const chartTip = select('.tip:not(.stat-tip)');
+  verify(!chartTip.hidden && chartTip.textContent.includes('net worth'), 'Focusing a source link shows the point details');
+  firstSource.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+  verify(document.activeElement === secondSource && secondSource.getAttribute('tabindex') === '0' &&
+    firstSource.getAttribute('tabindex') === '-1', 'Arrow keys move between source links');
+  secondSource.blur();
+  verify(chartTip.hidden, 'The point tooltip closes when focus leaves the plot');
 
   const housingTicks = (name, selector) => [...document.querySelectorAll(`#${name} ${selector}`)]
     .map((node) => node.textContent).join('|');

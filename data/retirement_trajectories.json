@@ -1,7 +1,8 @@
 {
   "screens": [
     { "through": "2026-10-31", "histories": 325, "candidates": 32, "median_gap_years": 1.7 },
-    { "through": "2026-11-07", "histories": 326, "candidates": 33, "median_gap_years": 1.6 }
+    { "through": "2026-11-07", "histories": 326, "candidates": 33, "median_gap_years": 1.6 },
+    { "through": "2026-11-27", "histories": 326, "candidates": 33, "median_gap_years": 1.6, "exit_review": { "completed": 26, "phased": 2, "unclear": 5 } }
   ],
   "cases": [
     {
@@ -76,6 +77,32 @@
         { "label": "Reported goal and date", "url": "https://www.reddit.com/r/fatFIRE/comments/12oz3ul/comment/jgnzuox/" },
         { "label": "Timing of the exit", "url": "https://www.reddit.com/r/fatFIRE/comments/xb3lxg/comment/inzrvoy/" },
         { "label": "Liquid balance at retirement", "url": "https://www.reddit.com/r/fatFIRE/comments/12xlgi3/comment/jhkhlvf/" }
+      ]
+    },
+    {
+      "title": "Kept working, took a break, then took a new job",
+      "available_on": "2025-11-24",
+      "steps": [
+        { "label": "January 2024 · Still working", "figure": "$9M liquid", "detail": "One spouse had retired. The other kept working to build capital for a possible venture. Annual spending of $250K was about 2.8% of liquid assets." },
+        { "label": "September 2025 · Left work", "figure": "$13.8M in market ETFs", "detail": "About 20 months later, the second spouse stopped working. Household spending was about $300K a year and they expected another $25K for healthcare. The balance excludes $1M in private equity." },
+        { "label": "November 2025 · Returned to work", "figure": "A new role", "detail": "A friend offered a job during the wind-down. The poster wanted to build again and felt more comfortable upgrading their lifestyle with a paycheck." }
+      ],
+      "sources": [
+        { "label": "While working", "url": "https://www.reddit.com/r/fatFIRE/comments/18w765n/" },
+        { "label": "Retirement report", "url": "https://www.reddit.com/r/fatFIRE/comments/1n9ja4b/" },
+        { "label": "Return to work", "url": "https://www.reddit.com/r/fatFIRE/comments/1p5vwr6/" }
+      ]
+    },
+    {
+      "title": "Stock compensation and a shared decision",
+      "available_on": "2026-11-13",
+      "steps": [
+        { "label": "July 2026 · Last day", "figure": "Low eight-figure portfolio", "detail": "The household's sole earner left after stock grants peaked. An independent review of the plan helped both spouses agree on the transition." },
+        { "label": "November 2026 · Four months in", "figure": "$310K annual spending", "detail": "Current spending excluded income taxes and college bills paid from 529s. The household already felt it could say yes to the things it wanted." }
+      ],
+      "sources": [
+        { "label": "Last day", "url": "https://www.reddit.com/r/fatFIRE/comments/1uqxxj2/" },
+        { "label": "Spending update", "url": "https://www.reddit.com/r/fatFIRE/comments/1xvfq6p/" }
       ]
     }
   ]

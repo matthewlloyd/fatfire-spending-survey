@@ -58,6 +58,28 @@ def source_id(row):
     return row["url"].rstrip("/").rsplit("/", 1)[-1]
 
 
+def attach_income_followup(records, reviewed, through):
+    households = {row["url"]: row for row in records}
+    for disclosure in reviewed:
+        if date.fromisoformat(disclosure["available_on"]) > through:
+            continue
+        household = households.get(disclosure["household"])
+        source, income = disclosure["source"], disclosure["income"]
+        if (
+            household is None
+            or not paired(household)
+            or household["inc"] is not None
+            or not SOURCE_URL.fullmatch(source)
+            or type(income) not in (int, float)
+            or not math.isfinite(income)
+            or income <= 0
+        ):
+            raise ValueError(f"Invalid income follow-up: {disclosure['household']}.")
+        household["inc"] = income
+        if source != household["url"]:
+            household["incomeSource"] = source
+
+
 def attach_investable_assets(records, reviewed):
     sources = {row["url"]: row for row in records}
     if not reviewed.keys() <= sources.keys():
@@ -198,6 +220,14 @@ def retirement_trajectories(through):
         f"{screen['median_gap_years']:.1f} years apart. The selected cases below use exit accounts "
         "to locate the transition and illustrate individual decisions. Dollar figures are as originally reported."
     )
+    if exit_review := screen.get("exit_review"):
+        completed, phased, unclear = (exit_review[k] for k in ("completed", "phased", "unclear"))
+        if completed + phased + unclear != screen["candidates"]:
+            raise ValueError("Retirement exit review must account for every candidate history.")
+        coverage += (
+            f" The source review found {completed} reports of completed exits or breaks, "
+            f"{phased} business sales with work continuing, and {unclear} plans or unclear cases."
+        )
     cases = []
     for case in review["cases"]:
         if date.fromisoformat(case["available_on"]) > through:
@@ -240,7 +270,7 @@ def retired_spending_check(records):
     below = sum(33 * balance > 1000 * spending for balance, spending in amounts)
     quarter_more = sum(33 * balance >= 1250 * spending for balance, spending in amounts)
     return (
-        f"In a separate review of {len(amounts)} retired households, {below} spent below the 3.3% benchmark "
+        f"In a separate review of {len(amounts)} households where the poster had retired, {below} spent below the 3.3% benchmark "
         f"and {quarter_more} had room for at least 25% more under that assumption. "
         "The small group leaves the frequency of underspending among retirees unknown."
     )
@@ -344,6 +374,7 @@ def load_inputs(through=None):
         cpi_month = update["cpi_through"]
     if through is not None and through != end:
         raise ValueError(f"No dated snapshot ending {through}.")
+    attach_income_followup(data["records"], read_json(root / "income_followup.json"), end)
     return data, panel, decomp, chubby, end, cpi_month
 
 

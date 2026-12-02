@@ -63,6 +63,15 @@
     "date": "2024-07-17"
   },
   {
+    "url": "https://www.reddit.com/r/fatFIRE/comments/1hoyakw/comment/m4dfb9n/",
+    "group": "operating",
+    "home": "Primary home",
+    "value": 1644281,
+    "annual_cost": 68954,
+    "detail": "Three-year average after subtracting the mortgage. Includes tax, insurance, utilities, upkeep, furniture and improvements. About $20K was furniture and improvements.",
+    "date": "2024-12-29"
+  },
+  {
     "url": "https://www.reddit.com/r/fatFIRE/comments/1repq72/",
     "group": "operating",
     "home": "Primary home",
@@ -88,5 +97,14 @@
     "annual_cost": 117895,
     "detail": "Same home as the 2021 operating-cost example, adding the monthly principal and interest payment.",
     "date": "2021-01-20"
+  },
+  {
+    "url": "https://www.reddit.com/r/fatFIRE/comments/1hoyakw/comment/m4dfb9n/",
+    "group": "mortgage",
+    "home": "Primary home",
+    "value": 1644281,
+    "annual_cost": 111387,
+    "detail": "Same home and three-year average, including $40K a year in mortgage payments. Home value is stated equity plus the mortgage balance.",
+    "date": "2024-12-29"
   }
 ]

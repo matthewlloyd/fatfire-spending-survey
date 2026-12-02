@@ -23,15 +23,19 @@ Readers can enter their own net worth, spending, income, age, primary-home value
 
 The income exhibit shows fitted spending contours over net worth and income, within the convex hull of the observed pairs on log axes. The matched spending plots in the investable-assets exhibit report the median absolute percentage error when each household is held out of its own prediction.
 
+`data/income_followup.json` stores separately reviewed household income disclosures in 2026 dollars, using the date when both reports were available. The income plots link to the supplemental source when it differs from the survey record.
+
 **Escape velocity** uses actual annual spending divided by investable assets to compare the break-even real return across households. The rate scenarios and personal asset targets show the one-year arithmetic. The repeat-poster exhibit shows how often inferred gains exceeded spending across reporting intervals for working households. Those gains are inferred from changes in net worth and can include nonportfolio assets.
 
 **How much more could people spend?** uses reviewed investable balances and explicitly liquid net worth paired with actual spending. The table follows the report filters. `data/retired_spending_check.json` records a separate review of retirement accounts, with original dollar amounts and source links. The published counts from that review are fixed under the filters.
 
 **When people actually stopped working** uses the archive screen and source-linked case timelines in `data/retirement_trajectories.json`. A candidate has a working report followed by a retired report in the same history. The selected exit accounts identify when people actually stopped and whether a spouse kept working where reported. The cases use dollars as originally quoted and stay fixed under the filters.
 
-The retirement follow-up reviewed the underlying reports for the 15 histories flagged as working or semi-retired after a retired label. The screen can also pick up ongoing consulting, earnings from a spouse, and inconsistent labels. The case timelines compare same-period spending or a stated budget with liquid assets where available, and identify when the person reported actually leaving.
+The retirement follow-up reviewed the underlying reports for the 15 histories flagged as working or semi-retired after a retired label and the 33 working-to-retired candidates. The screen can also pick up ongoing consulting, earnings from a spouse, and inconsistent labels. The case timelines compare same-period spending or a stated budget with liquid assets where available, and identify when the person reported actually leaving.
 
 The two-variable exhibits offer Points, Bands and Table views for the same set of eligible households. Points show each observation and any regression fit for the plotted relationship. The legend names any variables held fixed. Bands show the median and middle half of observed values, and Table gives exact figures and counts. Views share the wealth bands where net worth is the grouping variable and keep the reader's comparison figures when switching. The age exhibit lets readers toggle income bands across all three views.
+
+Select a dot with a source link to open the original Reddit post or comment in a new tab. With a keyboard, tab to the plot, use the arrow keys to browse dots, and press Enter to open the focused source.
 
 ## Data
 
@@ -59,7 +63,7 @@ node scripts/smoke_report.mjs
 
 `data/housing_tenure.json` contains reviewed primary-residence tenure by source and snapshot for Exhibit 11. The tenure table counts unknowns explicitly and calculates renting shares among documented owners and renters. A renter can own property elsewhere. A follow-up screened the survey source and nearby same-author comments for 100 randomly sampled unknowns and for households with at least $20M in total net worth.
 
-`data/real_estate.json` contains reviewed residential property disclosures for Exhibit 12, likewise grouped by snapshot. The property count is a documented minimum. Separate flags identify personally used second homes and residential rentals. Gross market value and outstanding mortgages are present when the source establishes those amounts. Ownership counts describe documented cases in a targeted review. The paired value comparison takes both the primary-home and total residential values from the same source and shows the medians separately above and below $20M in net worth.
+`data/real_estate.json` contains reviewed residential property disclosures for Exhibit 12, likewise grouped by snapshot. The property count is a documented minimum. Separate flags identify personally used second homes and residential rentals. Gross market value and outstanding mortgages are present when the source establishes those amounts. Ownership counts describe documented cases in a targeted review. The paired value comparison takes both values from the same source and shows the medians separately above and below $20M in net worth. The higher band shows how many households disclosed both values and how many of those owned multiple properties.
 
 `data/2026-10-31/investable.json` contains the reviewed balance-sheet figures for Exhibit 13 in 2026 dollars. The builder attaches them to existing survey records by source URL, which lets the exhibit use the same filters. Each matched budget uses explicitly reported spending from the balance-sheet source. A portfolio withdrawal alone leaves spending unknown.
 

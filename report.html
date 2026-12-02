@@ -160,6 +160,12 @@ section > .exhibit-heading {
 .view-set > .compare-note { padding: 0 2px; }
 .point-plot { width: 100%; min-width: 0; }
 .point-plot svg { display: block; width: 100%; height: auto; overflow: visible; }
+[data-point-source] { cursor: pointer; }
+[data-point-source]:hover > circle, [data-point-source]:focus-visible > circle {
+  fill-opacity: 1;
+  stroke: var(--ink);
+  stroke-width: 2;
+}
 .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
 .two > * { min-width: 0; }
 .matched-plots { grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); }
@@ -591,7 +597,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
           <span class="legend-item"><span class="legend-dot" style="background:var(--deemph)"></span>Not stated</span>
           <span class="legend-item"><span class="legend-med"></span>Band median, bar = middle half</span>
         </div>
-        <span class="small muted">Hover a dot for that household</span>
+        <span class="small muted">Hover for details. Click a dot to open its source.</span>
       </div>
       <div class="point-plot" id="scatter"></div>
     </div>
@@ -711,6 +717,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
         </table>
       </div>
       <p class="small muted" data-stat-fixed="The quoted amounts are selected first-hand accounts.">The examples use dollars as quoted. Family support spans recurring bills, one-time payments and gifts, each with a different effect on a household’s annual budget.</p>
+      <p class="small muted" data-stat-fixed="Two households that itemized support in public r/fatFIRE budgets. Amounts are as quoted.">One household listed $2K per month for parents and $2.5K for a teenager’s rent and support, or about <strong>$54K a year</strong> combined. Another reported about <strong>$19K a year historically</strong> for adult children’s Roth IRA contributions, gifts and travel, and budgeted $45K going forward. College bills paid from 529s sat outside that line. <a href="https://www.reddit.com/r/fatFIRE/comments/1n1s3au/comment/nb0h65e/">Monthly family budget</a> · <a href="https://www.reddit.com/r/fatFIRE/comments/1xi0tjh/comment/19rtvy68480ma/">Historical and planned support</a>.</p>
     </div>
   </section>
 
@@ -802,6 +809,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
         <li><strong>A short-lived return.</strong> One retiree accepted a part-time job in their old industry and decided to leave after a month of field training. <a href="https://www.reddit.com/r/fatFIRE/comments/1ea37wi/" target="_blank" rel="noopener">Trial return</a>.</li>
       </ul>
       <p class="small muted" data-stat-fixed="The archive screen counts the first later working or semi-retired label after a retired label. We checked the underlying accounts for those 15 flags.">Of 43 histories with a retired label and a later status report, 9 later showed working and 6 semi-retired. The source review found actual returns alongside continuing consulting, a spouse's earnings, and changes in how posters described the same work. One entrepreneur explicitly reported starting a new company after a six-month break. Uneven follow-up leaves the return rate unknown. <a href="https://www.reddit.com/r/fatFIRE/comments/14zovcl/">The break</a> · <a href="https://www.reddit.com/r/fatFIRE/comments/1fb513k/">Starting a company</a>.</p>
+      <p class="small muted" data-stat-fixed="First-person retirement follow-up, with the portfolio balance as quoted.">Some exits are gradual. One person described retiring with $6.5M liquid and staying with the same employer two days a week. A year later, they said the role gave them structure and included health insurance, and the earnings covered their bills. <a href="https://www.reddit.com/r/fatFIRE/comments/12ufcki/">Part-time follow-up</a>.</p>
     </div>
   </section>
 
@@ -1048,6 +1056,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
           <thead><tr><th scope="col">Bases</th><th scope="col">Time and reason</th><th scope="col">Quoted cost</th></tr></thead>
           <tbody>
             <tr><th scope="row">West Coast, New England and Maui</th><td>About five months on the West Coast, three to four on the East Coast in summer and three to four on Maui in winter. Family on both coasts, warm weather and diving on Maui. <a href="https://www.reddit.com/r/fatFIRE/comments/1m031fw/comment/n3jp1uw/" target="_blank" rel="noopener">Source</a></td><td>Total unstated. The manager rents out the Maui condo between stays.</td></tr>
+            <tr><th scope="row">Louisiana and coastal Maine</th><td>The household spends summers at its Maine home and hosts friends there. <a href="https://www.reddit.com/r/fatFIRE/comments/15twdey/comment/jwpibgu/">Source</a></td><td>The owner said rent from a detached apartment covers tax, insurance and most routine upkeep.</td></tr>
             <tr><th scope="row">Main home and work apartment</th><td>Weekly commute between two high-cost cities. The poster liked the job and tired of the travel. <a href="https://www.reddit.com/r/fatFIRE/comments/a4ian6/" target="_blank" rel="noopener">Source</a></td><td><strong>$60K/yr</strong> in property tax and maintenance fees for both.</td></tr>
             <tr><th scope="row">Main home and a home abroad</th><td>Two to three months a year abroad. The owner liked the setup and paid people locally to take care of the house. <a href="https://www.reddit.com/r/fatFIRE/comments/z1jy0h/comment/ixc0wv1/" target="_blank" rel="noopener">Source</a></td><td><strong>$8K/yr</strong> to carry the paid-off $3M home abroad.</td></tr>
             <tr><th scope="row">Main home and beach house</th><td>Part of most weeks at the beach from May to October. The owner felt the cost was manageable while working. <a href="https://www.reddit.com/r/fatFIRE/comments/1hwlnbu/comment/m629hvq/" target="_blank" rel="noopener">Source</a></td><td><strong>$125K/yr</strong> all-in for the beach house, as quoted.</td></tr>
@@ -1057,6 +1066,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       </div>
       <p class="small muted">One household paid <strong>$14K/month</strong> in combined rent for Los Angeles and New York, with time in each unstated. Another went from four properties to owning in California’s Coachella Valley and renting at the Jersey Shore, and liked the simpler setup. <a href="https://www.reddit.com/r/fatFIRE/comments/17e7d30/" target="_blank" rel="noopener">Two rentals</a> · <a href="https://www.reddit.com/r/fatFIRE/comments/oksygp/comment/h5a97yu/" target="_blank" rel="noopener">Own one, rent one</a>.</p>
       <p class="small muted">One household spent <strong>four to five months</strong> in Colorado to escape the Texas summer. An empty-nester couple used remote-work days and holidays to spend time at their Florida condo, keeping both the Midwest home and the condo for their own use. Another household questioned the cost of its East Coast home after seven weeks there, while valuing the time its kids got with their grandparents. <a href="https://www.reddit.com/r/fatFIRE/comments/oksygp/comment/h5fplt9/">Summer in Colorado</a> · <a href="https://www.reddit.com/r/fatFIRE/comments/1hwlnbu/comment/nrt9ief/">Working from Florida</a> · <a href="https://www.reddit.com/r/fatFIRE/comments/1vryzn5/" target="_blank" rel="noopener">Seven-week summer</a>.</p>
+      <p class="small muted" data-stat-fixed="Two firsthand accounts of changing between owning and renting. The costs use each household’s own figures.">One household sold an inherited ski cabin after estimating carrying costs at more than <strong>$200 per night of use</strong>. With young children they could manage only a few visits a year, and vacation rentals gave them more variety. Another rented near the beach for about a decade, then bought when they wanted to stay in spring and fall too. They reported using the house about <strong>twice as much</strong>, with annual costs about <strong>25% higher</strong>. <a href="https://www.reddit.com/r/fatFIRE/comments/te705o/comment/i0pson5/">Sold the cabin</a> · <a href="https://www.reddit.com/r/fatFIRE/comments/gfk9j1/comment/fpv601d/">Bought after renting</a>.</p>
     </div>
   </section>
 
@@ -1146,6 +1156,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       </div>
       <p class="small" id="spending-headroom-median" hidden></p>
       <p class="small muted" data-stat-fixed="A separate review of archived posts with explicit retirement, actual spending, and a liquid or investable balance. Source links and amounts are in the report repository.">{{RETIRED_SPENDING_CHECK}} Morningstar's 3.3% estimate assumes 40 years of fixed inflation-adjusted withdrawals and 90% modeled success. <a href="https://www.morningstar.com/content/cs-assets/v3/assets/blt9415ea4cc4157833/bltb73b87c5d0c70ead/The_State_of_Retirement_Income_2025.pdf#page=9">Withdrawal research</a>.</p>
+      <p class="small muted" data-stat-fixed="Selected household reports. Ratios use the stated brokerage and retirement balances and exclude education accounts.">One person left work while their spouse still earned $400K a year. Their $240K current spending was about 2.8% of the $8.7M in brokerage and retirement accounts. Their planned $330K budget with taxes and future health insurance would take about 3.8%. Another retiree reported $240K in after-tax spending on $18M in equities, with a spouse still working and farm rent and dividends coming in. These balances and budgets give a benchmark for spending. Actual portfolio draws also depend on what other income covers. <a href="https://www.reddit.com/r/fatFIRE/comments/1wnexyb/">Healthcare and spouse income</a> · <a href="https://www.reddit.com/r/fatFIRE/comments/193i9xi/">First-year cash flow</a>.</p>
       <p class="small muted" data-stat-fixed="Two first-hand retirement spending updates. The amounts use dollars as quoted.">The bills people include can move these ratios. One retired household reported about $1M a year in outlays on $11M liquid, including $250K in taxes largely from Roth conversions. They also reported a $120K annual pension. Another's spending rose from a $150K starting budget to $250K after having a child. They had retired with $4.5M liquid, and the later update gave no current balance. <a href="https://www.reddit.com/r/fatFIRE/comments/1vwvmwu/comment/p5nmrbh/">Taxes and pension</a> · <a href="https://www.reddit.com/r/fatFIRE/comments/1fa66if/comment/llqxvok/">Spending after a child</a>.</p>
       <p class="small muted">Spending less can preserve a safety margin or a bequest. Some people are already happy with their budget, while others say saving habits make purchases they want feel hard to justify. <a href="https://www.richmondfed.org/publications/research/working_papers/2021/wp_21-09">Retirement saving research</a> · <a href="https://www.reddit.com/r/fatFIRE/comments/1x59463/">Satisfied at $300K a year</a> · <a href="https://www.reddit.com/r/fatFIRE/comments/1h8fd9u/">Spending guilt</a>.</p>
     </div>
@@ -1177,6 +1188,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       <li><strong>Moderator verification.</strong> The filter uses explicit r/fatFIRE user flair from the Arctic Shift archive. An account qualifies if its survey source or a source evaluated for the repeat-poster analysis carried “Verified by Mods” or “Mod Verified.” The <a href="https://www.reddit.com/r/fatFIRE/comments/tp2ds9/rfatfire_frequently_asked_questions/">subreddit FAQ</a> describes how moderators review proof of income or wealth. The archived flair reflects the account at the time of capture. The individual survey figures are self-reported. The filtered luxury chart uses mentions from the main survey, where the sources have flair metadata.</li>
       <li><strong>Cost of living.</strong> The bands use the survey's broad area labels. All includes households without a label. For repeat posters and growth decomposition we use the household's survey location, which may differ from where the author lived earlier. The filtered luxury chart uses the main sample, where cost-of-living labels are available.</li>
       <li><strong>Source review.</strong> A follow-up review removed duplicate household stories and several disputed sources, including one trajectory and household budget after moderators flagged fabrication. It also cleared two household income values that had been taken from business profit figures.</li>
+      <li><strong>Income follow-up.</strong> For survey households with net worth and spending but no income, we searched archived replies and nearby posts by the same author. We kept current household income where the source and dates matched the survey record. On income plots, a point opens the additional income disclosure when one was used.</li>
       <li><strong>Definitions.</strong> Net worth is total net worth where given; some points give only liquid or investable assets. Spending definitions vary: some include income tax or mortgage principal, most don't say. Some points are planned retirement budgets rather than current spending; they look much like the rest.</li>
       <li><strong>Primary-home value.</strong> Exhibit 10 uses one current balance sheet per household. We reviewed the strongest matches for a current home value and searched additional high-net-worth records to fill out the top band. We used the reported market value or added explicitly stated home equity and the mortgage balance for the same property. Where net worth was reported without the home, we added the net equity when it was known. We excluded rentals, second homes, purchase budgets and historical prices without a current estimate. We used the midpoint for stated ranges and the same inflation basis as the investable-assets exhibit.</li>
       <li><strong>Housing tenure.</strong> We screened 2,185 available survey source texts and reviewed likely references to owning or renting the residence the household lives in. The follow-up screened 100 randomly selected unknowns plus all 170 households with reported total net worth of at least $20M. We checked the survey source and looked for posts and comments from the same author within six months, then kept direct, consistent disclosures that were readable on Reddit. Evidence includes a stated current tenure, housing rent paid, or mortgage or equity on the main home. A household renting its own residence can also own rental or vacation property.</li>
@@ -1456,6 +1468,57 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     if (legend.childElementCount) root.prepend(legend);
   }
 
+  function surveyDot(svg, attrs, url, details) {
+    if (!url?.startsWith("https://www.reddit.com/")) {
+      el("circle", { ...attrs, "pointer-events": "none" }, svg);
+      return null;
+    }
+    const summary = details.slice(0, 2).map(([value, label]) => [value, label].filter(Boolean).join(" ")).join(". ");
+    const link = el("a", {
+      href: url, target: "_blank", rel: "noopener", tabindex: -1, "data-point-source": "",
+      "aria-label": `${summary}. Open source on Reddit in a new tab.`,
+    }, svg);
+    el("circle", attrs, link);
+    link.addEventListener("focus", () => {
+      const box = link.getBoundingClientRect();
+      showTip({ clientX: box.left + box.width / 2, clientY: box.top + box.height / 2 }, details);
+    });
+    link.addEventListener("blur", hideTip);
+    return link;
+  }
+
+  function enablePointNavigation(svg) {
+    const links = [...svg.querySelectorAll("[data-point-source]")];
+    if (!links.length) return;
+    svg.setAttribute("role", "group");
+    svg.setAttribute("aria-label", svg.getAttribute("aria-label") +
+      " Use the arrow keys to browse source links after tabbing to a dot.");
+    let current = links[0];
+    current.setAttribute("tabindex", 0);
+    svg.addEventListener("focusin", (event) => {
+      if (!event.target.matches("[data-point-source]") || event.target === current) return;
+      current.setAttribute("tabindex", -1);
+      current = event.target;
+      current.setAttribute("tabindex", 0);
+    });
+    svg.addEventListener("keydown", (event) => {
+      if (!event.target.matches("[data-point-source]")) return;
+      const index = links.indexOf(event.target);
+      let next;
+      switch (event.key) {
+        case "ArrowLeft":
+        case "ArrowUp": next = Math.max(0, index - 1); break;
+        case "ArrowRight":
+        case "ArrowDown": next = Math.min(links.length - 1, index + 1); break;
+        case "Home": next = 0; break;
+        case "End": next = links.length - 1; break;
+        default: return;
+      }
+      event.preventDefault();
+      links[next].focus();
+    });
+  }
+
   function pointPlot(id, points, { x, y, own, xGuide, bands = [], reference, referenceOverPoints = false, fits = [] }) {
     const root = document.getElementById(id);
     root.replaceChildren();
@@ -1501,45 +1564,57 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       el("rect", { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b }, clip);
     }
     const drawReference = () => {
-      const layer = el("g", { "clip-path": `url(#${clipId})` }, svg);
+      const layer = el("g", { "clip-path": `url(#${clipId})`, "pointer-events": "none" }, svg);
       reference({ layer, X, Y, xs, ys, W });
     };
     if (reference && !referenceOverPoints) drawReference();
+    const hit = el("rect", { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: "transparent" }, svg);
     const radius = points.length > 500 ? 3.4 : 4.3;
     const defaultColor = css("--s1");
     const dots = points.map((r) => {
       const cx = X(r.x), cy = Y(r.y);
-      el("circle", { cx, cy, r: radius, fill: r.color ?? defaultColor, stroke: surface,
-        "stroke-width": 1, "fill-opacity": points.length > 500 ? 0.62 : 0.8, "data-survey-point": "" }, svg);
-      return { cx, cy, r };
+      const details = r.tip ?? [[x.format(r.x), x.title], [y.format(r.y), y.title]];
+      const link = surveyDot(svg, { cx, cy, r: radius, fill: r.color ?? defaultColor, stroke: surface,
+        "stroke-width": 1, "fill-opacity": points.length > 500 ? 0.62 : 0.8, "data-survey-point": "" }, r.url, details);
+      return { cx, cy, link, details };
     });
     if (reference && referenceOverPoints) drawReference();
     if (curves.length) drawRegressionCurves(root, svg, curves, clipId, x.log, X, Y);
     bands.filter((r) => r.count >= MIN_ASSET_GROUP).forEach((r) => {
       const cx = X(r.x);
-      el("line", { x1: cx, x2: cx, y1: Y(r.lower), y2: Y(r.upper), stroke: ink, "stroke-width": 2.5 }, svg);
-      el("rect", { x: cx - 5.5, y: Y(r.median) - 5.5, width: 11, height: 11, rx: 2, fill: ink, stroke: surface, "stroke-width": 1.5 }, svg);
+      el("line", { x1: cx, x2: cx, y1: Y(r.lower), y2: Y(r.upper), stroke: ink, "stroke-width": 2.5, "pointer-events": "none" }, svg);
+      el("rect", { x: cx - 5.5, y: Y(r.median) - 5.5, width: 11, height: 11, rx: 2, fill: ink, stroke: surface, "stroke-width": 1.5, "pointer-events": "none" }, svg);
     });
-    const hit = el("rect", { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: "transparent" }, svg);
     let ring;
     const clear = () => { ring?.remove(); ring = null; hideTip(); };
-    const hover = (event) => {
+    const nearest = (event, reach) => {
       const rect = svg.getBoundingClientRect();
       const px = (event.clientX - rect.left) * W / rect.width;
       const py = (event.clientY - rect.top) * H / rect.height;
-      let seen = null, distance = 24 ** 2;
+      let seen = null, distance = reach ** 2;
       for (const dot of dots) {
         const d = (dot.cx - px) ** 2 + (dot.cy - py) ** 2;
         if (d < distance) { distance = d; seen = dot; }
       }
+      return seen;
+    };
+    const hover = (event) => {
       clear();
+      const link = event.target.closest("[data-point-source]");
+      const seen = link ? dots.find((dot) => dot.link === link) : event.target === hit ? nearest(event, 24) : null;
       if (!seen) return;
       ring = el("circle", { cx: seen.cx, cy: seen.cy, r: radius + 3, fill: "none", stroke: ink, "stroke-width": 1.5, "pointer-events": "none" }, svg);
-      showTip(event, seen.r.tip ?? [[x.format(seen.r.x), x.title], [y.format(seen.r.y), y.title]]);
+      showTip(event, seen.link ? [...seen.details, [null, "Open source on Reddit ↗"]] : seen.details);
     };
-    hit.addEventListener("pointermove", hover);
-    hit.addEventListener("click", hover);
-    hit.addEventListener("pointerleave", clear);
+    svg.addEventListener("pointermove", hover);
+    svg.addEventListener("pointerleave", clear);
+    hit.addEventListener("click", (event) => {
+      const touch = event.pointerType === "touch" || event.sourceCapabilities?.firesTouchEvents;
+      const link = touch ? nearest(event, 18)?.link : null;
+      if (link) window.open(link.getAttribute("href"), "_blank", "noopener");
+      else hover(event);
+    });
+    enablePointNavigation(svg);
     if (own) comparisonPoint(svg, X(own.x), Y(own.y), W, own.text, own.annotation);
     if (xGuide) {
       const at = X(xGuide.value);
@@ -1602,9 +1677,10 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     // luxury: net worth of people who say they do each thing (main sample + luxury threads)
     const luxRecs = active() ? LUXR.filter(match) : LUXR;
     S.lux = LUX.map(([k, name]) => {
-      const v = recs.filter((r) => r.nw && r.lux && r.lux.includes(k)).map((r) => r.nw).concat(luxRecs.filter((r) => r.k === k && r.nw).map((r) => r.nw));
-      const all = recs.filter((r) => r.lux && r.lux.includes(k)).length + luxRecs.filter((r) => r.k === k).length;
-      return { k, name, nws: v.sort((a, b) => a - b), nAll: all, p25: quant(v, .25), med: med(v), p75: quant(v, .75) };
+      const mentions = recs.filter((r) => r.lux?.includes(k)).concat(luxRecs.filter((r) => r.k === k));
+      const reports = mentions.filter((r) => r.nw).sort((a, b) => a.nw - b.nw);
+      const nws = reports.map((r) => r.nw);
+      return { k, name, reports, nws, nAll: mentions.length, p25: quant(nws, .25), med: med(nws), p75: quant(nws, .75) };
     });
     return S;
   }
@@ -1801,7 +1877,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     rangeBars("spending-ranges", groups, rangeTicks(groups, marker, 50), spendLabel, marker);
 
     const points = S.both.map((r) => ({
-      x: r.nw, y: r.sp, color: workColor(r.work),
+      x: r.nw, y: r.sp, color: workColor(r.work), url: r.url,
       tip: [[`${fmtM(r.nw)} net worth`, `${fmtK(r.sp)}/yr · ${pct(wr(r))} of net worth`],
         [null, [r.work, r.hh, r.col, r.age ? "age " + r.age : null, r.date, r.verified ? "Verified by Mods" : null].filter(Boolean).join(" · ")],
         [null, r.sum || ""]],
@@ -1878,7 +1954,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     comparisonNote("income-comparison-note", summary);
     rangeBars("income-ranges", groups, rangeTicks(groups, marker, 50), spendLabel, marker);
     const points = peers.map((r) => ({
-      x: r.inc, y: r.sp,
+      x: r.inc, y: r.sp, url: r.incomeSource ?? r.url,
       tip: [[fmtK(r.inc), "annual income"], [fmtK(r.sp), "annual spending"], [fmtM(r.nw), "net worth"]],
     }));
     const nw = S.incFit ? med(peers.map((r) => r.nw)) : null;
@@ -1956,7 +2032,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     }
     const points = peers.map((r) => {
       const band = SP_BANDS.findIndex(([lo, hi]) => r.sp >= lo && r.sp < hi);
-      return { x: r.nw, y: r.inc, color: `var(${colors[band]})`,
+      return { x: r.nw, y: r.inc, color: `var(${colors[band]})`, url: r.incomeSource ?? r.url,
         tip: [[fmtK(r.sp), "annual spending"], [fmtM(r.nw), "net worth"], [fmtK(r.inc), "annual income"]] };
     });
     const hull = model?.hull ?? [];
@@ -2099,10 +2175,6 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
         el("text", { x: 0, y: y - 2, class: "row-label" }, svg).textContent = r.name;
         el("text", { x: 0, y: y + 14, class: "tick" }, svg).textContent = `${r.nws.length} with NW · ${r.nAll} mentions`;
       } else el("text", { x: m.l, y: y - 26, class: "row-label" }, svg).textContent = `${r.name} (${r.nws.length})`;
-      r.nws.forEach((v) => el("circle", { cx: X(v), cy: y, r: 3.5, fill: s1, "fill-opacity": 0.35 }, svg));
-      el("line", { x1: X(r.p25), x2: X(r.p75), y1: y, y2: y, stroke: ink, "stroke-width": 3, "stroke-linecap": "round" }, svg);
-      el("rect", { x: X(r.med) - 6, y: y - 6, width: 12, height: 12, rx: 2, fill: ink, stroke: surf, "stroke-width": 2 }, svg);
-      el("text", { x: X(r.med), y: y - 11, "text-anchor": "middle", class: "val-label" }, svg).textContent = fmtM(r.med);
       const hit = el("rect", { x: m.l, y: y - rowH / 2, width: W - m.l - m.r, height: rowH, fill: "transparent", tabindex: 0 }, svg);
       const show = (e) => showTip(e, [[fmtM(r.med), "median net worth · " + r.name, ink],
         [null, `Middle half ${fmtM(r.p25)} – ${fmtM(r.p75)}; range ${fmtM(r.nws[0])} – ${fmtM(r.nws[r.nws.length - 1])}`],
@@ -2110,7 +2182,18 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       hit.addEventListener("pointermove", show); hit.addEventListener("pointerleave", hideTip);
       hit.addEventListener("focus", () => { const b = hit.getBoundingClientRect(); show({ clientX: b.left + b.width / 2, clientY: b.top }); });
       hit.addEventListener("blur", hideTip);
+      for (const report of r.reports) {
+        const details = [[fmtM(report.nw), "reported net worth · " + r.name], [null, "Open source on Reddit ↗"]];
+        const link = surveyDot(svg, { cx: X(report.nw), cy: y, r: 3.5, fill: s1, "fill-opacity": 0.35 }, report.url, details);
+        link?.addEventListener("pointermove", (event) => showTip(event, details));
+        link?.addEventListener("pointerleave", hideTip);
+      }
+      const summary = el("g", { "pointer-events": "none" }, svg);
+      el("line", { x1: X(r.p25), x2: X(r.p75), y1: y, y2: y, stroke: ink, "stroke-width": 3, "stroke-linecap": "round" }, summary);
+      el("rect", { x: X(r.med) - 6, y: y - 6, width: 12, height: 12, rx: 2, fill: ink, stroke: surf, "stroke-width": 2 }, summary);
+      el("text", { x: X(r.med), y: y - 11, "text-anchor": "middle", class: "val-label" }, summary).textContent = fmtM(r.med);
     });
+    enablePointNavigation(svg);
   }
 
   let profileBand = "$10–20M", current = null;
@@ -2320,7 +2403,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     const own = comparisonAxes(comparison.nw, comparison.sp) ? { x: comparison.nw, y: comparison.sp, text } : null;
     comparisonNote("chubby-comparison", text);
     const series = (rows, name, color) => rows.map((r) => ({
-      x: r.nw, y: r.sp, color,
+      x: r.nw, y: r.sp, color, url: r.url,
       tip: [[fmtM(r.nw), "net worth"], [fmtK(r.sp), "annual spending"], [null, name]],
     }));
     const fits = g ? [
@@ -2504,7 +2587,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     const marker = own ? { label: comparisonBand(comparison.age, AGE_BANDS), value: comparison.nw } : null;
     rangeBars("age-ranges", groups, rangeTicks(groups, marker, .5), dollarLabel, marker);
     const points = A.map((r) => ({
-      x: r.age, y: r.nw, color: `var(${AGE_INCOME_COLORS[ageIncomeBand(r.inc)]})`,
+      x: r.age, y: r.nw, color: `var(${AGE_INCOME_COLORS[ageIncomeBand(r.inc)]})`, url: r.url,
       tip: [[fmtM(r.nw), `net worth at age ${r.age}`],
         [null, [r.inc > 0 ? fmtK(r.inc) + " income" : "no income given", r.sp ? fmtK(r.sp) + "/yr spend" : null].filter(Boolean).join(" · ")],
         [null, [r.work, r.hh, r.date].filter(Boolean).join(" · ")]],
@@ -2599,7 +2682,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     ]) {
       const model = logFit(budgets, (r) => r[field], (r) => r.spend, 25);
       const points = budgets.map((r) => ({
-        x: r[field], y: r.spend,
+        x: r[field], y: r.spend, url: r.url,
         tip: [[fmtK(r.spend), "actual annual spending"], [fmtM(r.total), "total net worth"], [fmtM(r.investable), "investable assets"]],
       }));
       const own = comparisonAxes(ownAssets, comparison.sp)
@@ -2680,7 +2763,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
   }
 
   function assetsExhibit(recs) {
-    const rows = recs.filter((r) => r.assets).map((r) => r.assets);
+    const rows = recs.filter((r) => r.assets).map((r) => ({ ...r.assets, url: r.url }));
     const budgets = rows.filter((r) => r.spend);
     const balanceSample = householdSample(rows.length, "with both total and investable assets reported");
     const spendingSample = householdSample(budgets.length, "also reporting actual spending");
@@ -2732,7 +2815,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       : "";
     comparisonNote("asset-comparison", text);
     const points = rows.map((r) => ({
-      x: r.total, y: investableShare(r),
+      x: r.total, y: investableShare(r), url: r.url,
       tip: [[fmtM(r.total), "total net worth"], [fmtM(r.investable), "investable assets"], [pct(investableShare(r)), "investable share"]],
     }));
     pointPlot("asset-chart", points, {
@@ -2830,7 +2913,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     }
     comparisonNote(`${chart}-comparison`, text);
     const points = rows.map((r) => ({
-      x: r.total, y: valueOf(r),
+      x: r.total, y: valueOf(r), url: r.url,
       tip: [[dollarLabel(r.value), valueTitle.toLowerCase()], [dollarLabel(r.total), "total net worth"],
         [pct(propertyValueShare(r)), "value as a share of net worth"], ...(extraTip?.(r) ?? [])],
     }));
@@ -2982,9 +3065,10 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
         `Among ${fmtN(primaryPairs.length)} households that reported both values in the same source, the median was ${dollarLabel(primary)} for the primary home and ${dollarLabel(gross)} for all residential properties.`,
         householdSample(primaryPairs.length, "with both primary-home and total residential property values in the same source"));
     }
+    const highPairs = primaryPairs.filter((r) => r.realEstate.total >= 20);
     const pairedBands = [
       { label: "below $20M", rows: primaryPairs.filter((r) => r.realEstate.total < 20) },
-      { label: "at $20M and above", rows: primaryPairs.filter((r) => r.realEstate.total >= 20) },
+      { label: "at $20M and above", rows: highPairs },
     ].filter(({ rows }) => enough(rows));
     const wealthPairNote = document.getElementById("estate-wealth-pair");
     wealthPairNote.hidden = !pairedBands.length;
@@ -2994,6 +3078,11 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
         const gross = med(rows.map((r) => r.realEstate.value));
         return `For households ${label} (n = ${fmtN(rows.length)}), the medians were ${dollarLabel(primary)} for the primary home and ${dollarLabel(gross)} for all residential properties.`;
       });
+      if (enough(highPairs)) {
+        const highHomes = recs.filter((r) => r.primaryHome && housingTotalWealth(r) >= 20);
+        const multiple = highPairs.filter((r) => r.realEstate.properties >= 2);
+        comparisons.push(`Of ${fmtN(highHomes.length)} households at $20M and above with a primary-home value, ${fmtN(highPairs.length)} also had a comparable residential total. ${fmtN(multiple.length)} of those reported more than one property.`);
+      }
       statQuote("estate-wealth-pair", comparisons.join(" "),
         householdSample(primaryPairs.length, "with both residential values in the same source") +
         " Each band requires five households. The sample reflects the households that supplied both values.");
@@ -3022,7 +3111,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
   }
 
   function housingExhibits(recs, homes, homeFit) {
-    const reviewed = recs.flatMap((r) => r.realEstate ? [r.realEstate] : []);
+    const reviewed = recs.flatMap((r) => r.realEstate ? [{ ...r.realEstate, url: r.url }] : []);
     const properties = reviewed.filter((r) => r.value != null);
     const relative = propertyUnit === "share";
     const valueOf = relative ? propertyValueShare : (r) => r.value;
@@ -3180,7 +3269,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     hbars("spend-hist", S.spHist, comparisonBand(comparison.sp, SP_BANDS));
     scatter(S); bandTable(S); incomeTables(S); categories(S); luxRange(S); profiles(S); panel(); decomp(); chubby(S.both); ageExhibit(recs);
     assetsExhibit(recs);
-    const homes = recs.filter((r) => r.primaryHome).map((r) => r.primaryHome);
+    const homes = recs.filter((r) => r.primaryHome).map((r) => ({ ...r.primaryHome, url: r.url }));
     const homeFit = logFit(homes, (r) => r.total, (r) => r.value, 20);
     housingExhibits(recs, homes, homeFit);
     housingTenure(recs);
