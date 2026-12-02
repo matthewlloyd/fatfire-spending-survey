@@ -1,14 +1,14 @@
 {
   "screens": [
-    { "through": "2026-10-31", "histories": 326, "candidates": 33, "median_gap_years": 1.7 },
-    { "through": "2026-11-07", "histories": 327, "candidates": 34, "median_gap_years": 1.7 }
+    { "through": "2026-10-31", "histories": 325, "candidates": 32, "median_gap_years": 1.7 },
+    { "through": "2026-11-07", "histories": 326, "candidates": 33, "median_gap_years": 1.6 }
   ],
   "cases": [
     {
       "title": "The target kept moving",
       "available_on": "2026-09-04",
       "steps": [
-        { "label": "2020 · While working", "figure": "$2M → $2.5M → $3M", "detail": "The poster raised the target twice and was still working in their early 30s." },
+        { "label": "September 2020 · While working", "figure": "$3M invested", "detail": "Annual expenses of $70K were about 2.3% of the portfolio. The poster had raised their personal target twice and wanted a bigger buffer." },
         { "label": "2021 · Left work", "figure": "$4.5M net worth", "detail": "Took an indefinite sabbatical in the first quarter. By the November update, net worth was $5M and the decision felt more settled." },
         { "label": "2026 · Five-year update", "figure": "$16.5M net worth", "detail": "Reported $90K–$120K in annual spending and a portfolio heavily concentrated in one stock." }
       ],
@@ -45,7 +45,7 @@
       "title": "The second spouse left a few months later",
       "available_on": "2026-11-02",
       "steps": [
-        { "label": "April 2026 · Planning the exit", "figure": "$9M net worth", "detail": "The household reported $7.5M in liquid assets and a $220K annual budget." },
+        { "label": "April 2026 · Planning the exit", "figure": "$7.5M liquid", "detail": "The household's $220K annual budget was about 2.9% of liquid assets. Both spouses still worked." },
         { "label": "November 2026 · Both out of work", "figure": "$9.3M net worth", "detail": "The author stopped at 44, a few months after their spouse. The $250K annual budget was about 3.2% of the $7.8M in investments and cash." }
       ],
       "sources": [
@@ -63,6 +63,19 @@
       "sources": [
         { "label": "While working", "url": "https://www.reddit.com/r/fatFIRE/comments/ofknqn/comment/h4ixdwt/" },
         { "label": "After retiring", "url": "https://www.reddit.com/r/fatFIRE/comments/1irvgp0/comment/mdrkavw/" }
+      ]
+    },
+    {
+      "title": "The calendar mattered more than the target",
+      "available_on": "2023-04-24",
+      "steps": [
+        { "label": "1992 · Reached their target", "figure": "$4M liquid", "detail": "The author said they reached their own financial independence goal and kept working." },
+        { "label": "1998 · Left work", "figure": "$12M liquid", "detail": "They retired at 49, six years after meeting their goal. They timed the exit for when their youngest child was about to leave for college." }
+      ],
+      "sources": [
+        { "label": "Reported goal and date", "url": "https://www.reddit.com/r/fatFIRE/comments/12oz3ul/comment/jgnzuox/" },
+        { "label": "Timing of the exit", "url": "https://www.reddit.com/r/fatFIRE/comments/xb3lxg/comment/inzrvoy/" },
+        { "label": "Liquid balance at retirement", "url": "https://www.reddit.com/r/fatFIRE/comments/12xlgi3/comment/jhkhlvf/" }
       ]
     }
   ]

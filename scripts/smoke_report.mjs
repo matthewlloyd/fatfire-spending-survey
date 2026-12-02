@@ -139,6 +139,16 @@ function testPage() {
       .reduce((total, cell) => total + Number(cell.textContent), 0);
     verify(select('#estate-valued').textContent === number(propertyValues.length) && estateTableCount === propertyValues.length,
       'Gross property counts agree in the ledger, chart and value table');
+    const pairedProperties = matching.filter((r) => r.realEstate?.value >= r.primaryHome?.value);
+    const pairedWealthNote = select('#estate-wealth-pair');
+    const pairedBands = [
+      ['below $20M', pairedProperties.filter((r) => r.realEstate.total < 20).length],
+      ['at $20M and above', pairedProperties.filter((r) => r.realEstate.total >= 20).length],
+    ];
+    verify(pairedWealthNote.hidden === pairedBands.every(([, n]) => n < 5) &&
+      (pairedWealthNote.hidden || pairedBands.every(([label, n]) =>
+        n < 5 ? !pairedWealthNote.textContent.includes(label) : pairedWealthNote.textContent.includes(`${label} (n = ${n})`))),
+    'Paired property-value comparisons follow filters and suppress small wealth groups');
     const assetTableCount = [...document.querySelectorAll('#asset-table tbody th + td')]
       .reduce((total, cell) => total + Number(cell.textContent), 0);
     verify(assetTableCount === balances.length, 'Balance-sheet rows sum to the selected total');
@@ -424,7 +434,7 @@ function testPage() {
   verify(ageCount() === samples.age && ageDots() === samples.age, 'Show all restores the age plot');
 
   options('col').find((button) => button.dataset.v === 'VHCOL').click();
-  verify(count.textContent.startsWith('468 of 2,190') && charts.every((chart) => marker(chart)), 'Changing the peer group keeps the comparison');
+  verify(count.textContent.startsWith('468 of 2,189') && charts.every((chart) => marker(chart)), 'Changing the peer group keeps the comparison');
   const filteredHomeFit = select('#home-chart [data-regression-fit]')?.getAttribute('d');
   verify(filteredHomeFit && filteredHomeFit !== initialHomeFit, 'Changing filters updates the home regression');
   reset.click();

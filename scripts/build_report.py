@@ -13,7 +13,7 @@ from tempfile import NamedTemporaryFile
 ROOT = Path(__file__).resolve().parents[1]
 BASELINE = date(2026, 10, 31)
 FILENAMES = ("data", "panel", "decomp", "chubby")
-BASELINE_COUNTS = (2181, 1039, 274, 238, 619)
+BASELINE_COUNTS = (2180, 1037, 273, 238, 619)
 BASELINE_CHUBBY_TOTAL = 999
 CHUBBY_FIELDS = {"nw", "sp", "inc", "rel", "kids", "work"}
 COL_BANDS = {"LCOL", "MCOL", "HCOL", "VHCOL"}

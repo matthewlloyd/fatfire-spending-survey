@@ -11,6 +11,11 @@
       "total": 18.412,
       "value": 3.276
     },
+    "https://www.reddit.com/r/fatFIRE/comments/13hh1l9/comment/jk4yaza/": {
+      "properties": 2,
+      "secondHome": true,
+      "total": 37.906
+    },
     "https://www.reddit.com/r/fatFIRE/comments/14iirv9/": {
       "properties": 0,
       "total": 30.975
@@ -210,6 +215,10 @@
       "rentals": true,
       "total": 7.153
     },
+    "https://www.reddit.com/r/fatFIRE/comments/1fwov9h/": {
+      "properties": 1,
+      "total": 23.678
+    },
     "https://www.reddit.com/r/fatFIRE/comments/1g367bm/": {
       "properties": 3,
       "rentals": true,
@@ -265,6 +274,12 @@
       "total": 9.634,
       "value": 1.034
     },
+    "https://www.reddit.com/r/fatFIRE/comments/1ikemh3/": {
+      "properties": 2,
+      "secondHome": true,
+      "total": 26.047,
+      "value": 5.039
+    },
     "https://www.reddit.com/r/fatFIRE/comments/1io03vv/": {
       "properties": 2,
       "rentals": true,
@@ -301,6 +316,12 @@
     "https://www.reddit.com/r/fatFIRE/comments/1kdvjld/": {
       "properties": 0,
       "total": 7.686
+    },
+    "https://www.reddit.com/r/fatFIRE/comments/1kwopmb/": {
+      "mortgage": 0.0,
+      "properties": 2,
+      "secondHome": true,
+      "total": 21.522
     },
     "https://www.reddit.com/r/fatFIRE/comments/1lajfuy/": {
       "mortgage": 1.55,
@@ -434,6 +455,13 @@
       "secondHome": true,
       "total": 28.696
     },
+    "https://www.reddit.com/r/fatFIRE/comments/1pf6khs/": {
+      "properties": 4,
+      "rentals": true,
+      "secondHome": true,
+      "total": 13.323,
+      "value": 4.651
+    },
     "https://www.reddit.com/r/fatFIRE/comments/1pjrkql/": {
       "properties": 2,
       "secondHome": true,
@@ -540,7 +568,8 @@
       "mortgage": 0.0,
       "properties": 2,
       "secondHome": true,
-      "total": 36.0
+      "total": 36.0,
+      "value": 10.5
     },
     "https://www.reddit.com/r/fatFIRE/comments/1uaodcy/": {
       "mortgage": 0.0,
@@ -824,13 +853,20 @@
       "value": 7.921
     },
     "https://www.reddit.com/r/fatFIRE/comments/ph696w/": {
+      "mortgage": 0.749,
       "properties": 2,
       "rentals": true,
-      "total": 6.089
+      "total": 6.089,
+      "value": 1.351
     },
     "https://www.reddit.com/r/fatFIRE/comments/pv0ykv/": {
       "properties": 0,
       "total": 1.827
+    },
+    "https://www.reddit.com/r/fatFIRE/comments/pyqf2a/": {
+      "properties": 2,
+      "secondHome": true,
+      "total": 121.771
     },
     "https://www.reddit.com/r/fatFIRE/comments/qaluxj/": {
       "properties": 0,
