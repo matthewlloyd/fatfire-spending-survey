@@ -26,6 +26,8 @@ function testPage() {
   const fixedHomeCosts = homeCosts.textContent;
   const trajectories = select('#retirement-trajectories');
   const fixedTrajectories = trajectories.textContent;
+  const retiredSpending = select('#spending-headroom [data-stat-fixed]');
+  const fixedRetiredSpending = retiredSpending.textContent;
   const quotedBadge = summaryFinding.querySelector('.stat-badge');
   verify(quotedBadge?.getAttribute('aria-label') === 'Fixed figures' && scopeDetail(quotedBadge).includes('original survey'),
     'Written findings are labeled as original figures');
@@ -91,7 +93,7 @@ function testPage() {
     verify(ledgerBadge('k-wr').getAttribute('aria-label') === 'Follows filters' &&
       scopeDetail(ledgerBadge('k-wr')).includes(`${number(matching.filter(paired).length)} household`) &&
       summaryFinding.textContent === originalFinding && homeCosts.textContent === fixedHomeCosts &&
-      trajectories.textContent === fixedTrajectories,
+      trajectories.textContent === fixedTrajectories && retiredSpending.textContent === fixedRetiredSpending,
       'Live sample details change with filters while fixed findings and sourced examples stay stable');
     verify(!/NaN|Infinity/.test(select('#c-fit').textContent), 'Invalid comparison estimate');
     verify(select('#asset-n').textContent === number(balances.length), 'Filtered balance-sheet total');
@@ -108,6 +110,21 @@ function testPage() {
       (workers.length < 5 || select('#growth-spending-result').textContent.includes(
         `In ${number(workers.filter((row) => row.g > row.s).length)} of ${number(workers.length)} working-household intervals`)),
     'Observed gains over spending use the selected working-household intervals');
+    const headroomBudgets = matching.flatMap((r) => {
+      if (r.plan) return [];
+      if (r.assets?.spend) return [[r.assets.investable, r.assets.spend]];
+      return r.liq && r.nw > 0 && r.sp > 0 ? [[r.nw, r.sp]] : [];
+    });
+    const headroomLarge = headroomBudgets.filter(([balance]) => balance >= 10);
+    const headroomRows = [...document.querySelectorAll('#spending-headroom-table tbody tr')];
+    verify(headroomRows.length === 3 && headroomRows.every((row) => {
+      const rate = parseFloat(row.cells[0].textContent);
+      return [headroomBudgets, headroomLarge].every((group, i) => {
+        const below = group.filter(([balance, spend]) => spend < 10 * rate * balance).length;
+        return row.cells[i + 2].firstChild.textContent === (group.length ? `${number(below)} of ${number(group.length)}` : '–');
+      });
+    }) && select('#spending-headroom-median').hidden === (headroomLarge.length < 5),
+    'Spending headroom includes actual liquid-net-worth reports, counts strict headroom, and follows household filters');
     for (const chart of ['#asset-spending-total', '#asset-spending-investable']) {
       verify(document.querySelectorAll(chart + ' [data-survey-point]').length === budgets.length, 'Both spending plots use the matched budgets');
       if (budgets.length < 25) verify(!select(chart + ' [data-regression-fit]'), 'Small matched-budget fits are suppressed');

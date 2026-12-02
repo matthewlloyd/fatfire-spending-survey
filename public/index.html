@@ -107,6 +107,7 @@ header.mast { padding-top: 48px; display: grid; gap: 20px; border-bottom: 2px so
 }
 h2[id], #report-contents, section[id] { scroll-margin-top: 16px; }
 #home-running-costs, #portfolio-break-even, #retirement-trajectories, #returning-to-work { scroll-margin-top: 88px; }
+#spending-headroom { scroll-margin-top: 88px; }
 
 /* summary ledger */
 .ledger { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); border-top: 1px solid var(--rule); }
@@ -220,8 +221,8 @@ thead th small { display: block; text-transform: none; letter-spacing: 0; color:
 #lux-table tbody th { font-family: var(--font-body); font-weight: 500; white-space: normal; min-width: 180px; }
 #tenure-bars { display: grid; gap: 8px; }
 #tenure-bars [data-tenure="unknown"] .seg-label { color: var(--ink); }
-#break-even-table th.num { white-space: normal; }
-#break-even-table td small { display: block; color: var(--muted); }
+:is(#break-even-table, #spending-headroom-table) th.num { white-space: normal; }
+:is(#break-even-table, #spending-headroom-table) td small { display: block; color: var(--muted); }
 #home-running-cost-table tbody small { display: block; font-family: var(--font-body); font-weight: 400; color: var(--muted); }
 #home-running-cost-table th { position: static; z-index: auto; background: transparent; }
 #home-running-cost-table .cost-group th { background: var(--row-hover); font-family: var(--font-body); white-space: normal; }
@@ -232,6 +233,9 @@ thead th small { display: block; text-transform: none; letter-spacing: 0; color:
 @media (max-width: 560px) {
   #break-even-table :is(th, td) { padding-inline: 6px; }
   #break-even-table tbody th { min-width: 4rem; }
+  #spending-headroom-table :is(th, td) { padding-inline: 6px; }
+  #spending-headroom-table tbody th { min-width: 0; }
+  #spending-headroom-table td.num { white-space: normal; }
   #home-running-cost-table :is(th, td) { padding-inline: 6px; }
   #home-running-cost-table tbody th { min-width: 0; }
   #home-running-cost-table thead th:first-child { width: 23%; }
@@ -1118,6 +1122,24 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       </div>
       <p class="small muted">These scenarios show one-year break-even rates. Retirement sustainability depends on how long withdrawals last, how spending changes and the order of investment returns. <a href="https://corporate.vanguard.com/content/dam/corp/research/pdf/vanguard_principles_retirement_income.pdf#page=10">How early losses affect retirement withdrawals</a>.</p>
       <p class="small"><a href="#retirement-trajectories">See when people actually stopped working</a>.</p>
+    </div>
+    <div class="exhibit" id="spending-headroom" aria-labelledby="spending-headroom-title" tabindex="-1">
+      <div class="exhibit-cap"><h3 id="spending-headroom-title">How much more could people spend?</h3></div>
+      <p class="small muted">The table counts households spending below illustrative first-year withdrawals. It pairs actual spending with a reported liquid or investable balance and compares it with the gross draw from that portfolio alone.</p>
+      <div class="table-wrap">
+        <table id="spending-headroom-table" aria-label="Households spending below illustrative portfolio withdrawals">
+          <thead><tr>
+            <th scope="col">Rate</th>
+            <th scope="col" class="num">Annual draw<small>per $10M invested</small></th>
+            <th scope="col" class="num">All matched<span data-stat-live="spending-headroom-all"></span></th>
+            <th scope="col" class="num">$10M+ invested<span data-stat-live="spending-headroom-large"></span></th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="small" id="spending-headroom-median" hidden></p>
+      <p class="small muted" data-stat-fixed="A separate review of archived posts with explicit retirement, actual spending, and a liquid or investable balance. Source links and amounts are in the report repository.">In a separate review of 12 retired households, 8 spent below the 3.3% benchmark and 4 had room for at least 25% more under that assumption. The small group leaves the frequency of underspending among retirees unknown. Morningstar's 3.3% estimate assumes 40 years of fixed inflation-adjusted withdrawals and 90% modeled success. <a href="https://www.morningstar.com/content/cs-assets/v3/assets/blt9415ea4cc4157833/bltb73b87c5d0c70ead/The_State_of_Retirement_Income_2025.pdf#page=9">Withdrawal research</a>.</p>
+      <p class="small muted">Spending less can preserve a safety margin or a bequest. Some people are already happy with their budget, while others say saving habits make purchases they want feel hard to justify. <a href="https://www.richmondfed.org/publications/research/working_papers/2021/wp_21-09">Retirement saving research</a> · <a href="https://www.reddit.com/r/fatFIRE/comments/1x59463/">Satisfied at $300K a year</a> · <a href="https://www.reddit.com/r/fatFIRE/comments/1h8fd9u/">Spending guilt</a>.</p>
     </div>
     <div class="exhibit">
       <div class="exhibit-cap" data-stat-live="asset-components"><span class="eyebrow">What makes up the gap?</span><span class="small muted">Among households that gave a value for each asset</span></div>
@@ -2617,6 +2639,38 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     }
   }
 
+  function spendingHeadroom(recs) {
+    const budgets = recs.flatMap((r) => {
+      if (r.plan) return [];
+      if (r.assets?.spend > 0) return [r.assets];
+      return r.liq && r.nw > 0 && r.sp > 0 ? [{ investable: r.nw, spend: r.sp }] : [];
+    });
+    const large = budgets.filter((r) => r.investable >= 10);
+    statSample("spending-headroom-all", householdSample(budgets.length, "with actual spending and an investable or liquid balance"));
+    const largeSample = householdSample(large.length, "with actual spending and at least $10M invested");
+    statSample("spending-headroom-large", largeSample);
+    const table = document.querySelector("#spending-headroom-table tbody");
+    table.replaceChildren();
+    for (const rate of [2.5, 3.3, 4]) {
+      const tr = h("tr", null, null, table);
+      h("th", null, `${rate}%`, tr).scope = "row";
+      h("td", "num", fmtK(100 * rate), tr);
+      for (const cohort of [budgets, large]) {
+        const below = cohort.filter((r) => r.spend < 10 * rate * r.investable).length;
+        const n = cohort.length;
+        const cell = h("td", "num", n ? `${fmtN(below)} of ${fmtN(n)}` : "–", tr);
+        if (n >= MIN_ASSET_GROUP) h("small", null, pct(100 * below / n, 0), cell);
+      }
+    }
+    const note = document.getElementById("spending-headroom-median");
+    note.hidden = large.length < MIN_ASSET_GROUP;
+    if (!note.hidden) {
+      const gap = med(large.map((r) => 33 * r.investable - r.spend));
+      const difference = gap === 0 ? "matched" : `was ${fmtK(Math.abs(gap))} ${gap > 0 ? "above" : "below"}`;
+      statQuote("spending-headroom-median", `Among households with $10M+ invested, the 3.3% draw ${difference} reported spending at the median.`, largeSample);
+    }
+  }
+
   function assetsExhibit(recs) {
     const rows = recs.filter((r) => r.assets).map((r) => r.assets);
     const budgets = rows.filter((r) => r.spend);
@@ -2699,6 +2753,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
 
     assetSpendingPlots(budgets);
     portfolioBreakEven(budgets);
+    spendingHeadroom(recs);
 
     const components = document.querySelector("#asset-components tbody");
     components.replaceChildren();

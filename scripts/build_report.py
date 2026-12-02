@@ -226,6 +226,25 @@ def retirement_trajectories(through):
     return html.escape(coverage), "\n".join(cases)
 
 
+def retired_spending_check(records):
+    reviewed = read_json(ROOT / "data" / "retired_spending_check.json")
+    eligible = {r["url"] for r in records if r["work"] == "retired" and r["sp"] and not r.get("plan")}
+    sources = {r["url"] for r in reviewed}
+    if len(sources) != len(reviewed) or not sources <= eligible:
+        raise ValueError("The retired spending check requires distinct sources with actual spending.")
+    amounts = [(r["investable"], r["annual_spending"]) for r in reviewed]
+    if any(type(value) is not int or value <= 0 for row in amounts for value in row):
+        raise ValueError("Invalid balance or spending in the retired spending check.")
+    # Compare at 3.3% using whole dollars from the source. Inflation cancels in each ratio.
+    below = sum(33 * balance > 1000 * spending for balance, spending in amounts)
+    quarter_more = sum(33 * balance >= 1250 * spending for balance, spending in amounts)
+    return (
+        f"In a separate review of {len(amounts)} retired households, {below} spent below the 3.3% benchmark "
+        f"and {quarter_more} had room for at least 25% more under that assumption. "
+        "The small group leaves the frequency of underspending among retirees unknown."
+    )
+
+
 def load_inputs(through=None):
     root = ROOT / "data"
     original = root / BASELINE.isoformat()
@@ -333,6 +352,7 @@ def render(through):
         "HOME_RUNNING_COST_ROWS": home_running_cost_rows(end),
         "RETIREMENT_COVERAGE": retirement_coverage,
         "RETIREMENT_CASES": retirement_cases,
+        "RETIRED_SPENDING_CHECK": retired_spending_check(records),
         "REPORT_MONTH": "November 2026" if end == BASELINE else end.strftime("%B %Y"),
         "REPORT_END": readable(end),
     }
