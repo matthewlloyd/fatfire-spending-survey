@@ -13,7 +13,8 @@ The page covers:
 - how net worth and income vary with age, and how posters compare with the *Millionaire Next Door* benchmark;
 - how much of reported net worth is investable and how total and investable wealth predict spending on the same household budgets;
 - how reported primary-home market values and documented ownership and renting vary by total net worth;
-- what households disclose about additional homes, residential rentals, and total residential property value and mortgage debt.
+- what households disclose about additional homes, residential rentals, and total residential property value and mortgage debt;
+- how spending varies at $20M–$50M and $50M+, with first-person accounts and a U.S. comparison.
 
 Charts, tables and summary figures can be filtered by household, kids, work status, cost of living and archived r/fatFIRE moderator verification. The sticky filter bar identifies the filled dot for figures that follow filters and the hollow dot for fixed figures. Hover, focus or tap a dot for sample or source details. The verification filter uses explicit evidence on source posts and comments. Spending and other survey figures are self-reported.
 
@@ -26,6 +27,8 @@ The income exhibit shows fitted spending contours over net worth and income, wit
 `data/income_followup.json` stores separately reviewed household income disclosures in 2026 dollars, using the date when both reports were available. The income plots link to the supplemental source when it differs from the survey record.
 
 **The same people, years apart** plots observed net-worth growth, which includes saving. A separate chart and table use consecutive reports to split that change into estimated net cash flow and remaining growth. The remaining change can include portfolio returns, home and business valuations, and unrecorded cash flows.
+
+**How households worth $20M and up spend** includes $5M–$20M comparison bands. Its views follow the report filters and can exclude flagged plans and liquid-only balances. The source audit, firsthand accounts and weighted 2025 Survey of Consumer Finances comparison are fixed.
 
 **Escape velocity** uses actual annual spending divided by investable assets to compare the break-even real return across households. The rate scenarios and personal asset targets show the one-year arithmetic. The repeat-poster exhibit shows how often the remaining change in net worth exceeded spending across reporting intervals for working households.
 

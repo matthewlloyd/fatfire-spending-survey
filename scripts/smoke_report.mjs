@@ -36,6 +36,12 @@ function testPage() {
   const fixedTrajectories = trajectories.textContent;
   const retiredSpending = select('#spending-headroom [data-stat-fixed]');
   const fixedRetiredSpending = retiredSpending.textContent;
+  const ultra = select('#h-ultra-spending');
+  const ultraSample = () => ultra.querySelector('[data-chart-sample]');
+  const ultraTable = select('#ultra-spending-table');
+  const ultraRows = () => [...ultraTable.tBodies[0].rows];
+  const ultraBenchmark = select('#ultra-scf-table').closest('.exhibit');
+  const fixedUltraBenchmark = ultraBenchmark.textContent;
   const quotedBadge = summaryFinding.querySelector('.stat-badge');
   verify(quotedBadge?.getAttribute('aria-label') === 'Fixed figures' && scopeDetail(quotedBadge).includes('original survey'),
     'Written findings are labeled as original figures');
@@ -65,6 +71,11 @@ function testPage() {
   };
   checkHeadline();
   verify(select('#scatter svg') && select('#panel-chart svg'), 'Default charts');
+  verify(select('#ultra-spending-ranges .asset-iqr') && ultraBenchmark.querySelector('[data-stat-kind="fixed"]') &&
+    ultra.querySelector('#ultra-stories tbody a[href^="https://www.bogleheads.org/"]') &&
+    ultraRows().slice(-2).map((row) => [...row.cells].slice(1, 5).map((cell) => cell.textContent).join('|')).join(';') ===
+    '99 of 154|$400K|$269K–$589K|25;9 of 22|$677K|$447K–$812K|6',
+    'High-net-worth spending shows the original upper bands, benchmark and sourced stories');
   const growthRows = () => [...document.querySelectorAll('#decomp-table tbody tr')];
   const contributionRows = () => [...document.querySelectorAll('#growth-source-chart .growth-source-track')];
   const growthColumns = (label) => [...growthRows().find((row) => row.cells[0].textContent === label).cells]
@@ -109,6 +120,9 @@ function testPage() {
     verify(count.textContent.startsWith(expected), 'Filtered household total');
     verify(pairedCount.textContent.startsWith(`${number(matching.filter(paired).length)} selected households give net worth and spend`),
       'Filtered paired total');
+    const highWealth = matching.filter((r) => r.nw >= 5);
+    verify(ultraSample().textContent === `${number(highWealth.filter((r) => r.sp > 0).length)} of ${number(highWealth.length)} report spending` &&
+      ultraBenchmark.textContent === fixedUltraBenchmark, 'High-net-worth sample follows filters and its national benchmark stays fixed');
     verify(select('#tenure-coverage').textContent ===
       `${number(matching.length - tenureCounts[3])} of ${number(matching.length)} with tenure reported`, 'Filtered tenure coverage');
     const tableTenure = [...document.querySelectorAll('#tenure-table tbody tr')].filter((row) => row.cells.length === 6)
@@ -262,6 +276,7 @@ function testPage() {
     assets: records.filter((r) => r.assets).length,
     home: records.filter((r) => r.primaryHome).length,
     estate: records.filter((r) => r.realEstate?.value != null).length,
+    'ultra-spending': records.filter((r) => r.nw >= 5 && r.sp > 0).length,
   };
   const expectedFits = { spending: 1, income: 1, chubby: 2, age: 1, home: 1 };
   const sourceUrls = new Set(records.flatMap(({ url, incomeSource }) => incomeSource ? [url, incomeSource] : [url]));
@@ -281,7 +296,8 @@ function testPage() {
       verify(group.querySelector('.chart-view-meta [data-stat-kind="live"]'), `${name} labels the filtering scope of its views`);
       if (mode === "points") {
         verify(pane.querySelectorAll('[data-survey-point]').length === n, `${name} plots every eligible observation`);
-        verifyPointSources(pane, name === 'growth' ? 0 : name === 'chubby' ? samples.spending : n);
+        const sourceCount = { growth: 0, chubby: samples.spending, 'ultra-spending': n - 4 }[name] ?? n;
+        verifyPointSources(pane, sourceCount);
         const fits = [...pane.querySelectorAll('[data-regression-fit]')];
         verify(fits.length === (expectedFits[name] ?? 0), `${name} shows the report's fitted relationships`);
         verify(fits.every((line) => line.getTotalLength() > 0 && !/NaN|Infinity/.test(line.getAttribute('d'))),
@@ -294,6 +310,13 @@ function testPage() {
     }
     pickView(name, group.dataset.defaultView);
   }
+  const ultraScreen = select('#ultra-reported-only');
+  ultraScreen.click();
+  const screenedTop = ultraRows().at(-1);
+  verify(screenedTop.cells[1].textContent.startsWith('7 of ') && screenedTop.cells[2].textContent === '$638K' &&
+    scopeDetail(ultra.querySelector('.chart-view-meta .stat-badge')).includes('liquid-only wealth are excluded'),
+    'The high-net-worth screen excludes flagged plans and liquid-only wealth across views');
+  ultraScreen.click();
   verifyPointSources(select('#spending-map'), samples.income);
   const mapLinks = [...select('#spending-map').querySelectorAll('[data-point-source]')];
   verify(records.filter((r) => paired(r) && r.inc > 0).every((r, i) =>
@@ -417,7 +440,7 @@ function testPage() {
   const saved = JSON.parse(decodeURIComponent(sessionStorage.getItem('ff-comparison')));
   verify(saved.nw === 14_000_000 && saved.age === 47 && saved.investable === 10_000_000,
     'The locally opened report saves the accepted amounts in tab storage');
-  verify(select('#compare-links').childElementCount === 8 && select('#compare-links [href="#portfolio-break-even"]'),
+  verify(select('#compare-links').childElementCount === 9 && select('#compare-links [href="#portfolio-break-even"]'),
     'Links target the available comparisons');
   verify(select('#break-even-comparison').textContent.includes('2.50% real return') &&
     select('#break-even-table .you-badge')?.closest('th').textContent.startsWith('3%') &&
@@ -447,6 +470,8 @@ function testPage() {
     'The peer comparisons are grouped under the wealth-only heading');
   const nearbyHomes = homePairs.filter((r) => r.total >= 14 / 1.5 && r.total <= 14 * 1.5);
   verify(lookupValues()[1]['Nearby peers'] === number(nearbyHomes.length), 'The lookup counts only nearby households');
+  verify(marker('ultra-spending-ranges') && tableMarker('ultra-spending-table') && select('#compare-links a[href="#h-ultra-spending"]'),
+    'Personal figures appear in the high-net-worth band and table and link to the exhibit');
 
   const comparisonBands = {
     'band-table': '$10–20M', 'income-table': '$600K–1.2M', 'status-table': '$10–20M',
@@ -604,19 +629,19 @@ function testPage() {
     getComputedStyle(toolbar).position === 'sticky' && !toolbar.querySelector('.contents-link'),
     'The sticky filter bar contains the match count and filter controls');
   const exhibitHeadings = [...document.querySelectorAll('.report-exhibit > .exhibit-heading')];
-  verify(exhibitHeadings.length === 13, 'Every exhibit uses its own sticky heading');
+  verify(exhibitHeadings.length === 14, 'Every exhibit uses its own sticky heading');
   const numberedEntries = [...document.querySelectorAll('#report-contents a')].filter((link) => /^\d+$/.test(link.querySelector('.tn').textContent));
   verify(numberedEntries.length === exhibitHeadings.length && numberedEntries.every((link, index) =>
     link.hash === '#' + exhibitHeadings[index].parentElement.id &&
     Number(link.querySelector('.tn').textContent) === index + 1 &&
     exhibitHeadings[index].querySelector('.eyebrow').textContent === 'Exhibit ' + (index + 1)),
     'The contents and sticky exhibit numbers are consecutive and match the report order');
-  verify(numberedEntries.slice(-4).map((link) => link.hash).join('|') ===
-    '#h-primary-home|#housing-tenure|#h-real-estate|#h-investable', 'The housing exhibits precede investable assets');
+  verify(numberedEntries.slice(-5).map((link) => link.hash).join('|') ===
+    '#h-primary-home|#housing-tenure|#h-real-estate|#h-investable|#h-ultra-spending', 'The high-net-worth exhibit follows housing and investable assets');
   const sectionLinks = [...document.querySelectorAll('section > .exhibit-heading > .contents-link')];
-  verify(sectionLinks.length === 15 && sectionLinks.every((link) => link.hash === '#report-contents'),
+  verify(sectionLinks.length === 16 && sectionLinks.every((link) => link.hash === '#report-contents'),
     'Contents is available in every exhibit, Summary and Method');
-  for (const id of ['#h-age', '#h-primary-home', '#housing-tenure', '#h-real-estate', '#h-investable']) {
+  for (const id of ['#h-age', '#h-primary-home', '#housing-tenure', '#h-real-estate', '#h-investable', '#h-ultra-spending']) {
     const section = select(id);
     const heading = section.querySelector('.exhibit-heading');
     window.scrollTo(0, section.getBoundingClientRect().top + window.scrollY + 48);
@@ -626,7 +651,7 @@ function testPage() {
       'The exhibit’s own number, title and Contents link sit under the sticky toolbar');
   }
   select('#h-method').scrollIntoView();
-  verify(select('#h-investable .exhibit-heading').getBoundingClientRect().bottom <
+  verify(select('#h-ultra-spending .exhibit-heading').getBoundingClientRect().bottom <
     toolbar.getBoundingClientRect().bottom, 'The last sticky heading leaves with its exhibit');
 }
 
@@ -649,7 +674,7 @@ try {
   assert.equal(result.status, 0, result.stderr.slice(-2000));
   const outcome = result.stdout.match(/<body[^>]+data-smoke="([^"]+)"/)?.[1];
   assert.equal(outcome, 'passed', 'The page or a filter did not render as expected.');
-  console.log('Report rendered. All 270 filter combinations, eight exhibit view switches, regression fits, household comparisons, and sticky header checks passed.');
+  console.log('Report rendered. All 270 filter combinations, nine exhibit view switches, regression fits, household comparisons, and sticky header checks passed.');
 } finally {
   rmSync(working, { recursive: true, force: true });
 }
