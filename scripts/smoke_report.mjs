@@ -42,6 +42,10 @@ function testPage() {
   const ultraRows = () => [...ultraTable.tBodies[0].rows];
   const ultraBenchmark = select('#ultra-scf-table').closest('.exhibit');
   const fixedUltraBenchmark = ultraBenchmark.textContent;
+  const highestSpending = select('#highest-spending');
+  const highestRows = () => [...select('#highest-spending-counts tbody').rows];
+  const highestCases = select('#highest-spending-cases');
+  const fixedHighestCases = highestCases.textContent;
   const quotedBadge = summaryFinding.querySelector('.stat-badge');
   verify(quotedBadge?.getAttribute('aria-label') === 'Fixed figures' && scopeDetail(quotedBadge).includes('original survey'),
     'Written findings are labeled as original figures');
@@ -71,6 +75,10 @@ function testPage() {
   };
   checkHeadline();
   verify(select('#scatter svg') && select('#panel-chart svg'), 'Default charts');
+  verify(highestSpending.closest('#h-cats') && select('#h-ultra-spending a[href="#highest-spending"]') &&
+    highestRows().map((row) => [row.cells[1].textContent, row.cells[2].textContent].join('/')).join('|') === '114/94|27/22|10/9' &&
+    highestCases.tBodies[0].rows.length === 5 && [...highestCases.tBodies[0].rows].every((row) => row.querySelector('a[href^="https://www.reddit.com/"]')),
+    'The highest spenders section includes the spending thresholds and firsthand examples');
   verify(select('#ultra-spending-ranges .asset-iqr') && ultraBenchmark.querySelector('[data-stat-kind="fixed"]') &&
     ultra.querySelector('#ultra-stories tbody a[href^="https://www.bogleheads.org/"]') &&
     ultraRows().slice(-2).map((row) => [...row.cells].slice(1, 5).map((cell) => cell.textContent).join('|')).join(';') ===
@@ -120,6 +128,11 @@ function testPage() {
     verify(count.textContent.startsWith(expected), 'Filtered household total');
     verify(pairedCount.textContent.startsWith(`${number(matching.filter(paired).length)} selected households give net worth and spend`),
       'Filtered paired total');
+    verify(highestRows().every((row, index) => {
+      const spenders = matching.filter((r) => r.sp >= [500, 750, 1000][index]);
+      return row.cells[1].textContent === number(spenders.length) &&
+        row.cells[2].textContent === number(spenders.filter((r) => !r.plan).length);
+    }) && highestCases.textContent === fixedHighestCases, 'High spending counts follow filters and the examples stay fixed');
     const highWealth = matching.filter((r) => r.nw >= 5);
     verify(ultraSample().textContent === `${number(highWealth.filter((r) => r.sp > 0).length)} of ${number(highWealth.length)} report spending` &&
       ultraBenchmark.textContent === fixedUltraBenchmark, 'High-net-worth sample follows filters and its national benchmark stays fixed');
@@ -612,6 +625,8 @@ function testPage() {
   form.requestSubmit();
   verify(!ownContour() && select('#spending-map-fit').textContent.includes('outside the fitted contours'),
     'The chart describes an entered spending level beyond the observed combinations');
+  verify(tableMarker('highest-spending-counts')?.closest('th').textContent.startsWith('$1M') &&
+    select('#compare-links a[href="#highest-spending"]'), 'Personal spending marks the highest threshold reached and links to it');
   clear.click();
   verify(!ownContour() && !select('#spending-map-legend').textContent.includes('Your actual spend'), 'Clearing figures removes the personal contour and legend');
 

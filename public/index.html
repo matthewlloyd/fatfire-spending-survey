@@ -108,7 +108,7 @@ header.mast { padding-top: 48px; display: grid; gap: 20px; border-bottom: 2px so
 h2[id], #report-contents, section[id] { scroll-margin-top: 16px; }
 #home-running-costs, #portfolio-break-even, #retirement-trajectories, #returning-to-work { scroll-margin-top: 88px; }
 #spending-headroom, #rotating-between-homes { scroll-margin-top: 88px; }
-#escape-velocity-thresholds, #big-ticket-spending, #us-population-benchmark { scroll-margin-top: 88px; }
+#escape-velocity-thresholds, #big-ticket-spending, #us-population-benchmark, #highest-spending { scroll-margin-top: 88px; }
 
 /* summary ledger */
 .ledger { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); border-top: 1px solid var(--rule); }
@@ -136,7 +136,7 @@ section > .exhibit-heading {
 .exhibit-cap { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: baseline; }
 .exhibit-cap .eyebrow { color: var(--ink-2); }
 .retirement-case { display: grid; gap: 8px; padding-block: 14px 2px; border-top: 1px solid var(--rule); }
-:is(#retirement-trajectories, #portfolio-break-even) h4 { margin: 0; font-family: var(--font-display); font-size: var(--step-0); }
+:is(#retirement-trajectories, #portfolio-break-even, #highest-spending) h4 { margin: 0; font-family: var(--font-display); font-size: var(--step-0); }
 .retirement-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 10px 16px; }
 .retirement-steps li { display: grid; align-content: start; gap: 3px; padding-inline-start: 10px; border-inline-start: 2px solid var(--rule); }
 .retirement-rules { display: grid; gap: 8px; margin: 0; padding-inline-start: 1.2rem; max-width: 72ch; }
@@ -234,6 +234,7 @@ thead th small { display: block; text-transform: none; letter-spacing: 0; color:
 #us-population-table small { font-weight: 400; }
 #ultra-spending-table th, #ultra-scf-table th { white-space: normal; }
 #ultra-stories tbody th { min-width: 7rem; white-space: normal; }
+#highest-spending-counts th, #highest-spending-cases tbody th { white-space: normal; }
 .ultra-screen { display: inline-flex; gap: 6px; align-items: baseline; width: fit-content; }
 .ultra-screen input { accent-color: var(--accent); margin: 0; }
 #home-running-cost-table tbody small { display: block; font-family: var(--font-body); font-weight: 400; color: var(--muted); }
@@ -258,6 +259,8 @@ thead th small { display: block; text-transform: none; letter-spacing: 0; color:
   #home-rotation-table tbody th { min-width: 0; }
   :is(#escape-velocity-table, #big-ticket-table) :is(th, td) { padding-inline: 6px; }
   :is(#escape-velocity-table, #big-ticket-table) tbody th { min-width: 0; }
+  #highest-spending-counts :is(th, td) { padding-inline: 6px; }
+  #highest-spending-counts tbody th { min-width: 0; }
   #home-running-cost-table thead th:first-child { width: 23%; }
   #home-running-cost-table thead th:nth-child(2) { width: 24%; }
 }
@@ -734,6 +737,35 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     <div class="exhibit">
       <div class="exhibit-cap"><span class="eyebrow">Typical dollar amounts, among people who list the category</span><span class="small muted" data-stat-live="n-priced">Median $/yr (count) · <span id="n-priced">–</span> households</span></div>
       <div class="table-wrap"><table id="cat-amounts"></table></div>
+    </div>
+
+    <div class="exhibit" id="highest-spending" aria-labelledby="highest-spending-title" tabindex="-1">
+      <div class="exhibit-cap"><h3 id="highest-spending-title">The highest-spending households</h3><span class="small muted" data-stat-live="highest-spending"><span id="highest-spending-sample">–</span> with spending reported</span></div>
+      <p class="small">The counts include r/fatFIRE households that gave no net worth or income. They use 2026 dollars, and households can appear in multiple rows.</p>
+      <div class="table-wrap">
+        <table id="highest-spending-counts" aria-label="Households at or above high spending thresholds">
+          <thead><tr><th scope="col">Annual spending<small>at least</small></th><th scope="col" class="num">All reports</th><th scope="col" class="num">Excluding plans</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="small muted" id="highest-spending-coverage"></p>
+      <p class="small muted" data-stat-fixed="Source review of the November 27 snapshot. The largest archived entry is included in the survey counts when it matches the filters.">The largest archived budget was $3.09M in 2026 dollars, with more than half going to trips and charters. The original comment is unavailable on Reddit. The r/ChubbyFIRE comparison sample topped out at $433K.</p>
+
+      <h4>What the biggest budgets paid for</h4>
+      <p class="small muted" data-stat-fixed="Selected publicly readable firsthand accounts, with dollar amounts as reported.">Private flying dominated the largest publicly readable spending claim. Other households spent heavily on homes, staff, and children. The examples use amounts as originally reported.</p>
+      <div class="table-wrap">
+        <table id="highest-spending-cases" aria-label="Firsthand accounts of high household spending">
+          <thead><tr><th scope="col">Reported spending</th><th scope="col">Where it went</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">$1.5M a year</th><td>Mostly travel, with private flights nearly every month. The household had recently cut most of its staff. In a separate post, it reported spending $4K–$5K a month on wine outside restaurants. <a href="https://www.reddit.com/r/fatFIRE/comments/rwidbi/comment/hre1pf9/">Travel and staff</a> · <a href="https://www.reddit.com/r/fatFIRE/comments/tg0ksb/comment/i13lhzl/">Wine</a>.</td></tr>
+            <tr><th scope="row">About $1M a year</th><td>Multiple homes, private school for four children, nannies, a house manager, property upkeep, and travel. <a href="https://www.reddit.com/r/fatFIRE/comments/1xi0tjh/comment/19rt4m0fzo0te/">Household expenses</a>.</td></tr>
+            <tr><th scope="row">About $1M a year</th><td>Another household paid to free up time. Its staff included a house manager and people who handled errands, events, travel planning, and trades. It gave a total budget that included staff. <a href="https://www.reddit.com/r/fatFIRE/comments/1p6c03z/comment/nqqc5zz/">Hiring help</a>.</td></tr>
+            <tr><th scope="row">$920K a year</th><td>$356K for childcare, school, and children’s activities, including riding. Travel cost $130K, and housing cost $104K on a home bought in cash. <a href="https://www.reddit.com/r/fatFIRE/comments/1s5kspn/">Itemized budget</a>.</td></tr>
+            <tr><th scope="row">$660K a year</th><td>A family of five spent $200K on travel and $200K on tuition and extracurriculars. Property taxes, insurance, utilities, and maintenance cost $80K. <a href="https://www.reddit.com/r/fatFIRE/comments/1xi0tjh/comment/19ruk7qxoucyt/">Family budget</a>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small" data-stat-fixed="Two publicly readable retirement accounts. The dollar amounts are as reported.">Annual outlays can include unusually large bills. One retiree reported about $1M a year including $250K in taxes, largely from Roth conversions. Another reported going from $400K to over $1M early in retirement while building a vacation home and spending more on travel, hobbies, and cars. <a href="https://www.reddit.com/r/fatFIRE/comments/1vwvmwu/comment/p5nmrbh/">Taxes and conversions</a> · <a href="https://www.reddit.com/r/fatFIRE/comments/tkn5h8/comment/i1tlajk/">Early-retirement outlays</a>.</p>
     </div>
   </section>
 
@@ -1358,6 +1390,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     <p class="small muted">Spending definitions vary by household and can include taxes, gifts and one-time expenses. The checkbox uses flags in the survey records. Medians and ranges require five households.</p>
     <p class="small muted" data-stat-fixed="Fixed audit of the nine $50M+ spending records in the November 27 snapshot.">Four of the nine $50M+ spending records came from posts since deleted by their authors. Excluding those and two plans leaves three readable reports of actual spending, with a $638K median. Two of the three give approximate wealth figures.</p>
     <p class="small muted" data-stat-fixed="Full November 27 survey. This comparison excludes flagged plans and liquid-only figures.">At $20M–$50M, 37 households gave income and spending after excluding flagged plans and liquid-only figures. Median spending rose from $305K for income below $1M to $575K at income of $3M or more. Wealth also rose across those groups. Only two $50M+ records in this screen gave income. The <a href="#h-income">income exhibit</a> estimates the relationship across the broader sample.</p>
+    <p class="small"><a href="#highest-spending">See the highest spenders across all wealth levels</a>.</p>
 
     <div class="exhibit">
       <div class="exhibit-cap"><h3>What households spend on</h3></div>
@@ -1500,6 +1533,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
   const NW_BANDS = [[0, 3, "<$3M"], [3, 5, "$3–5M"], [5, 10, "$5–10M"], [10, 20, "$10–20M"], [20, 50, "$20–50M"], [50, Infinity, "$50M+"]];
   const ULTRA_BANDS = NW_BANDS.filter(([low]) => low >= 5);
   const SP_BANDS = [[0, 150, "<$150K"], [150, 250, "$150–250K"], [250, 400, "$250–400K"], [400, 600, "$400–600K"], [600, 1000, "$600K–1M"], [1000, Infinity, "$1M+"]];
+  const HIGH_SPEND_THRESHOLDS = [500, 750, 1000];
   const INC_BANDS = [[0, 300, "<$300K"], [300, 600, "$300–600K"], [600, 1200, "$600K–1.2M"], [1200, Infinity, "$1.2M+"]];
   const CAT_BANDS = [[0, 5, "<$5M"], [5, 10, "$5–10M"], [10, 20, "$10–20M"], [20, Infinity, "$20M+"]];
   const bandOf = (v, bands) => (bands.find(([lo, hi]) => v >= lo && v < hi) || [])[2];
@@ -2363,6 +2397,33 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
         td.append(fmtK(a.med)); h("small", "muted", ` (${a.n})`, td);
       });
     });
+  }
+
+  function highestSpending(recs, spendingCount) {
+    document.getElementById("highest-spending-sample").textContent = fmtN(spendingCount);
+    statSample("highest-spending", householdSample(spendingCount, "with annual spending reported") +
+      " The last column excludes budgets flagged as planned. Spending can include taxes and one-time outlays.");
+    const table = document.querySelector("#highest-spending-counts tbody");
+    table.replaceChildren();
+    const ownThreshold = HIGH_SPEND_THRESHOLDS.findLast((threshold) => comparison.sp >= threshold);
+    for (const threshold of HIGH_SPEND_THRESHOLDS) {
+      const group = recs.filter((r) => r.sp >= threshold);
+      const row = h("tr", null, null, table);
+      const heading = h("th", null, fmtK(threshold), row);
+      heading.scope = "row";
+      if (threshold === ownThreshold) youBadge(heading);
+      h("td", "num", fmtN(group.length), row);
+      h("td", "num", fmtN(group.filter((r) => !r.plan).length), row);
+    }
+
+    const above750 = recs.filter((r) => r.sp >= 750 && !r.plan);
+    const priced = above750.filter((r) => r.cat && Object.keys(r.cat).length).length;
+    const missingWealth = above750.filter((r) => r.nw == null).length;
+    const missingIncome = above750.filter((r) => r.inc == null).length;
+    const text = above750.length
+      ? `Of ${fmtN(above750.length)} households at $750K and up after excluding plans, ${fmtN(priced)} priced at least one expense category. ${fmtN(missingWealth)} omitted net worth and ${fmtN(missingIncome)} omitted income.`
+      : "No selected households reported $750K or more after excluding planned budgets.";
+    statQuote("highest-spending-coverage", text, householdSample(above750.length, "with spending of $750K or more and no planned-budget flag"));
   }
 
   function luxRange(S) {
@@ -3588,6 +3649,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     hbars("nw-hist", S.nwHist, comparisonBand(comparison.nw, NW_BANDS));
     hbars("spend-hist", S.spHist, comparisonBand(comparison.sp, SP_BANDS));
     scatter(S); bandTable(S); incomeTables(S); categories(S); luxRange(S); profiles(S); panel(); decomp(); chubby(S.both); ageExhibit(recs);
+    highestSpending(recs, S.nSp);
     assetsExhibit(recs);
     const homes = recs.filter((r) => r.primaryHome).map((r) => ({ ...r.primaryHome, url: r.url }));
     const homeFit = logFit(homes, (r) => r.total, (r) => r.value, 20);
@@ -3689,6 +3751,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       ["#h-primary-home", "Primary-home value", nw > 0],
       ["#h-real-estate", "Total residential real estate", nw > 0],
       ["#h-ultra-spending", "Spending at higher net worth", nw >= ULTRA_BANDS[0][0]],
+      ["#highest-spending", "Highest-spending households", sp >= HIGH_SPEND_THRESHOLDS[0]],
     ];
     for (const [target, label, available] of links) {
       if (available) h("a", null, label, compareLinks).href = target;
