@@ -270,6 +270,32 @@ thead th small { display: block; text-transform: none; letter-spacing: 0; color:
 .seg-label { color: #ffffff; font-family: var(--font-data); font-size: 11px; font-weight: 500; white-space: nowrap; }
 .seg-label.dark { color: #0b0b0b; }
 
+/* net-worth growth contributions */
+#growth-sources { scroll-margin-top: 88px; }
+.growth-source-chart { display: grid; gap: 8px; font-size: var(--step--1); }
+.growth-source-row { display: grid; grid-template-columns: 12rem minmax(0, 1fr) 4.5rem; gap: 4px 16px; align-items: center; }
+.growth-source-label { color: var(--ink-2); }
+.growth-source-value { text-align: right; font-family: var(--font-data); }
+.growth-source-track, .growth-source-axis { position: relative; }
+.growth-source-track { height: 22px; background: var(--pill); border-radius: 4px; }
+.growth-source-segment { position: absolute; top: 3px; bottom: 3px; border-radius: 2px; }
+.growth-source-saving { background: var(--s3); }
+.growth-source-residual { background: var(--s1); }
+.growth-source-zero, .growth-source-total { position: absolute; inset-block: 0; transform: translateX(-50%); }
+.growth-source-zero { width: 1px; background: var(--axis); }
+.growth-source-total { width: 3px; background: var(--ink); box-shadow: 0 0 0 1px var(--surface); }
+.legend-swatch.growth-source-total { position: static; height: 12px; transform: none; box-shadow: none; }
+.growth-source-axis { grid-column: 2; height: 1.2em; color: var(--muted); font: 11px var(--font-data); }
+.growth-source-tick { position: absolute; transform: translateX(-50%); }
+.growth-source-tick:first-child { transform: none; }
+.growth-source-tick:last-child { transform: translateX(-100%); }
+#decomp-table thead th { white-space: normal; }
+@media (max-width: 620px) {
+  .growth-source-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .growth-source-track, .growth-source-axis { grid-column: 1 / -1; }
+  .growth-source-value { grid-column: 2; grid-row: 1; }
+}
+
 /* luxury cards */
 .lux-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 20px; }
 .lux-card { display: grid; gap: 12px; align-content: start; padding: 20px; background: var(--surface); border: 1px solid var(--rule); border-radius: 14px; min-width: 0; }
@@ -741,11 +767,11 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       <span class="eyebrow">Exhibit 7</span>
       <h2 id="title-panel">The same people, years apart</h2>
     </div>
-    <p class="exhibit-intro" data-stat-fixed="The quoted growth figures describe the reviewed sample of 273 repeat posters.">Some posters come back. 273 people gave their own net worth at least twice, a year or more apart and defined the same way each time, over a median of 2.6 years. Each dot is one person: net worth at their first report, and how fast it grew by their last, after inflation. The dashed line is the median S&amp;P 500 return over the same dates, with dividends reinvested and after inflation. The median person's net worth grew 15.6% a year in real terms, against 11.3% for the index, and ended 1.5 times larger. 12% ended lower in real terms.</p>
+    <p class="exhibit-intro" data-stat-fixed="The quoted growth figures describe the reviewed sample of 273 repeat posters.">273 people reported comparable net worth at least twice, a year or more apart, over a median of 2.6 years. Each dot shows real net-worth growth from the first report to the last, including new saving and changes in asset values. The median person’s net worth grew 15.6% a year and ended 1.5 times larger. 12% ended lower in real terms. The dashed line shows the median S&amp;P 500 real total return over the same dates, 11.3% a year.</p>
     <div class="ledger">
       <div><span class="fig" id="p-g">–</span><span class="lab">Median real growth in net worth per year</span></div>
       <div><span class="fig" id="p-m">–</span><span class="lab">S&amp;P 500 real total return per year over the same dates</span></div>
-      <div><span class="fig" id="p-beat">–</span><span class="lab">Share whose net worth grew faster than the index</span></div>
+      <div><span class="fig" id="p-beat">–</span><span class="lab">Share whose net worth grew faster than the index return</span></div>
       <div><span class="fig" id="p-x">–</span><span class="lab">Median multiple of net worth, first report to last</span></div>
     </div>
     <div class="view-set" data-chart="growth" data-default-view="points" data-chart-title="Growth by starting net worth">
@@ -757,41 +783,49 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
           <span class="legend-item"><span class="legend-dot" style="background:var(--deemph)"></span>Not stated</span>
           <span class="legend-item"><span class="legend-med"></span>Band median, bar = middle half</span>
         </div>
-        <span class="small muted">Hover a dot for that person</span>
+        <a class="small" href="#growth-sources">See the growth breakdown</a>
       </div>
       <div id="panel-chart"></div>
     </div>
     <div class="exhibit" data-chart-view="bands" hidden>
-      <div class="exhibit-cap"><span class="eyebrow">Real annual growth by starting net worth</span><span class="small muted">Line = median, bar = middle half</span></div>
+      <div class="exhibit-cap"><span class="eyebrow">Real net-worth growth by starting net worth</span><span class="small muted">Annualized · line = median, bar = middle half</span></div>
       <div class="hb asset-ranges" id="panel-ranges" aria-hidden="true"></div>
     </div>
     <div class="exhibit" data-chart-view="table" hidden>
-      <div class="exhibit-cap"><span class="eyebrow">Growth by starting net worth</span><span class="small muted">Real, per year, first report to last</span></div>
+      <div class="exhibit-cap"><span class="eyebrow">Net-worth growth by starting net worth</span><span class="small muted">Real, annualized, first report to last</span></div>
       <div class="table-wrap">
         <table id="panel-table">
-          <thead><tr><th>Starting NW</th><th class="num">People</th><th class="num">Median years</th><th class="num">Median growth</th><th class="num">Middle half</th><th class="num">S&amp;P 500</th><th class="num">Beat index</th><th class="num">Fell</th></tr></thead>
+          <thead><tr><th>Starting NW</th><th class="num">People</th><th class="num">Median years</th><th class="num">Net-worth growth<small>median</small></th><th class="num">Middle half</th><th class="num">S&amp;P 500 return</th><th class="num">Grew faster</th><th class="num">Fell</th></tr></thead>
           <tbody></tbody>
         </table>
       </div>
     </div>
     </div>
-    <div class="exhibit">
-      <div class="exhibit-cap"><span class="eyebrow">Where the growth came from</span><span class="small muted" data-stat-live="growth-decomp">Per year, as a share of average net worth over each pair of reports</span></div>
+    <div class="exhibit" id="growth-sources" aria-labelledby="growth-sources-title" tabindex="-1">
+      <div class="exhibit-cap"><h3 id="growth-sources-title">Where net-worth growth came from</h3><span class="small muted" data-stat-live="growth-decomp">Per year, as a share of average net worth</span></div>
+      <p class="small">Estimated net cash flow is reported income minus modeled taxes and spending. The remaining change includes asset gains and losses, such as changes in portfolios, homes and businesses, as well as any unrecorded cash flows.</p>
+      <div class="legend" id="growth-source-legend" aria-hidden="true" hidden>
+        <span class="legend-item"><span class="legend-swatch growth-source-saving"></span>Estimated net cash flow</span>
+        <span class="legend-item"><span class="legend-swatch growth-source-residual"></span>Remaining change</span>
+        <span class="legend-item"><span class="legend-swatch growth-source-total"></span>Net-worth change</span>
+      </div>
+      <div class="growth-source-chart" id="growth-source-chart" aria-hidden="true"></div>
       <div class="table-wrap">
-        <table id="decomp-table">
-          <thead><tr><th>Who</th><th class="num">Pairs</th><th class="num">Income</th><th class="num">Tax</th><th class="num">Spend</th><th class="num">Investment gains</th><th class="num">Net worth change</th><th class="num">Implied return</th><th class="num">S&amp;P 500</th></tr></thead>
+        <table id="decomp-table" aria-label="Annual contributions to net-worth growth by starting net worth and work status">
+          <thead><tr><th scope="col">Who</th><th scope="col" class="num">Pairs</th><th scope="col" class="num">Reported income</th><th scope="col" class="num">Modeled tax</th><th scope="col" class="num">Spending</th><th scope="col" class="num">Estimated net cash flow</th><th scope="col" class="num">Remaining change</th><th scope="col" class="num">Net-worth change</th><th scope="col" class="num">Implied residual rate</th><th scope="col" class="num">S&amp;P 500 return</th></tr></thead>
           <tbody></tbody>
         </table>
       </div>
-      <p class="small muted">Income, tax, spend and investment gains add up to the change in net worth (trimmed means, dropping the top and bottom 5% of changes). Tax is modelled: 2025 federal brackets, FICA and a 5% state rate on stated pre-tax income. For retirees, stated income is mostly portfolio income, so it counts as investment gains and is not taxed separately. Implied return is the median real, after-tax return that reconciles each pair of reports with the income, tax and spending in between; the S&amp;P 500 column is the median real total return over the same dates.</p>
+      <p class="small muted">Each interval uses the average of its starting and ending net worth as the denominator. The bars and contribution columns average intervals after trimming the top and bottom 5% of net-worth changes within each group. Groups with fewer than five pairs show counts only. The model treats retirees’ reported income as part of the remaining change, so their cash-flow estimate reflects spending only. The last two columns use medians across all pairs in each group. The implied residual rate is the real annual rate that reconciles starting and ending net worth after estimated cash flows. The S&amp;P 500 column shows real total returns over the same dates.</p>
+      <p class="small muted" data-stat-fixed="Balance definitions in the original 238 intervals. The chart and table above follow report filters.">The original sample had 229 pairs that both reported total net worth, two that both gave investable balances and four that both gave liquid balances. Three pairs had an unclear balance definition.</p>
       <p class="small" id="growth-spending-coverage" hidden><span id="growth-spending-result"></span> See the <a href="#portfolio-break-even">break-even comparison using investable assets</a>.</p>
     </div>
 
 <ol class="findings" data-finding-sample="These figures come from the original repeat-poster and successive-report analyses.">
-      <li><span><strong>Growth slows as wealth rises.</strong> Below $3M, the median person's net worth grew 26% a year in real terms and 95% beat the index; saving from a salary is large next to a small pile. From $5M to $20M, growth was about 10% a year, in line with or a little below the market. Above $20M it was about 6%, and a third ended lower.</span></li>
-      <li><span><strong>Retirees' wealth still grows, more slowly.</strong> The 33 retired or semi-retired people grew a median 5% a year in real terms while the index returned 12% over the same dates. Across 57 successive pairs of reports from 33 retirees who gave their spending, they spent a median 1.6% of net worth a year. About a fifth ended lower in real terms.</span></li>
+      <li><span><strong>Net-worth growth slows as wealth rises.</strong> Below $3M, median net worth grew 26% a year in real terms and 95% grew faster than the index return. New saving can be sizable relative to starting wealth at this level. From $5M to $20M, net worth grew about 10% a year. Above $20M it grew about 6%, and a third ended lower.</span></li>
+      <li><span><strong>Retirees’ net worth grew more slowly.</strong> Among 33 retired or semi-retired people, median real net-worth growth was 5% a year and the index returned 12% over the same dates. About a fifth ended lower in real terms. In the growth breakdown, spending used 1.9% of net worth a year in the trimmed average across 53 retiree intervals.</span></li>
       <li><span><strong>Spending shows up roughly one for one.</strong> Across 207 successive pairs of reports that gave income and spend, a regression on starting net worth, the index's return, income and spend finds each extra 1% of net worth spent goes with about 1.3 points a year less growth. Each point of index return adds about half a point, which fits portfolios that hold more than stocks, or wealth tied up in homes and businesses.</span></li>
-    <li><span><strong>For workers, savings and returns contribute about equally; above $10M, returns dominate.</strong> Across 185 successive pairs of reports from working households that gave income and spend, income came to about 18% of net worth a year, modelled tax took 7 points and spending 3, leaving about 8 points of net savings; investment gains added about 12 points. Below $3M, net savings were about 13 points against 16 from investments; above $10M, about 3 points against 8. The implied after-tax real return was about 13% a year, close to the index's 13% over the same dates. Retirees' implied return was about 9% a year against the index's 16%, consistent with portfolios holding roughly half in stocks, and spending took only about 2 points.</span></li>
+      <li><span><strong>Saving accounts for a smaller share of growth at higher wealth.</strong> In 185 working-household intervals, estimated saving contributed 7.9 percentage points of annual net-worth growth and the remaining change contributed 12.3. Below $3M, the split was 13.1 points and 15.8 points. At $10M and up, it was 3.3 points and 8.5 points. The remaining change includes gains and losses across the household’s balance sheet.</span></li>
 
 </ol>
     <p class="small muted" data-stat-fixed="The examples and wealth bands refer to the original repeat-poster analysis.">People who come back to post again are probably the ones doing well, so read these growth rates as optimistic. The biggest jumps, such as $4M to $35M in two years, are mostly real company sales and stock grants; medians keep them from dominating. A misread first figure also exaggerates how fast growth falls with wealth. Above $20M the counts are small. Usernames are not shown and these dots carry no links.</p>
@@ -1201,7 +1235,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       <li><strong>Who posts.</strong> The sample is self-selected: people post when deciding whether to retire, when proud, or when worried. Above $50M there are only a handful of people. Luxury counts are floors, because people mention only what is relevant to the thread.</li>
       <li><strong>Same people over time.</strong> For Exhibit 7, I downloaded every r/fatFIRE comment by the survey's authors and by anyone with two or more posts mentioning net worth: 216,000 comments from 2,539 accounts. Language models read the 4,516 posts and comments in which an author mentioned a net worth figure at least twice, 180 or more days apart, and kept only the author's own figures. I kept people with two reports at least a year apart that used the same definition (total, liquid or investable). Growth is from the first report to the last, restated in 2026 dollars with monthly CPI; the index comparison uses the S&amp;P 500 total return over the same months. Work status, household and kids come from the person's own posts, or from their survey record, and the filters apply to this exhibit too.</li>
 
-<li><strong>Growth decomposition.</strong> For each pair of successive reports from someone who gave income and spend, I assumed both held steady between the reports and solved for the constant investment return that turns the first net worth into the second. Pre-tax income is taxed with 2025 federal brackets (married filing jointly unless the person is single), Social Security up to the wage base, Medicare with the surtax, and a flat 5% state rate on taxable income. With a 0% or 10% state rate instead, the median implied return for workers is about 11% or 13%. The model treats all income as wages, so it overstates tax on capital gains and business income, and it can't see equity grants, inheritances or a home bought or sold; those all land in "investment gains".</li>
+<li><strong>Growth decomposition.</strong> For each pair of successive reports, the model holds income and spending constant using disclosures from the household. It uses disclosures within the interval when available and falls back to other reports from the same household. It applies 2025 federal brackets to working households’ pre-tax income (joint filing unless single), Social Security up to the wage base, Medicare with the surtax, and a flat 5% state rate on taxable income. The estimated cash flow is after-tax income less spending. Any change in wealth left after accounting for that cash flow goes in the remaining change, including equity grants, inheritances and errors from the wage-tax assumption. An isolated portfolio return would require comparable portfolio balances and the timing of deposits and withdrawals.</li>
 
 <li><strong>r/ChubbyFIRE.</strong> For the original Exhibit 8, I downloaded all 8,247 r/ChubbyFIRE posts (2019 to November 2026), every comment in 41 threads that ask about spending or net worth, and all 138,840 comments from November 2024 to October 2026. Language models read the 1,136 posts that mention a net worth and spending and the 714 comments that give a net worth or spending figure, with the same rules as the main survey. The original ChubbyFIRE comparison ends in October 2026. Low-confidence readings were dropped, and 114 accounts that also have an r/fatFIRE record count only there. The gap at the same net worth is the forum coefficient in a regression of log spend on log net worth, forum, single, kids and retired.</li>
       <li><strong>Age, income and net worth.</strong> Age is the author's own stated age when posting, given by 1,533 households in the reviewed baseline. Income is stated pre-tax household income. The age gradient, the income multiple and the <i>Millionaire Next Door</i> comparison (net worth against age × income ÷ 10) use working households that gave age, income and net worth; the gradient is a regression of log net worth on age and log income. Dots in Exhibit 9 are spread slightly within each year of age so they don't stack. For the repeat posters, age at the first report is worked out from every age the person states, in the panel posts or their survey record (243 of 273 people).</li>
@@ -2262,65 +2296,110 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     rangeBars("panel-ranges", groups, [low, (low + high) / 2, high], (value) => sgn(value, 0));
     const points = rows.map((r) => ({
       x: r.n0, y: r.g, color: workColor(r.work),
-      tip: [[`${fmtM(r.n0)} to ${fmtM(r.n1)}`, `${sgn(r.g)}/yr real`],
+      tip: [[`${fmtM(r.n0)} to ${fmtM(r.n1)}`, `${sgn(r.g)}/yr real net-worth growth`],
         [null, `${r.d0} to ${r.d1} · ${r.y.toFixed(1)} years · ${r.k} reports`],
         [null, `S&P 500 over the same dates ${sgn(r.m)}/yr`]],
     }));
     pointPlot("panel-chart", points, {
       x: wealthAxis("Starting net worth"),
-      y: { title: "Real growth per year", low: -.4, high: 1, format: (value) => sgn(value, 0) },
+      y: { title: "Real net-worth growth per year", low: -.4, high: 1, format: (value) => sgn(value, 0) },
       bands: groups,
       reference: ({ layer, X, Y, xs }) => {
         const market = Y(med(rows.map((r) => r.m)));
         const right = X(xs.high);
         el("line", { x1: X(xs.low), x2: right, y1: market, y2: market, stroke: css("--muted"), "stroke-dasharray": "5 4" }, layer);
-        el("text", { x: right - 6, y: market - 5, "text-anchor": "end", class: "guide-label" }, layer).textContent = "S&P 500 median";
+        el("text", { x: right - 6, y: market - 5, "text-anchor": "end", class: "guide-label" }, layer).textContent = "Median S&P 500 return";
       },
     });
   }
 
   // ---------- Exhibit 7: growth decomposition ----------
   const DECOMP = window.DECOMP || [];
+  function growthSourceBars(groups) {
+    const root = document.getElementById("growth-source-chart");
+    const plotted = groups.filter(({ count }) => count >= 5);
+    document.getElementById("growth-source-legend").hidden = !plotted.length;
+    root.replaceChildren();
+    if (!plotted.length) return empty(root, "Each bar needs at least five pairs of reports.");
+
+    const low = Math.min(0, ...plotted.map(({ cashFlow, remaining, total }) =>
+      Math.min(total, Math.min(0, cashFlow) + Math.min(0, remaining))));
+    const high = Math.max(0, ...plotted.map(({ cashFlow, remaining, total }) =>
+      Math.max(total, Math.max(0, cashFlow) + Math.max(0, remaining))));
+    const step = .05 * Math.max(1, Math.ceil((high - low) / .20));
+    const first = Math.floor(low / step), last = Math.max(first + 1, Math.ceil(high / step));
+    const position = (value) => (100 * (value / step - first) / (last - first)) + "%";
+
+    for (const { label, count, cashFlow, remaining, total } of plotted) {
+      const row = h("div", "growth-source-row", null, root);
+      h("span", "growth-source-label", `${label} · ${fmtN(count)} pairs`, row);
+      const track = h("div", "growth-source-track", null, row);
+      const remainingOrigin = Math.sign(cashFlow) === Math.sign(remaining) ? cashFlow : 0;
+      for (const [className, name, start, value] of [
+        ["growth-source-saving", "Estimated net cash flow", 0, cashFlow],
+        ["growth-source-residual", "Remaining change", remainingOrigin, remaining],
+      ]) {
+        const segment = h("span", `growth-source-segment ${className}`, null, track);
+        segment.style.left = position(Math.min(start, start + value));
+        segment.style.width = 100 * Math.abs(value) / ((last - first) * step) + "%";
+        segment.title = `${name} ${sgn(value)}`;
+      }
+      h("span", "growth-source-zero", null, track).style.left = position(0);
+      h("span", "growth-source-total", null, track).style.left = position(total);
+      h("span", "growth-source-value", sgn(total), row);
+    }
+    const axis = h("div", "growth-source-axis", null, h("div", "growth-source-row", null, root));
+    for (let index = first; index <= last; index++) {
+      const value = index * step;
+      h("span", "growth-source-tick", value ? sgn(value, 0) : "0%", axis).style.left = position(value);
+    }
+  }
+
   function decomp() {
     const tb = document.querySelector("#decomp-table tbody"); if (!tb) return;
     tb.replaceChildren();
     const rows = active() ? DECOMP.filter(match) : DECOMP;
     const eligible = rows.filter((r) => r.work === "working" || r.work === "retired").length;
-    statSample("growth-decomp", `${fmtN(eligible)} pairs of reports with income, spending and working or retired status. Rows can overlap.`);
+    statSample("growth-decomp", `${fmtN(eligible)} pairs of reports with the figures needed to estimate net cash flow. One household can contribute several pairs. All working includes the working wealth bands.`);
     const working = rows.filter((r) => r.work === "working" && r.s > 0);
     document.getElementById("growth-spending-coverage").hidden = working.length < 5;
     if (working.length >= 5) {
       const covered = working.filter((r) => r.g > r.s).length;
       statQuote("growth-spending-result",
-        `In ${fmtN(covered)} of ${fmtN(working.length)} working-household intervals (${pct(100 * covered / working.length, 0)}), inferred gains exceeded spending. Those gains can include homes, businesses and other changes in reported wealth.`,
+        `In ${fmtN(covered)} of ${fmtN(working.length)} working-household intervals (${pct(100 * covered / working.length, 0)}), the remaining change in net worth exceeded reported spending.`,
         `${fmtN(working.length)} pairs of reports from working households with positive reported spending. A household can contribute more than one interval.`);
     }
     const groups = [
+      ["All working", (r) => r.work === "working"],
       ["Working, under $3M", (r) => r.work === "working" && r.n0 < 3],
       ["Working, $3–10M", (r) => r.work === "working" && r.n0 >= 3 && r.n0 < 10],
       ["Working, $10M+", (r) => r.work === "working" && r.n0 >= 10],
-      ["All working", (r) => r.work === "working"],
       ["Retired or semi-retired", (r) => r.work === "retired"],
     ];
-    groups.forEach(([lab, f]) => {
-      const g = rows.filter(f);
-      if (!g.length) return;
+    const summaries = groups.map(([label, matches]) => {
+      const group = rows.filter(matches);
+      const count = group.length;
+      if (count < 5) return { label, count };
+      const totals = group.map(({ T }) => T);
+      const low = quant(totals, 0.05), high = quant(totals, 0.95);
+      const trimmed = group.filter(({ T }) => T >= low && T <= high);
+      const mean = (key) => trimmed.reduce((sum, row) => sum + row[key], 0) / trimmed.length;
+      const income = mean("i"), tax = mean("t"), spending = mean("s");
+      return { label, count, income, tax, spending, cashFlow: income - tax - spending,
+        remaining: mean("g"), total: mean("T"), implied: med(group.map(({ r }) => r)), market: med(group.map(({ m }) => m)),
+        retired: group[0].work === "retired" };
+    }).filter(({ count }) => count > 0);
+    growthSourceBars(summaries);
+    for (const summary of summaries) {
+      const { label, count, income, tax, spending, cashFlow, remaining, total, implied, market, retired } = summary;
       const tr = h("tr", null, null, tb);
-      h("th", null, lab, tr).scope = "row";
-      h("td", "num", String(g.length), tr);
-      if (g.length < 5) { for (let i = 0; i < 7; i++) h("td", "num", "–", tr); return; }
-      const lo = quant(g.map((r) => r.T), 0.05), hi = quant(g.map((r) => r.T), 0.95);
-      const t = g.filter((r) => r.T >= lo && r.T <= hi), mean = (k) => t.reduce((a, r) => a + r[k], 0) / t.length;
-      const ret = lab.startsWith("Retired");
-      h("td", "num", ret ? "–" : sgn(mean("i")), tr);
-      h("td", "num", ret ? "–" : sgn(-mean("t")), tr);
-      h("td", "num", sgn(-mean("s")), tr);
-      h("td", "num", sgn(mean("g")), tr);
-      h("td", "num strong", sgn(mean("T")), tr);
-      h("td", "num strong", sgn(med(g.map((r) => r.r))), tr);
-      h("td", "num", sgn(med(g.map((r) => r.m))), tr);
-    });
-    if (!tb.children.length) { const td = h("td", "muted", "No people match.", h("tr", null, null, tb)); td.colSpan = 9; }
+      h("th", null, label, tr).scope = "row";
+      h("td", "num", fmtN(count), tr);
+      const components = count < 5 ? Array(8).fill(null) :
+        [retired ? null : income, retired ? null : -tax, -spending, cashFlow, remaining, total, implied, market];
+      components.forEach((value, index) => h("td", index === 5 ? "num strong" : "num", sgn(value), tr));
+    }
+    if (!summaries.length) { const td = h("td", "muted", "No pairs match these filters.", h("tr", null, null, tb)); td.colSpan = 10; }
   }
 
   // ---------- Exhibit 8: r/ChubbyFIRE comparison ----------

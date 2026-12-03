@@ -65,6 +65,18 @@ function testPage() {
   };
   checkHeadline();
   verify(select('#scatter svg') && select('#panel-chart svg'), 'Default charts');
+  const growthRows = () => [...document.querySelectorAll('#decomp-table tbody tr')];
+  const contributionRows = () => [...document.querySelectorAll('#growth-source-chart .growth-source-track')];
+  const growthColumns = (label) => [...growthRows().find((row) => row.cells[0].textContent === label).cells]
+    .slice(5, 8).map((cell) => cell.textContent).join('|');
+  verify(growthColumns('All working') === '+7.9%|+12.3%|+20.2%' &&
+    growthColumns('Retired or semi-retired') === '−1.9%|+10.7%|+8.8%',
+    'The growth table separates cash flows and remaining growth');
+  const retiredTrack = contributionRows().at(-1);
+  verify(parseFloat(retiredTrack.querySelector('.growth-source-saving').style.left) <
+    parseFloat(retiredTrack.querySelector('.growth-source-zero').style.left) &&
+    retiredTrack.querySelector('.growth-source-residual').style.left === retiredTrack.querySelector('.growth-source-zero').style.left,
+    'Retiree spending extends below zero while remaining growth extends above it');
   const initial = count.textContent;
   const combinations = fields.reduce(
     (sets, field) => sets.flatMap((set) => options(field).map((button) => [...set, button])), [[]],
@@ -122,7 +134,14 @@ function testPage() {
     verify(select('#growth-spending-coverage').hidden === (workers.length < 5) &&
       (workers.length < 5 || select('#growth-spending-result').textContent.includes(
         `In ${number(workers.filter((row) => row.g > row.s).length)} of ${number(workers.length)} working-household intervals`)),
-    'Observed gains over spending use the selected working-household intervals');
+    'Remaining growth above spending uses the selected working-household intervals');
+    const growthWithValues = growthRows().filter((row) => row.cells.length > 1 && Number(row.cells[1].textContent) >= 5);
+    const tracks = contributionRows();
+    verify(tracks.length === growthWithValues.length && tracks.every((track, index) =>
+      track.querySelector('.growth-source-saving').title.endsWith(growthWithValues[index].cells[5].textContent) &&
+      track.querySelector('.growth-source-residual').title.endsWith(growthWithValues[index].cells[6].textContent) &&
+      track.nextElementSibling.textContent === growthWithValues[index].cells[7].textContent),
+    'The growth bars and table use the same contributions for every filter');
     const headroomBudgets = matching.flatMap((r) => {
       if (r.plan) return [];
       if (r.assets?.spend) return [[r.assets.investable, r.assets.spend]];

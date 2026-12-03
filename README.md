@@ -25,7 +25,9 @@ The income exhibit shows fitted spending contours over net worth and income, wit
 
 `data/income_followup.json` stores separately reviewed household income disclosures in 2026 dollars, using the date when both reports were available. The income plots link to the supplemental source when it differs from the survey record.
 
-**Escape velocity** uses actual annual spending divided by investable assets to compare the break-even real return across households. The rate scenarios and personal asset targets show the one-year arithmetic. The repeat-poster exhibit shows how often inferred gains exceeded spending across reporting intervals for working households. Those gains are inferred from changes in net worth and can include nonportfolio assets.
+**The same people, years apart** plots observed net-worth growth, which includes saving. A separate chart and table use consecutive reports to split that change into estimated net cash flow and remaining growth. The remaining change can include portfolio returns, home and business valuations, and unrecorded cash flows.
+
+**Escape velocity** uses actual annual spending divided by investable assets to compare the break-even real return across households. The rate scenarios and personal asset targets show the one-year arithmetic. The repeat-poster exhibit shows how often the remaining change in net worth exceeded spending across reporting intervals for working households.
 
 **How much more could people spend?** uses reviewed investable balances and explicitly liquid net worth paired with actual spending. The table follows the report filters. `data/retired_spending_check.json` records a separate review of retirement accounts, with original dollar amounts and source links. The published counts from that review are fixed under the filters.
 
