@@ -186,7 +186,7 @@ def us_population_benchmark(through):
     top_income = 100 * income["top_one"] / income["households"]
 
     return f"""    <div class="exhibit" id="us-population-benchmark" aria-labelledby="us-population-title" tabindex="-1">
-      <div class="exhibit-cap" data-stat-fixed="Fixed U.S. location review through {readable(cutoff)}. The national ranks use the {year} Survey of Consumer Finances.">
+      <div class="exhibit-cap">
         <h3 id="us-population-title">How FatFIRE households rank in the U.S.</h3>
       </div>
       <p class="small">Among {benchmark["cohort"]:,} survey households with U.S. location evidence, the median reported net worth ranked in about the <strong>top {median_wealth_rank:.0f}%</strong> nationally and median household income ranked in about the <strong>top {median_income_rank:.0f}%</strong>. The table shows the national rank of each survey quartile.</p>
@@ -201,7 +201,7 @@ def us_population_benchmark(through):
           </tbody>
         </table>
       </div>
-      <p class="small">The estimated U.S. top 1% cutoffs were <strong>{dollars(wealth["top_one_cutoff"])} in net worth</strong> and <strong>{dollars(income["top_one_cutoff"])} in annual income</strong>. About {top_wealth:.0f}% of the survey’s U.S. wealth reporters and {top_income:.0f}% of its income reporters reached those respective cutoffs. Of {paired["households"]:,} households with both figures, {paired["top_five"]:,} ranked in the top 5% on both and {paired["top_one"]:,} ranked in the top 1% on both.</p>
+      <p class="small" data-stat-fixed="Fixed U.S. location review through {readable(cutoff)}. The national ranks use the {year} Survey of Consumer Finances.">The estimated U.S. top 1% cutoffs were <strong>{dollars(wealth["top_one_cutoff"])} in net worth</strong> and <strong>{dollars(income["top_one_cutoff"])} in annual income</strong>. About {top_wealth:.0f}% of the survey’s U.S. wealth reporters and {top_income:.0f}% of its income reporters reached those respective cutoffs. Of {paired["households"]:,} households with both figures, {paired["top_five"]:,} ranked in the top 5% on both and {paired["top_one"]:,} ranked in the top 1% on both.</p>
       <p class="small muted">Ranks use the weighted {year} Survey of Consumer Finances across U.S. families of all ages and regions. SCF income covers calendar {year - 1}. Both sets of figures use 2026 dollars. Survey wealth uses total net worth, and each row uses households that reported that measure. <a href="https://www.federalreserve.gov/econres/scfindex.htm">Federal Reserve survey data</a> · <a href="https://www.bls.gov/cpi/tables/supplemental-files/">BLS inflation data</a>.</p>
     </div>"""
 

@@ -41,10 +41,14 @@ function testPage() {
     'Written findings are labeled as original figures');
   const statLegend = select('#report-toolbar .stat-legend');
   verify(statLegend && [...statLegend.querySelectorAll('.stat-key')].map((key) => key.dataset.statKind + ':' + key.textContent).join('|') ===
-    'live:Follows filters|fixed:Fixed figures' && !quotedBadge.textContent && quotedBadge.getBoundingClientRect().width === 24,
+    'live:Follows filters|fixed:Fixed figures' && !quotedBadge.textContent &&
+    getComputedStyle(quotedBadge, '::before').width === '6px' && quotedBadge.getBoundingClientRect().width === 24,
     'The sticky legend explains both compact statistic dots');
-  verify([...document.querySelectorAll('.findings li')].every((finding) => finding.querySelector('[data-stat-kind="fixed"]')),
-    'Every written finding has a fixed-sample label');
+  const hasTrailingMarker = (node) => node.lastElementChild?.matches('.stat-scope') &&
+    node.lastElementChild.previousSibling?.textContent.trim();
+  verify([...document.querySelectorAll('[data-stat-live], [data-stat-fixed], .findings li > span, .ledger-value, .chart-view-meta')]
+    .every(hasTrailingMarker) && hasTrailingMarker(select('#income-fit')),
+    'Filter markers follow their figures, captions, and written findings');
   verify(homeCosts.tBodies.length === 2 && homeCosts.querySelectorAll('tbody td.strong').length >= 6 &&
     homeCosts.closest('#home-running-costs').querySelector('[data-stat-kind="fixed"]'),
     'Home costs show sourced ratios in separate operating and mortgage-inclusive groups');
@@ -407,7 +411,7 @@ function testPage() {
   const incomeEstimateLabel = 'Estimate using income only';
   const jointEstimateLabel = 'Estimate using net worth and income';
   const lookupValues = () => [...document.querySelectorAll('.wealth-lookup-card')].map((card) =>
-    Object.fromEntries([...card.querySelectorAll('dt')].map((term) => [term.textContent, term.nextElementSibling.textContent])));
+    Object.fromEntries([...card.querySelectorAll('dt')].map((term) => [term.textContent, term.nextElementSibling.innerText])));
   verify(!select('#wealth-lookup').hidden && lookupValues().length === 2 &&
     lookupValues().every((card) => card[wealthEstimateLabel]?.startsWith('$') &&
       card['Middle half of peers'].includes('–') && card['Peers below you'].endsWith('%')),
@@ -419,7 +423,8 @@ function testPage() {
   const peerHeadings = [...document.querySelectorAll('.wealth-lookup-card h5')];
   verify(peerHeadings.length === 2 && peerHeadings.every((heading) =>
     heading.textContent === 'Peer comparison · net worth only' &&
-    heading.nextElementSibling.querySelector('dt').textContent === 'Middle half of peers'),
+    heading.nextElementSibling.querySelector('dt').textContent === 'Middle half of peers' &&
+    hasTrailingMarker(heading.nextElementSibling.lastElementChild)),
     'The peer comparisons are grouped under the wealth-only heading');
   const nearbyHomes = homePairs.filter((r) => r.total >= 14 / 1.5 && r.total <= 14 * 1.5);
   verify(lookupValues()[1]['Nearby peers'] === number(nearbyHomes.length), 'The lookup counts only nearby households');

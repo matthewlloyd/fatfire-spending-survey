@@ -142,7 +142,6 @@ section > .exhibit-heading {
 .retirement-rules { display: grid; gap: 8px; margin: 0; padding-inline-start: 1.2rem; max-width: 72ch; }
 .view-set { display: grid; gap: 10px; min-width: 0; }
 .chart-viewbar { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 6px 18px; }
-.chart-view-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
 .chart-view-buttons { display: inline-flex; border: 1px solid var(--rule); border-radius: 5px; background: var(--surface); padding: 3px; }
 .chart-view-buttons button { border: 0; padding: 6px 12px; border-radius: 3px; background: transparent; color: var(--ink-2); font: inherit; font-size: var(--step--1); cursor: pointer; }
 .chart-view-buttons button:hover { background: var(--pill); }
@@ -310,14 +309,14 @@ thead th small { display: block; text-transform: none; letter-spacing: 0; color:
 .tip-row strong { font-family: var(--font-data); font-weight: 500; }
 .tip-key { width: 12px; height: 3px; border-radius: 2px; display: inline-block; align-self: center; }
 .tip-label { color: var(--ink-2); }
-.stat-scope { display: inline-flex; vertical-align: middle; flex: none; }
-.stat-badge { display: inline-grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 4px; background: transparent; color: var(--muted); cursor: help; }
-.stat-badge::before, .stat-key::before { content: ""; box-sizing: border-box; width: 7px; height: 7px; flex: none; border: 1px solid currentColor; border-radius: 50%; }
+.stat-scope { white-space: nowrap; flex: none; }
+/* Keep the marker with the end of its statistic when the text wraps. */
+.stat-scope::before { content: "\2060"; }
+.stat-badge { display: inline-grid; place-items: center; vertical-align: middle; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 4px; background: transparent; color: var(--muted); cursor: help; }
+.stat-badge::before, .stat-key::before { content: ""; box-sizing: border-box; width: 6px; height: 6px; flex: none; border: 1px solid currentColor; border-radius: 50%; }
 .stat-scope[data-stat-kind="live"] .stat-badge::before, .stat-key[data-stat-kind="live"]::before { color: var(--accent); background: currentColor; }
 .stat-badge:hover { background: var(--pill-hover); }
 .stat-badge:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-.stat-inline { margin-inline-end: .16em; }
-.exhibit-cap[data-stat-live] > .stat-scope { margin-inline-start: auto; }
 .stat-tip { pointer-events: auto; max-width: min(320px, calc(100vw - 16px)); }
 
 @media (max-width: 560px) {
@@ -406,10 +405,10 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
 .wealth-lookup-card { border: 1px solid var(--rule); border-radius: 6px; padding: 9px 12px; }
 .wealth-lookup-card h4 { margin: 0 0 5px; font-family: var(--font-display); font-size: var(--step-0); }
 .wealth-lookup-card h5 { margin: 8px 0 4px; padding-top: 7px; border-top: 1px solid var(--rule); color: var(--ink-2); font-size: var(--step--1); font-weight: 600; }
-.wealth-lookup-head { display: flex; align-items: baseline; flex-wrap: wrap; justify-content: space-between; gap: 4px 8px; margin-bottom: 4px; }
 .wealth-lookup-card dl { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 10px; font-size: var(--step--1); }
 .wealth-lookup-card dt { color: var(--ink-2); }
-.wealth-lookup-card dd { margin: 0; font-family: var(--font-data); text-align: right; }
+.wealth-lookup-card dd { margin: 0; padding-inline-end: 24px; font-family: var(--font-data); text-align: right; }
+.wealth-lookup-card dd > .stat-scope { margin-inline-end: -24px; }
 .compare-key, .compare-range-point { display: inline-block; width: 9px; height: 9px; background: var(--compare); transform: rotate(45deg); flex: none; }
 .compare-range-point { position: absolute; top: 50%; transform: translate(-50%, -50%) rotate(45deg); outline: 1px solid var(--surface); }
 .compare-plot-label { fill: var(--compare); stroke: var(--surface); stroke-width: 3px; paint-order: stroke; font: 500 12px var(--font-data); }
@@ -435,10 +434,10 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     <span class="eyebrow"><span class="sub">r/fatFIRE</span> · informal survey · November 2026</span>
     <h1>FatFIRE Spending Survey</h1>
     <p class="lede" data-stat-fixed="The household total covers the full report snapshot.">What people on r/fatFIRE say they are worth, what they spend each year, and where the money goes. Built from 2,189 self-reported households in posts and comments from 2016 through November 27, 2026.</p>
-    <div class="mast-meta" data-stat-fixed="Full-snapshot counts plus the original luxury accounts. Each count uses its stated population.">
+    <div class="mast-meta">
       <span><b>1,046</b> report both net worth and spend</span>
       <span><b>804</b> luxury-spending accounts</span>
-      <span><b>627</b> r/ChubbyFIRE households for comparison</span>
+      <span data-stat-fixed="Full-snapshot counts plus the original luxury accounts. Each count uses its stated population."><b>627</b> r/ChubbyFIRE households for comparison</span>
       <span>All figures in 2026 dollars, adjusted for inflation</span>
     </div>
     <p class="small muted" data-stat-fixed="This note describes the published data snapshot.">The interactive charts and tables include 9 additional r/fatFIRE households and 8 additional r/ChubbyFIRE households through November 27, 2026 (UTC). The interactive household results reflect the source review. The written findings and the luxury, repeat-poster and migration analyses describe the original survey unless a different cutoff is given. The latest CPI observation in this release is October 2026.</p>
@@ -513,7 +512,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     </div>
   </div>
 </div>
-<p class="fnote"><span data-stat-live="filtered-pairs"><span id="f-paired"></span></span> Hover or tap a dot for sample details. <span id="verification-note" data-stat-fixed="The flair count is for the full r/fatFIRE snapshot.">Archived r/fatFIRE moderator flair is available for 89 households. Their survey figures are self-reported.</span></p>
+<p class="fnote"><span data-stat-live="filtered-pairs"><span id="f-paired"></span></span> Hover or tap a dot for sample details. <span id="verification-note"><span data-stat-fixed="The flair count is for the full r/fatFIRE snapshot.">Archived r/fatFIRE moderator flair is available for 89 households.</span> Their survey figures are self-reported.</span></p>
 <details class="compare" id="household-comparison">
   <summary>Compare your household</summary>
   <form class="compare-form" id="compare-form" autocomplete="off" novalidate>
@@ -577,16 +576,16 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     <p class="exhibit-intro" data-stat-fixed="These observations describe the original survey's net-worth and spending distributions.">Most people who share both numbers sit between $5M and $20M. A large group under $5M are still accumulating and asking whether they can retire. Above $50M the sample thins to a handful of people, so treat that band as anecdote. Annual spending clusters between $100K and $400K.</p>
     <div class="two">
       <div class="exhibit">
-        <div class="exhibit-cap" data-stat-live="n-nw"><span class="eyebrow">Net worth</span><span class="small muted">n = <span id="n-nw">–</span></span></div>
+        <div class="exhibit-cap"><span class="eyebrow">Net worth</span><span class="small muted" data-stat-live="n-nw">n = <span id="n-nw">–</span></span></div>
         <div class="hb" id="nw-hist"></div>
       </div>
       <div class="exhibit">
-        <div class="exhibit-cap" data-stat-live="n-sp"><span class="eyebrow">Annual spend</span><span class="small muted">n = <span id="n-sp">–</span></span></div>
+        <div class="exhibit-cap"><span class="eyebrow">Annual spend</span><span class="small muted" data-stat-live="n-sp">n = <span id="n-sp">–</span></span></div>
         <div class="hb" id="spend-hist"></div>
       </div>
     </div>
     <div class="exhibit" id="us-population-benchmark" aria-labelledby="us-population-title" tabindex="-1">
-      <div class="exhibit-cap" data-stat-fixed="Fixed U.S. location review through November 27, 2026. The national ranks use the 2025 Survey of Consumer Finances.">
+      <div class="exhibit-cap">
         <h3 id="us-population-title">How FatFIRE households rank in the U.S.</h3>
       </div>
       <p class="small">Among 181 survey households with U.S. location evidence, the median reported net worth ranked in about the <strong>top 4%</strong> nationally and median household income ranked in about the <strong>top 3%</strong>. The table shows the national rank of each survey quartile.</p>
@@ -601,7 +600,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
           </tbody>
         </table>
       </div>
-      <p class="small">The estimated U.S. top 1% cutoffs were <strong>$16.8M in net worth</strong> and <strong>$1.19M in annual income</strong>. About 9% of the survey’s U.S. wealth reporters and 18% of its income reporters reached those respective cutoffs. Of 90 households with both figures, 28 ranked in the top 5% on both and 4 ranked in the top 1% on both.</p>
+      <p class="small" data-stat-fixed="Fixed U.S. location review through November 27, 2026. The national ranks use the 2025 Survey of Consumer Finances.">The estimated U.S. top 1% cutoffs were <strong>$16.8M in net worth</strong> and <strong>$1.19M in annual income</strong>. About 9% of the survey’s U.S. wealth reporters and 18% of its income reporters reached those respective cutoffs. Of 90 households with both figures, 28 ranked in the top 5% on both and 4 ranked in the top 1% on both.</p>
       <p class="small muted">Ranks use the weighted 2025 Survey of Consumer Finances across U.S. families of all ages and regions. SCF income covers calendar 2024. Both sets of figures use 2026 dollars. Survey wealth uses total net worth, and each row uses households that reported that measure. <a href="https://www.federalreserve.gov/econres/scfindex.htm">Federal Reserve survey data</a> · <a href="https://www.bls.gov/cpi/tables/supplemental-files/">BLS inflation data</a>.</p>
     </div>
   </section>
@@ -672,14 +671,14 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
         <p class="small muted" id="income-fit"></p>
       </div>
       <div class="exhibit">
-        <div class="exhibit-cap" data-stat-live="joint-chart"><h3>Spending by net worth and income</h3><span class="small muted" id="spending-map-count"></span></div>
+        <div class="exhibit-cap"><h3>Spending by net worth and income</h3><span class="small muted" data-stat-live="joint-chart"><span id="spending-map-count"></span></span></div>
         <div id="spending-map-legend" class="legend"></div>
         <div class="point-plot" id="spending-map"></div>
         <p class="small muted" id="spending-map-fit"></p>
         <p class="compare-note" id="spending-map-comparison" hidden></p>
       </div>
       <div class="exhibit">
-        <div class="exhibit-cap" data-stat-live="work-table"><span class="eyebrow">Working vs retired</span><span class="small muted">Median spend ÷ NW, median spend and count in each band</span></div>
+        <div class="exhibit-cap"><span class="eyebrow">Working vs retired</span><span class="small muted" data-stat-live="work-table">Median spend ÷ NW, median spend and count in each band</span></div>
         <div class="table-wrap">
           <table id="status-table">
             <thead><tr><th>Net worth</th><th class="num">Working</th><th class="num">Retired or semi-retired</th></tr></thead>
@@ -697,11 +696,11 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     </div>
     <p class="exhibit-intro" data-stat-fixed="The original figures use 102 itemized budgets for shares and 292 households with category prices.">Only 102 posters gave budgets itemized enough to show proportions, so read these bars as a rough sketch. Housing (mortgage or rent, property tax, upkeep, utilities) is the biggest line everywhere, but its share falls as wealth rises. Travel, children (mostly private school and activities), charity and personal spending take up the difference. The table of dollar amounts draws on a wider set of 292 households that priced at least one category.</p>
     <div class="exhibit">
-      <div class="exhibit-cap" data-stat-live="n-item"><span class="eyebrow">Average share of annual spend, by net worth</span><span class="small muted"><span id="n-item">–</span> itemized budgets</span></div>
+      <div class="exhibit-cap"><span class="eyebrow">Average share of annual spend, by net worth</span><span class="small muted" data-stat-live="n-item"><span id="n-item">–</span> itemized budgets</span></div>
       <div id="cat-bars"></div>
     </div>
     <div class="exhibit">
-      <div class="exhibit-cap" data-stat-live="n-priced"><span class="eyebrow">Typical dollar amounts, among people who list the category</span><span class="small muted">Median $/yr (count) · <span id="n-priced">–</span> households</span></div>
+      <div class="exhibit-cap"><span class="eyebrow">Typical dollar amounts, among people who list the category</span><span class="small muted" data-stat-live="n-priced">Median $/yr (count) · <span id="n-priced">–</span> households</span></div>
       <div class="table-wrap"><table id="cat-amounts"></table></div>
     </div>
   </section>
@@ -713,7 +712,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     </div>
     <p class="exhibit-intro" data-stat-fixed="The original luxury review drew on 804 first-hand accounts in 77 threads.">This section draws on 804 first-hand accounts from 77 threads about flying, jets, boats, second homes and staff, plus mentions in the main sample. The chart shows the net worth of people who said they do each thing, where they gave one. Many accounts give no net worth, so the counts are small and the ranges are wide. Cost figures below are in 2026 dollars.</p>
     <div class="exhibit">
-      <div class="exhibit-cap" data-stat-live="lux-chart"><span class="eyebrow">Net worth of people who say they do it</span><span class="small muted">Square = median, bar = middle half, dots = individuals</span></div>
+      <div class="exhibit-cap"><span class="eyebrow">Net worth of people who say they do it</span><span class="small muted" data-stat-live="lux-chart">Square = median, bar = middle half, dots = individuals</span></div>
       <div id="lux-range"></div>
     </div>
     <div class="lux-grid">
@@ -795,7 +794,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     </div>
     </div>
     <div class="exhibit">
-      <div class="exhibit-cap" data-stat-live="growth-decomp"><span class="eyebrow">Where the growth came from</span><span class="small muted">Per year, as a share of average net worth over each pair of reports</span></div>
+      <div class="exhibit-cap"><span class="eyebrow">Where the growth came from</span><span class="small muted" data-stat-live="growth-decomp">Per year, as a share of average net worth over each pair of reports</span></div>
       <div class="table-wrap">
         <table id="decomp-table">
           <thead><tr><th>Who</th><th class="num">Pairs</th><th class="num">Income</th><th class="num">Tax</th><th class="num">Spend</th><th class="num">Investment gains</th><th class="num">Net worth change</th><th class="num">Implied return</th><th class="num">S&amp;P 500</th></tr></thead>
@@ -890,13 +889,13 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
         <li><strong>Name what one more year buys.</strong> A final vest, a healthcare bridge or funding for children can give the extra year a purpose. At a 3% starting withdrawal rate, another $1M in after-tax savings adds $30K to the first year's budget. <a href="https://www.reddit.com/r/fatFIRE/comments/1quw3ce/" target="_blank" rel="noopener">One-more-year discussion</a>.</li>
         <li><strong>Try an ordinary week away from work.</strong> Posters suggest a sabbatical, shorter hours or one spouse leaving first. They ask who is free on a weekday, what gives the week structure and how household duties change. <a href="https://www.reddit.com/r/fatFIRE/comments/13bxh9x/" target="_blank" rel="noopener">Phased exits</a>.</li>
       </ul>
-      <h4 id="returning-to-work" tabindex="-1" data-stat-fixed="Selected first-hand accounts of returning to work from public r/fatFIRE discussions.">Going back to work</h4>
+      <h4 id="returning-to-work" tabindex="-1">Going back to work</h4>
       <ul class="retirement-rules small">
         <li><strong>Missing the work.</strong> One poster retired at 35 and took a job three years later after missing the challenge and company. <a href="https://www.reddit.com/r/fatFIRE/comments/1sscb81/comment/ohpfsib/" target="_blank" rel="noopener">Return after three years</a>.</li>
         <li><strong>Pay and benefits.</strong> A 53-year-old went from part-time work to a full-time job after net worth fell about $1M to $7.5M. They wanted pay and benefits during the downturn and missed working with others. <a href="https://www.reddit.com/r/fatFIRE/comments/y21evo/" target="_blank" rel="noopener">2022 return</a>.</li>
         <li><strong>Family schedules.</strong> A couple returned after about five years away. The author said their children were still in school and their friends were working, so they could rarely travel with the people they wanted to see. Their next target was when both children would be in college. <a href="https://www.reddit.com/r/fatFIRE/comments/1xb9v3a/" target="_blank" rel="noopener">Five-year break</a>.</li>
         <li><strong>A new expense.</strong> One retiree worked for about two years to afford a nicer home after a move. <a href="https://www.reddit.com/r/fatFIRE/comments/145bdk4/comment/jnmdn5u/" target="_blank" rel="noopener">Housing example</a>.</li>
-        <li><strong>A short-lived return.</strong> One retiree accepted a part-time job in their old industry and decided to leave after a month of field training. <a href="https://www.reddit.com/r/fatFIRE/comments/1ea37wi/" target="_blank" rel="noopener">Trial return</a>.</li>
+        <li data-stat-fixed="Selected first-hand accounts of returning to work from public r/fatFIRE discussions."><strong>A short-lived return.</strong> One retiree accepted a part-time job in their old industry and decided to leave after a month of field training. <a href="https://www.reddit.com/r/fatFIRE/comments/1ea37wi/" target="_blank" rel="noopener">Trial return</a>.</li>
       </ul>
       <p class="small muted" data-stat-fixed="The archive screen counts the first later working or semi-retired label after a retired label. We checked the underlying accounts for those 15 flags.">Of 43 histories with a retired label and a later status report, 9 later showed working and 6 semi-retired. The source review found actual returns alongside continuing consulting, a spouse's earnings, and changes in how posters described the same work. One entrepreneur explicitly reported starting a new company after a six-month break. Uneven follow-up leaves the return rate unknown. <a href="https://www.reddit.com/r/fatFIRE/comments/14zovcl/">The break</a> · <a href="https://www.reddit.com/r/fatFIRE/comments/1fb513k/">Starting a company</a>.</p>
       <p class="small muted" data-stat-fixed="First-person retirement follow-up, with the portfolio balance as quoted.">Some exits are gradual. One person described retiring with $6.5M liquid and staying with the same employer two days a week. A year later, they said the role gave them structure and included health insurance, and the earnings covered their bills. <a href="https://www.reddit.com/r/fatFIRE/comments/12ufcki/">Part-time follow-up</a>.</p>
@@ -1001,7 +1000,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     </div>
       <p class="small muted" id="a-fit"></p>
     <div class="exhibit">
-      <div class="exhibit-cap" data-stat-live="growth-by-age"><span class="eyebrow">The same people, years apart, by age</span><span class="small muted">Repeat posters from Exhibit 7 · real growth per year, first report to last</span></div>
+      <div class="exhibit-cap"><span class="eyebrow">The same people, years apart, by age</span><span class="small muted" data-stat-live="growth-by-age">Repeat posters from Exhibit 7 · real growth per year, first report to last</span></div>
       <div class="table-wrap">
         <table id="age-panel-table">
           <thead><tr><th>Age at first report</th><th class="num">People</th><th class="num">Median start NW</th><th class="num">Median growth</th><th class="num">Middle half</th><th class="num">S&amp;P 500</th><th class="num">Beat index</th><th class="num">Fell</th></tr></thead>
@@ -1089,8 +1088,8 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       <h2 id="title-housing-tenure">Owning vs renting the primary home</h2>
     </div>
     <div class="exhibit">
-      <div class="exhibit-cap" data-stat-live="housing-tenure">
-        <span class="small muted" id="tenure-coverage"></span>
+      <div class="exhibit-cap">
+        <span class="small muted" data-stat-live="housing-tenure"><span id="tenure-coverage"></span></span>
       </div>
       <p class="small" id="tenure-summary"></p>
       <div class="legend" id="tenure-legend"></div>
@@ -1141,9 +1140,9 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     <p class="small muted" id="estate-wealth-pair" hidden></p>
     <p class="small muted">The value views use the same scales as the primary-home exhibit. Gross property value can exceed net worth because net worth deducts liabilities. Medians and ranges require at least five households per band. Dollar values are in 2026 terms.</p>
     <div class="exhibit">
-      <div class="exhibit-cap" data-stat-live="estate-ownership">
+      <div class="exhibit-cap">
         <h3>Documented ownership and equity by net worth</h3>
-        <span class="small muted"><span id="estate-n">–</span> reviewed · <span id="estate-multiple">–</span> documented with 2+ properties</span>
+        <span class="small muted" data-stat-live="estate-ownership"><span id="estate-n">–</span> reviewed · <span id="estate-multiple">–</span> documented with 2+ properties</span>
       </div>
       <div class="table-wrap">
         <table id="estate-table" aria-label="Documented property ownership, value, and equity by net worth">
@@ -1208,7 +1207,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     <p class="compare-note" id="asset-comparison" hidden></p>
     </div>
     <div class="exhibit" aria-labelledby="asset-spending-title">
-      <div class="exhibit-cap" data-stat-live="asset-spending"><h3 id="asset-spending-title">Spending by total and investable wealth</h3><span class="small muted" id="asset-fit-count"></span></div>
+      <div class="exhibit-cap"><h3 id="asset-spending-title">Spending by total and investable wealth</h3><span class="small muted" data-stat-live="asset-spending"><span id="asset-fit-count"></span></span></div>
       <div class="two matched-plots">
         <div class="point-plot" id="asset-spending-total"></div>
         <div class="point-plot" id="asset-spending-investable"></div>
@@ -1225,7 +1224,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
           <thead><tr>
             <th scope="col">Assumed real return<small>after taxes and fees</small></th>
             <th scope="col" class="num"><span id="break-even-target-label">Assets per $100K spent</span><small>per year</small></th>
-            <th scope="col" class="num">Households whose spending is covered<span data-stat-live="break-even"></span></th>
+            <th scope="col" class="num" data-stat-live="break-even">Households whose spending is covered</th>
           </tr></thead>
           <tbody></tbody>
         </table>
@@ -1257,8 +1256,8 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
           <thead><tr>
             <th scope="col">Rate</th>
             <th scope="col" class="num">Annual draw<small>per $10M invested</small></th>
-            <th scope="col" class="num">All matched<span data-stat-live="spending-headroom-all"></span></th>
-            <th scope="col" class="num">$10M+ invested<span data-stat-live="spending-headroom-large"></span></th>
+            <th scope="col" class="num" data-stat-live="spending-headroom-all">All matched</th>
+            <th scope="col" class="num" data-stat-live="spending-headroom-large">$10M+ invested</th>
           </tr></thead>
           <tbody></tbody>
         </table>
@@ -1270,7 +1269,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       <p class="small muted">Spending less can preserve a safety margin or a bequest. Some people are already happy with their budget, while others say saving habits make purchases they want feel hard to justify. <a href="https://www.richmondfed.org/publications/research/working_papers/2021/wp_21-09">Retirement saving research</a> · <a href="https://www.reddit.com/r/fatFIRE/comments/1x59463/">Satisfied at $300K a year</a> · <a href="https://www.reddit.com/r/fatFIRE/comments/1h8fd9u/">Spending guilt</a>.</p>
     </div>
     <div class="exhibit">
-      <div class="exhibit-cap" data-stat-live="asset-components"><span class="eyebrow">What makes up the gap?</span><span class="small muted">Among households that gave a value for each asset</span></div>
+      <div class="exhibit-cap"><span class="eyebrow">What makes up the gap?</span><span class="small muted" data-stat-live="asset-components">Among households that gave a value for each asset</span></div>
       <div class="table-wrap">
         <table id="asset-components" aria-label="Reported assets outside the investable subtotal">
           <thead><tr><th scope="col">Asset</th><th scope="col" class="num">Households</th><th scope="col" class="num">Median value</th><th scope="col" class="num">Median share of the gap</th></tr></thead>
@@ -1287,9 +1286,8 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       <span class="eyebrow">Method</span>
       <h2 id="title-method">How this was put together, and what to distrust</h2>
     </div>
-    <div data-stat-fixed="Source coverage, historical sample counts, dollar conversion and analysis assumptions."></div>
     <ul>
-      <li><strong>Original source.</strong> r/fatFIRE posts and comments from the Arctic Shift Reddit archive, since Reddit blocks scripted access. I downloaded all 37,413 posts since 2016 and used: every post from 2016–2021 and a random 1,700 of the 2,439 from 2022 onward that mention both a net worth and a spending figure; comments mentioning both "NW" and "spend" from November 2024 to October 2026; and every comment in 61 threads that ask people what they spend, plus 77 threads about luxury spending, including the "$20–30M NW" thread that prompted this.</li>
+      <li data-stat-fixed="These counts describe the archive coverage for the original survey."><strong>Original source.</strong> r/fatFIRE posts and comments from the Arctic Shift Reddit archive, since Reddit blocks scripted access. I downloaded all 37,413 posts since 2016 and used: every post from 2016–2021 and a random 1,700 of the 2,439 from 2022 onward that mention both a net worth and a spending figure; comments mentioning both "NW" and "spend" from November 2024 to October 2026; and every comment in 61 threads that ask people what they spend, plus 77 threads about luxury spending, including the "$20–30M NW" thread that prompted this.</li>
       <li><strong>Household refresh.</strong> For both forums, the archive posts and comments in each new window were screened for a net-worth amount and spending language. The review kept accounts that gave their own current net worth and annual spending or a specific retirement budget. Previously counted accounts were skipped, and new accounts found in both forums were counted in r/fatFIRE. The resulting comparisons combine the original sample with these additional paired observations.</li>
       <li><strong>Extraction.</strong> Language models read each candidate and recorded only the author's own numbers, skipping advice, hypotheticals and stories about other people. Each Reddit account counts once (its most complete record). Spot checks matched the text, but expect some misreads of ranges, phrases like "low 8 figures", and currencies.</li>
       <li><strong>Inflation.</strong> Every dollar figure (net worth, spending, income, category amounts, luxury costs) is restated in 2026 dollars using the CPI for the year of the post, from ×1.38 for 2016 to ×1.22 for 2021 and ×1.05 for 2024. 29% of households come from posts before 2022.</li>
@@ -1481,9 +1479,9 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       nav.setAttribute("aria-label", `View for ${set.dataset.chartTitle}`);
       const meta = h("div", "chart-view-meta", null, bar);
       const scope = statBadge("live");
-      meta.append(scope);
       const count = h("span", "small muted", null, meta);
       count.setAttribute("data-chart-sample", "");
+      meta.append(scope);
       chartCounts.set(set.dataset.chart, { count, scope });
       set.prepend(bar);
       const panes = [...set.querySelectorAll(":scope > [data-chart-view]")];
@@ -1907,15 +1905,11 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       statScopes.set(anchor.dataset.statLive, marker);
     }
     for (const anchor of document.querySelectorAll("[data-stat-fixed]")) {
-      const marker = statBadge("fixed", anchor.dataset.statFixed);
-      marker.classList.add("stat-inline");
-      anchor.prepend(marker);
+      anchor.append(statBadge("fixed", anchor.dataset.statFixed));
     }
     for (const list of document.querySelectorAll(".findings")) {
-      for (const lead of list.querySelectorAll(":scope > li > span > strong:first-child")) {
-        const marker = statBadge("fixed", list.dataset.findingSample ?? "This finding comes from the original survey. The interactive figures use the current selection.");
-        marker.classList.add("stat-inline");
-        lead.after(marker);
+      for (const claim of list.querySelectorAll(":scope > li > span")) {
+        claim.append(statBadge("fixed", list.dataset.findingSample ?? "This finding comes from the original survey. The interactive figures use the current selection."));
       }
     }
   }
@@ -1933,10 +1927,9 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     let scope = quoteScopes.get(node);
     if (!scope) {
       scope = statBadge("live");
-      scope.classList.add("stat-inline");
       quoteScopes.set(node, scope);
     }
-    node.replaceChildren(scope, text);
+    node.replaceChildren(text, scope);
     setScopeDetail(scope, detail);
   }
 
@@ -3061,6 +3054,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       h("dt", null, label, summary);
       h("dd", null, value, summary);
     }
+    return summary;
   }
 
   function wealthLookup(S, homes, homeFit) {
@@ -3091,10 +3085,8 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     const gaps = [];
     for (const { label, rows, x, y, model, own, format, includeIncome } of measures) {
       const card = h("div", "wealth-lookup-card", null, results);
-      const head = h("div", "wealth-lookup-head", null, card);
-      h("h4", null, label, head);
+      h("h4", null, label, card);
       const scope = statBadge("live");
-      head.append(scope);
       const details = [];
       if (byWealth) details.push(`The net-worth fit uses ${householdSample(rows.length, "with both figures reported")}`);
       if (includeIncome && byIncome) {
@@ -3107,9 +3099,10 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
         estimates.push(["Estimate using income only", incomeEstimate == null ? "–" : format(incomeEstimate)]);
         if (byWealth) estimates.push(["Estimate using net worth and income", jointEstimate == null ? "–" : format(jointEstimate)]);
       }
-      lookupFacts(card, estimates);
+      const estimateFacts = lookupFacts(card, estimates);
       if (!byWealth) {
         setScopeDetail(scope, details.join(" "));
+        estimateFacts.lastElementChild.append(scope);
         continue;
       }
 
@@ -3124,11 +3117,12 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       if (estimate == null || !adjusted.length) gaps.push(label.toLowerCase());
 
       h("h5", null, "Peer comparison · net worth only", card);
-      lookupFacts(card, [
+      const peerFacts = lookupFacts(card, [
         ["Middle half of peers", middle],
         ["Nearby peers", fmtN(local.length)],
         ["Peers below you", rank],
       ]);
+      peerFacts.lastElementChild.append(scope);
     }
     const notes = [];
     if (gaps.length) {
