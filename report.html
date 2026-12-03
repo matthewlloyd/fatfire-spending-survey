@@ -108,7 +108,7 @@ header.mast { padding-top: 48px; display: grid; gap: 20px; border-bottom: 2px so
 h2[id], #report-contents, section[id] { scroll-margin-top: 16px; }
 #home-running-costs, #portfolio-break-even, #retirement-trajectories, #returning-to-work { scroll-margin-top: 88px; }
 #spending-headroom, #rotating-between-homes { scroll-margin-top: 88px; }
-#escape-velocity-thresholds, #big-ticket-spending { scroll-margin-top: 88px; }
+#escape-velocity-thresholds, #big-ticket-spending, #us-population-benchmark { scroll-margin-top: 88px; }
 
 /* summary ledger */
 .ledger { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); border-top: 1px solid var(--rule); }
@@ -230,6 +230,9 @@ thead th small { display: block; text-transform: none; letter-spacing: 0; color:
 #tenure-bars [data-tenure="unknown"] .seg-label { color: var(--ink); }
 :is(#break-even-table, #spending-headroom-table) th.num { white-space: normal; }
 :is(#break-even-table, #spending-headroom-table) td small { display: block; color: var(--muted); }
+#us-population-table th { white-space: normal; }
+#us-population-table td small, #us-population-table tbody th small { display: block; color: var(--muted); }
+#us-population-table small { font-weight: 400; }
 #home-running-cost-table tbody small { display: block; font-family: var(--font-body); font-weight: 400; color: var(--muted); }
 #home-running-cost-table th { position: static; z-index: auto; background: transparent; }
 #home-running-cost-table .cost-group th { background: var(--row-hover); font-family: var(--font-body); white-space: normal; }
@@ -244,6 +247,8 @@ thead th small { display: block; text-transform: none; letter-spacing: 0; color:
   #spending-headroom-table :is(th, td) { padding-inline: 6px; }
   #spending-headroom-table tbody th { min-width: 0; }
   #spending-headroom-table td.num { white-space: normal; }
+  #us-population-table :is(th, td) { padding-inline: 4px; }
+  #us-population-table tbody th { min-width: 0; }
   #home-running-cost-table :is(th, td) { padding-inline: 6px; }
   #home-running-cost-table tbody th { min-width: 0; }
   #home-rotation-table :is(th, td) { padding-inline: 6px; }
@@ -580,6 +585,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
         <div class="hb" id="spend-hist"></div>
       </div>
     </div>
+{{US_POPULATION_BENCHMARK}}
   </section>
 
   <section class="report-exhibit" id="h-scatter" aria-labelledby="title-scatter" tabindex="-1">

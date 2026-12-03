@@ -43,6 +43,8 @@ The survey draws on public posts and comments collected through the [Arctic Shif
 
 The sample is self-selected and the extraction is imperfect. The page's **Method** section explains the sources, definitions and limitations in detail.
 
+Exhibit 1 uses `data/us_population_benchmark.json` for the fixed comparison with the Federal Reserve’s 2025 Survey of Consumer Finances. The aggregate file records the November 27 U.S. location review and the weighted national ranks in 2026 dollars.
+
 ## Rebuilding and publishing
 
 Run from the repository root with Python 3.10 or newer:

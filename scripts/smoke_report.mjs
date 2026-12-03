@@ -24,6 +24,14 @@ function testPage() {
   const originalFinding = summaryFinding.textContent;
   const homeCosts = select('#home-running-cost-table');
   const fixedHomeCosts = homeCosts.textContent;
+  const usBenchmark = select('#us-population-benchmark');
+  const fixedUsBenchmark = usBenchmark.textContent;
+  const usBenchmarkRows = [...select('#us-population-table').tBodies[0].rows];
+  verify(usBenchmark.closest('#h-dist') && usBenchmark.querySelector('[data-stat-kind="fixed"]') &&
+    usBenchmark.querySelector('a[href="https://www.federalreserve.gov/econres/scfindex.htm"]') &&
+    usBenchmarkRows.length === 2 &&
+    usBenchmarkRows.every((row) => row.cells.length === 4 && row.querySelectorAll('td small').length === 3),
+    'U.S. benchmarks show both measures with national ranks and fixed scope');
   const trajectories = select('#retirement-trajectories');
   const fixedTrajectories = trajectories.textContent;
   const retiredSpending = select('#spending-headroom [data-stat-fixed]');
@@ -93,7 +101,8 @@ function testPage() {
     verify(ledgerBadge('k-wr').getAttribute('aria-label') === 'Follows filters' &&
       scopeDetail(ledgerBadge('k-wr')).includes(`${number(matching.filter(paired).length)} household`) &&
       summaryFinding.textContent === originalFinding && homeCosts.textContent === fixedHomeCosts &&
-      trajectories.textContent === fixedTrajectories && retiredSpending.textContent === fixedRetiredSpending,
+      trajectories.textContent === fixedTrajectories && retiredSpending.textContent === fixedRetiredSpending &&
+      usBenchmark.textContent === fixedUsBenchmark,
       'Live sample details change with filters while fixed findings and sourced examples stay stable');
     verify(!/NaN|Infinity/.test(select('#c-fit').textContent), 'Invalid comparison estimate');
     verify(select('#asset-n').textContent === number(balances.length), 'Filtered balance-sheet total');

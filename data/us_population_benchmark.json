@@ -1,0 +1,48 @@
+{
+  "through": "2026-11-27",
+  "benchmark_year": 2025,
+  "cohort": 181,
+  "net_worth": {
+    "households": 134,
+    "quartiles": [
+      {
+        "amount": 2811250,
+        "percentile": 90.595
+      },
+      {
+        "amount": 6512000,
+        "percentile": 96.305
+      },
+      {
+        "amount": 10849250,
+        "percentile": 98.131
+      }
+    ],
+    "top_one_cutoff": 16816823,
+    "top_one": 12
+  },
+  "income": {
+    "households": 118,
+    "quartiles": [
+      {
+        "amount": 348250,
+        "percentile": 93.752
+      },
+      {
+        "amount": 660000,
+        "percentile": 97.441
+      },
+      {
+        "amount": 975000,
+        "percentile": 98.522
+      }
+    ],
+    "top_one_cutoff": 1188952,
+    "top_one": 21
+  },
+  "both": {
+    "households": 90,
+    "top_five": 28,
+    "top_one": 4
+  }
+}

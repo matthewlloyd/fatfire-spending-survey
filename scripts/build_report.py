@@ -160,6 +160,52 @@ def attach_cost_of_living(rows, reviewed):
         rows[i]["col"] = band
 
 
+def us_population_benchmark(through):
+    benchmark = read_json(ROOT / "data" / "us_population_benchmark.json")
+    cutoff = date.fromisoformat(benchmark["through"])
+    if cutoff > through:
+        return ""
+
+    def dollars(amount):
+        return f"${amount / 1e6:.3g}M" if amount >= 1_000_000 else f"${amount / 1e3:,.0f}K"
+
+    def cells(measure):
+        return "".join(
+            f'<td class="num{(" strong" if index == 1 else "")}">{dollars(quartile["amount"])}'
+            f'<small>Top {100 - quartile["percentile"]:.1f}%</small></td>'
+            for index, quartile in enumerate(measure["quartiles"])
+        )
+
+    wealth = benchmark["net_worth"]
+    income = benchmark["income"]
+    paired = benchmark["both"]
+    year = benchmark["benchmark_year"]
+    median_wealth_rank = 100 - wealth["quartiles"][1]["percentile"]
+    median_income_rank = 100 - income["quartiles"][1]["percentile"]
+    top_wealth = 100 * wealth["top_one"] / wealth["households"]
+    top_income = 100 * income["top_one"] / income["households"]
+
+    return f"""    <div class="exhibit" id="us-population-benchmark" aria-labelledby="us-population-title" tabindex="-1">
+      <div class="exhibit-cap" data-stat-fixed="Fixed U.S. location review through {readable(cutoff)}. The national ranks use the {year} Survey of Consumer Finances.">
+        <h3 id="us-population-title">How FatFIRE households rank in the U.S.</h3>
+      </div>
+      <p class="small">Among {benchmark["cohort"]:,} survey households with U.S. location evidence, the median reported net worth ranked in about the <strong>top {median_wealth_rank:.0f}%</strong> nationally and median household income ranked in about the <strong>top {median_income_rank:.0f}%</strong>. The table shows the national rank of each survey quartile.</p>
+      <div class="table-wrap">
+        <table id="us-population-table" aria-label="Survey quartiles and their U.S. population ranks">
+          <thead>
+            <tr><th scope="col">Measure</th><th scope="col" class="num">Lower quartile</th><th scope="col" class="num">Median</th><th scope="col" class="num">Upper quartile</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Total net worth<small>{wealth["households"]:,} households</small></th>{cells(wealth)}</tr>
+            <tr><th scope="row">Annual income before tax<small>{income["households"]:,} households</small></th>{cells(income)}</tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small">The estimated U.S. top 1% cutoffs were <strong>{dollars(wealth["top_one_cutoff"])} in net worth</strong> and <strong>{dollars(income["top_one_cutoff"])} in annual income</strong>. About {top_wealth:.0f}% of the survey’s U.S. wealth reporters and {top_income:.0f}% of its income reporters reached those respective cutoffs. Of {paired["households"]:,} households with both figures, {paired["top_five"]:,} ranked in the top 5% on both and {paired["top_one"]:,} ranked in the top 1% on both.</p>
+      <p class="small muted">Ranks use the weighted {year} Survey of Consumer Finances across U.S. families of all ages and regions. SCF income covers calendar {year - 1}. Both sets of figures use 2026 dollars. Survey wealth uses total net worth, and each row uses households that reported that measure. <a href="https://www.federalreserve.gov/econres/scfindex.htm">Federal Reserve survey data</a> · <a href="https://www.bls.gov/cpi/tables/supplemental-files/">BLS inflation data</a>.</p>
+    </div>"""
+
+
 def home_running_cost_rows(through):
     quotes = read_json(ROOT / "data" / "home_running_costs.json")
     groups = {
@@ -397,6 +443,7 @@ def render(through):
         "COUNT_CHUBBY_PAIRED": f"{len(chubby):,}",
         "COUNT_CHUBBY_ALL": f"{BASELINE_CHUBBY_TOTAL + added_chubby:,}",
         "COUNT_VERIFIED": f"{sum(row.get('verified') is True for row in records):,}",
+        "US_POPULATION_BENCHMARK": us_population_benchmark(end),
         "HOME_RUNNING_COST_ROWS": home_running_cost_rows(end),
         "RETIREMENT_COVERAGE": retirement_coverage,
         "RETIREMENT_CASES": retirement_cases,

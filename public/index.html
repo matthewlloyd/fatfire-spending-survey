@@ -108,7 +108,7 @@ header.mast { padding-top: 48px; display: grid; gap: 20px; border-bottom: 2px so
 h2[id], #report-contents, section[id] { scroll-margin-top: 16px; }
 #home-running-costs, #portfolio-break-even, #retirement-trajectories, #returning-to-work { scroll-margin-top: 88px; }
 #spending-headroom, #rotating-between-homes { scroll-margin-top: 88px; }
-#escape-velocity-thresholds, #big-ticket-spending { scroll-margin-top: 88px; }
+#escape-velocity-thresholds, #big-ticket-spending, #us-population-benchmark { scroll-margin-top: 88px; }
 
 /* summary ledger */
 .ledger { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); border-top: 1px solid var(--rule); }
@@ -230,6 +230,9 @@ thead th small { display: block; text-transform: none; letter-spacing: 0; color:
 #tenure-bars [data-tenure="unknown"] .seg-label { color: var(--ink); }
 :is(#break-even-table, #spending-headroom-table) th.num { white-space: normal; }
 :is(#break-even-table, #spending-headroom-table) td small { display: block; color: var(--muted); }
+#us-population-table th { white-space: normal; }
+#us-population-table td small, #us-population-table tbody th small { display: block; color: var(--muted); }
+#us-population-table small { font-weight: 400; }
 #home-running-cost-table tbody small { display: block; font-family: var(--font-body); font-weight: 400; color: var(--muted); }
 #home-running-cost-table th { position: static; z-index: auto; background: transparent; }
 #home-running-cost-table .cost-group th { background: var(--row-hover); font-family: var(--font-body); white-space: normal; }
@@ -244,6 +247,8 @@ thead th small { display: block; text-transform: none; letter-spacing: 0; color:
   #spending-headroom-table :is(th, td) { padding-inline: 6px; }
   #spending-headroom-table tbody th { min-width: 0; }
   #spending-headroom-table td.num { white-space: normal; }
+  #us-population-table :is(th, td) { padding-inline: 4px; }
+  #us-population-table tbody th { min-width: 0; }
   #home-running-cost-table :is(th, td) { padding-inline: 6px; }
   #home-running-cost-table tbody th { min-width: 0; }
   #home-rotation-table :is(th, td) { padding-inline: 6px; }
@@ -579,6 +584,25 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
         <div class="exhibit-cap" data-stat-live="n-sp"><span class="eyebrow">Annual spend</span><span class="small muted">n = <span id="n-sp">–</span></span></div>
         <div class="hb" id="spend-hist"></div>
       </div>
+    </div>
+    <div class="exhibit" id="us-population-benchmark" aria-labelledby="us-population-title" tabindex="-1">
+      <div class="exhibit-cap" data-stat-fixed="Fixed U.S. location review through November 27, 2026. The national ranks use the 2025 Survey of Consumer Finances.">
+        <h3 id="us-population-title">How FatFIRE households rank in the U.S.</h3>
+      </div>
+      <p class="small">Among 181 survey households with U.S. location evidence, the median reported net worth ranked in about the <strong>top 4%</strong> nationally and median household income ranked in about the <strong>top 3%</strong>. The table shows the national rank of each survey quartile.</p>
+      <div class="table-wrap">
+        <table id="us-population-table" aria-label="Survey quartiles and their U.S. population ranks">
+          <thead>
+            <tr><th scope="col">Measure</th><th scope="col" class="num">Lower quartile</th><th scope="col" class="num">Median</th><th scope="col" class="num">Upper quartile</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Total net worth<small>134 households</small></th><td class="num">$2.81M<small>Top 9.4%</small></td><td class="num strong">$6.51M<small>Top 3.7%</small></td><td class="num">$10.8M<small>Top 1.9%</small></td></tr>
+            <tr><th scope="row">Annual income before tax<small>118 households</small></th><td class="num">$348K<small>Top 6.2%</small></td><td class="num strong">$660K<small>Top 2.6%</small></td><td class="num">$975K<small>Top 1.5%</small></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small">The estimated U.S. top 1% cutoffs were <strong>$16.8M in net worth</strong> and <strong>$1.19M in annual income</strong>. About 9% of the survey’s U.S. wealth reporters and 18% of its income reporters reached those respective cutoffs. Of 90 households with both figures, 28 ranked in the top 5% on both and 4 ranked in the top 1% on both.</p>
+      <p class="small muted">Ranks use the weighted 2025 Survey of Consumer Finances across U.S. families of all ages and regions. SCF income covers calendar 2024. Both sets of figures use 2026 dollars. Survey wealth uses total net worth, and each row uses households that reported that measure. <a href="https://www.federalreserve.gov/econres/scfindex.htm">Federal Reserve survey data</a> · <a href="https://www.bls.gov/cpi/tables/supplemental-files/">BLS inflation data</a>.</p>
     </div>
   </section>
 
