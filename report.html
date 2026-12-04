@@ -108,7 +108,7 @@ header.mast { padding-top: 48px; display: grid; gap: 20px; border-bottom: 2px so
 h2[id], #report-contents, section[id] { scroll-margin-top: 16px; }
 #home-running-costs, #portfolio-break-even, #retirement-trajectories, #returning-to-work { scroll-margin-top: 88px; }
 #spending-headroom, #rotating-between-homes { scroll-margin-top: 88px; }
-#escape-velocity-thresholds, #big-ticket-spending, #us-population-benchmark, #highest-spending { scroll-margin-top: 88px; }
+#escape-velocity-thresholds, #big-ticket-spending, #us-population-benchmark, #highest-spending, #life-at-100m { scroll-margin-top: 88px; }
 
 /* summary ledger */
 .ledger { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); border-top: 1px solid var(--rule); }
@@ -136,7 +136,7 @@ section > .exhibit-heading {
 .exhibit-cap { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: baseline; }
 .exhibit-cap .eyebrow { color: var(--ink-2); }
 .retirement-case { display: grid; gap: 8px; padding-block: 14px 2px; border-top: 1px solid var(--rule); }
-:is(#retirement-trajectories, #portfolio-break-even, #highest-spending) h4 { margin: 0; font-family: var(--font-display); font-size: var(--step-0); }
+:is(#retirement-trajectories, #portfolio-break-even, #highest-spending, #life-at-100m) h4 { margin: 0; font-family: var(--font-display); font-size: var(--step-0); }
 .retirement-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 10px 16px; }
 .retirement-steps li { display: grid; align-content: start; gap: 3px; padding-inline-start: 10px; border-inline-start: 2px solid var(--rule); }
 .retirement-rules { display: grid; gap: 8px; margin: 0; padding-inline-start: 1.2rem; max-width: 72ch; }
@@ -233,7 +233,7 @@ thead th small { display: block; text-transform: none; letter-spacing: 0; color:
 #us-population-table td small, #us-population-table tbody th small { display: block; color: var(--muted); }
 #us-population-table small { font-weight: 400; }
 #ultra-spending-table th, #ultra-scf-table th { white-space: normal; }
-#ultra-stories tbody th { min-width: 7rem; white-space: normal; }
+:is(#ultra-stories, #wealth-lifestyle-history) tbody th { min-width: 7rem; white-space: normal; }
 #highest-spending-counts th, #highest-spending-cases tbody th { white-space: normal; }
 .ultra-screen { display: inline-flex; gap: 6px; align-items: baseline; width: fit-content; }
 .ultra-screen input { accent-color: var(--accent); margin: 0; }
@@ -1305,6 +1305,28 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
         </table>
       </div>
       <p class="small" data-stat-fixed="Firsthand purchase decisions. Property prices and annual estimates are quoted as reported.">A $40M household reported about $100K in annual costs on a $1.75M second home. It considered a $5.5M–$6M third home with projected costs as high as $350K a year. A different household, worth $45M, estimated a $5.4M vacation-home upgrade would add $140K–$150K to its $600K annual budget. Both weighed the new bills against how often they would use the home or how much they wanted to keep invested. <a href="https://www.reddit.com/r/fatFIRE/comments/1wjkd3b/">Third-home decision</a> · <a href="https://www.reddit.com/r/RichPeoplePF/comments/1vbo0gf/">Vacation-home upgrade</a>.</p>
+    </div>
+
+    <div class="exhibit" id="life-at-100m" aria-labelledby="life-at-100m-title" tabindex="-1">
+      <div class="exhibit-cap"><h3 id="life-at-100m-title">What changes at $100M?</h3></div>
+      <p class="small" data-stat-fixed="Self-reported perspective from the December 2026 discussion. The commenter gives a wealth estimate and spending categories.">One commenter put their net worth around $200M and said they fly exclusively on private aircraft and own multiple homes. They described buying art through major auctions, hiring staff to manage a collection, and gaining access to sought-after alternative investments. They also emphasized preserving wealth, giving more to causes they care about, and spending time with their children. They saw buying and refitting a used yacht as realistic at $100M and said wealth around $200M still limits what they could commission. <a href="https://www.reddit.com/r/fatFIRE/comments/1ybgp4w/comment/19tjkyl880e1s/">Lifestyle and giving</a> · <a href="https://www.reddit.com/r/fatFIRE/comments/1ybgp4w/comment/19tjl02xdxfs5/">Yacht follow-up</a>.</p>
+      <p class="small" data-stat-fixed="Two first-person replies from the same discussion, with wealth figures as reported.">Another commenter who said they had passed $100M still lived in the home they owned below $10M and felt it met their needs. A household describing the move from $10M to $20M said it brought more financial security and less price checking. Both spouses still worked, they drove similar cars and kept their primary home, and they were finishing a second vacation home. <a href="https://www.reddit.com/r/fatFIRE/comments/1ybgp4w/comment/19tjmlmi1oizm/">Same home above $100M</a> · <a href="https://www.reddit.com/r/fatFIRE/comments/1ybgp4w/comment/19tjk9jv3jr51/">From $10M to $20M</a>.</p>
+      <h4>What changed in earlier accounts</h4>
+      <div class="table-wrap">
+        <table id="wealth-lifestyle-history" aria-label="Earlier firsthand accounts of lifestyle changes as wealth grew">
+          <thead><tr><th scope="col">Wealth or proceeds</th><th scope="col">What the household reported</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">$7M–$8M before a $110M exit</th><td>The family’s biggest upgrade was hiring a $160K-a-year estate manager to handle the house, travel, scheduling, and contractors. They said this made it practical to buy a second home and lend it to friends and family. <a href="https://www.reddit.com/r/fatFIRE/comments/1mbkd0t/comment/n5n60w3/">Estate manager and second home</a>.</td></tr>
+            <tr><th scope="row">$20M to $40M</th><td>They moved to a similar-size home with more land and a pool, remodeled it, and gave more. The commenter kept shopping at Costco, doing household chores, and driving a 13-year-old SUV. <a href="https://www.reddit.com/r/fatFIRE/comments/1szxde4/comment/oj5t4gx/">Home and everyday spending</a>.</td></tr>
+            <tr><th scope="row">$6M, $60M, then $270M</th><td>One household reported buying a $2M apartment, then a $6M apartment and two smaller ones for parents, and later a $10M house in Florida. At the last stage they spent a few million dollars a year on fine jewelry. The writer usually flew business class. <a href="https://www.reddit.com/r/fatFIRE/comments/1ba80q6/comment/ku2btry/">Property and jewelry</a>.</td></tr>
+            <tr><th scope="row">About $7M to over $30M</th><td>The writer recalled spending $350K a year before a business sale. After adding a home in Europe, expenses exceeded $450K a year, excluding some car and boat purchases. Later they sold most of their exotic cars and reported spending about $370K a year. <a href="https://www.reddit.com/r/fatFIRE/comments/zewvfk/comment/izd7fr8/">Spending over time</a>.</td></tr>
+            <tr><th scope="row">$45M after an exit</th><td>A family kept the same house through several high-earning years, then moved to a roughly $2M ranch around the exit. They reported a $30K monthly budget and said time to enjoy what they owned mattered most. <a href="https://www.reddit.com/r/fatFIRE/comments/14v7ui0/comment/jrei2mj/">Budget and time after the exit</a>.</td></tr>
+            <tr><th scope="row">$35M to $14M liquid</th><td>A retiree transferred $21M to trusts for children and grandchildren. The same household described broadly stable personal spending through years of large changes in wealth. <a href="https://www.reddit.com/r/fatFIRE/comments/1o9z0dy/comment/nkf6l9b/">Trust transfers</a> · <a href="https://www.reddit.com/r/fatFIRE/comments/1ba80q6/comment/ku2v41v/">Personal spending</a>.</td></tr>
+            <tr><th scope="row">Mid-teens millions</th><td>A homeowner estimated spending 10–15 hours a week on upkeep and arranging work. They sold a vintage sports car because it was costly to store and maintain and they rarely used it. <a href="https://www.reddit.com/r/fatFIRE/comments/1mbkd0t/comment/n5vixo3/">Time costs of ownership</a>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted" data-stat-fixed="Selected earlier discussions from the source review. Dollar amounts are as reported.">These accounts come from 2022–2026. They distinguish recurring expenses, asset purchases, and family transfers where the comments give enough detail.</p>
     </div>
 
     <div class="exhibit">
