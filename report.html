@@ -108,7 +108,7 @@ header.mast { padding-top: 48px; display: grid; gap: 20px; border-bottom: 2px so
 h2[id], #report-contents, section[id] { scroll-margin-top: 16px; }
 #home-running-costs, #portfolio-break-even, #retirement-trajectories, #returning-to-work, #retirement-budget-results { scroll-margin-top: 88px; }
 #spending-headroom, #spending-cuts, #rotating-between-homes { scroll-margin-top: 88px; }
-#escape-velocity-thresholds, #big-ticket-spending, #us-population-benchmark, #highest-spending, #life-at-100m { scroll-margin-top: 88px; }
+#escape-velocity-thresholds, #big-ticket-spending, #us-population-benchmark, #highest-spending, #surplus-giving, #life-at-100m { scroll-margin-top: 88px; }
 
 /* summary ledger */
 .ledger { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); border-top: 1px solid var(--rule); }
@@ -233,7 +233,7 @@ thead th small { display: block; text-transform: none; letter-spacing: 0; color:
 #us-population-table td small, #us-population-table tbody th small { display: block; color: var(--muted); }
 #us-population-table small { font-weight: 400; }
 #ultra-spending-table th, #ultra-scf-table th { white-space: normal; }
-:is(#ultra-stories, #wealth-lifestyle-history, #retirement-budget-table, #spending-cuts-table) tbody th { min-width: 7rem; white-space: normal; }
+:is(#ultra-stories, #wealth-lifestyle-history, #retirement-budget-table, #spending-cuts-table, #surplus-giving-table) tbody th { min-width: 7rem; white-space: normal; }
 #highest-spending-counts th, #highest-spending-cases tbody th { white-space: normal; }
 .ultra-screen { display: inline-flex; gap: 6px; align-items: baseline; width: fit-content; }
 .ultra-screen input { accent-color: var(--accent); margin: 0; }
@@ -752,6 +752,22 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       </div>
       <p class="small" data-stat-fixed="Two publicly readable retirement accounts. The dollar amounts are as reported.">Annual outlays can include unusually large bills. One retiree reported about $1M a year including $250K in taxes, largely from Roth conversions. Another reported going from $400K to over $1M early in retirement while building a vacation home and spending more on travel, hobbies, and cars. <a href="https://www.reddit.com/r/fatFIRE/comments/1vwvmwu/comment/p5nmrbh/">Taxes and conversions</a> · <a href="https://www.reddit.com/r/fatFIRE/comments/tkn5h8/comment/i1tlajk/">Early-retirement outlays</a>.</p>
     </div>
+    <div class="exhibit" id="surplus-giving" aria-labelledby="surplus-giving-title" tabindex="-1">
+      <div class="exhibit-cap"><h3 id="surplus-giving-title">Giving beyond the household budget</h3></div>
+      <p class="small" data-stat-fixed="Selected firsthand accounts from r/fatFIRE, with dollar amounts as reported.">One household spent <strong>$300K–$350K a year</strong> and had earmarked <strong>$15M for charity</strong>. The money was still in its brokerage account, and the family counted it separately from the $20M–$23M it considered available for its own needs. Other households reported the transfers they had already made. <a href="https://www.reddit.com/r/fatFIRE/comments/1fyh8ct/">Household budget and earmarked assets</a>.</p>
+      <div class="table-wrap">
+        <table id="surplus-giving-table" aria-label="Reported charitable giving and family wealth transfers">
+          <thead><tr><th scope="col">How they gave</th><th scope="col">What the household reported</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Annual gifts</th><td>One couple sent <strong>about $30K a year directly to charities</strong> and contributed another <strong>$50K a year to a donor-advised fund</strong>. They said they would work longer to sustain their giving in retirement. <a href="https://www.reddit.com/r/fatFIRE/comments/1eul023/comment/lit58wr/">Annual giving and retirement plans</a>.</td></tr>
+            <tr><th scope="row">After a business sale</th><td>Another household put <strong>$1M of the first $11M in net exit proceeds</strong> into a donor-advised fund and invested the remaining $10M for itself. <a href="https://www.reddit.com/r/fatFIRE/comments/170k39x/">Allocation of sale proceeds</a>.</td></tr>
+            <tr><th scope="row">Grants from a fund</th><td>One donor contributed about <strong>$5K a year</strong> to their fund and reported around <strong>$10K a year</strong> in grants. Another reported sending <strong>$350K–$400K a year</strong> from a fund with a balance of about $5M. <a href="https://www.reddit.com/r/fatFIRE/comments/1pa8hd3/comment/nri0e92/">Contributions and grants</a> · <a href="https://www.reddit.com/r/fatFIRE/comments/1pa8hd3/comment/nrhm9rs/">Larger fund and grants</a>.</td></tr>
+            <tr><th scope="row">Family wealth transfers</th><td>One retired couple reported transferring <strong>about $22M out of $38M in net worth</strong> in 2021. Their children were in their 40s by then. The total covered forgiveness of family mortgages and transfers of shares in the family investment company to trusts. <a href="https://www.reddit.com/r/fatFIRE/comments/1viv1ap/comment/p2ukpky/">Timing and assets transferred</a> · <a href="https://www.reddit.com/r/fatFIRE/comments/12xlgi3/comment/jhkhlvf/">Retirement history</a>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted">A contribution to a donor-advised fund leaves the household’s control when the sponsoring organization receives it. A grant records when the fund sends money on. Adding the two can count the same dollars twice. <a href="https://www.irs.gov/charities-non-profits/charitable-organizations/donor-advised-funds">IRS definition of donor-advised funds</a>.</p>
+    </div>
   </section>
 
   <section class="report-exhibit" id="h-lux" aria-labelledby="title-lux" tabindex="-1">
@@ -790,6 +806,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       </div>
       <p class="small muted" data-stat-fixed="The quoted amounts are selected first-hand accounts.">The examples use dollars as quoted. Family support spans recurring bills, one-time payments and gifts, each with a different effect on a household’s annual budget.</p>
       <p class="small muted" data-stat-fixed="Two households that itemized support in public r/fatFIRE budgets. Amounts are as quoted.">One household listed $2K per month for parents and $2.5K for a teenager’s rent and support, or about <strong>$54K a year</strong> combined. Another reported about <strong>$19K a year historically</strong> for adult children’s Roth IRA contributions, gifts and travel, and budgeted $45K going forward. College bills paid from 529s sat outside that line. <a href="https://www.reddit.com/r/fatFIRE/comments/1n1s3au/comment/nb0h65e/">Monthly family budget</a> · <a href="https://www.reddit.com/r/fatFIRE/comments/1xi0tjh/comment/19rtvy68480ma/">Historical and planned support</a>.</p>
+      <p class="small"><a href="#surplus-giving">See charitable gifts and one-time wealth transfers</a>.</p>
     </div>
   </section>
 
