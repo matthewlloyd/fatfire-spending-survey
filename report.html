@@ -106,7 +106,7 @@ header.mast { padding-top: 48px; display: grid; gap: 20px; border-bottom: 2px so
   scroll-padding-top: var(--report-toolbar-bottom);
 }
 h2[id], #report-contents, section[id] { scroll-margin-top: 16px; }
-#home-running-costs, #portfolio-break-even, #retirement-trajectories, #returning-to-work { scroll-margin-top: 88px; }
+#home-running-costs, #portfolio-break-even, #retirement-trajectories, #returning-to-work, #retirement-budget-results { scroll-margin-top: 88px; }
 #spending-headroom, #rotating-between-homes { scroll-margin-top: 88px; }
 #escape-velocity-thresholds, #big-ticket-spending, #us-population-benchmark, #highest-spending, #life-at-100m { scroll-margin-top: 88px; }
 
@@ -233,7 +233,7 @@ thead th small { display: block; text-transform: none; letter-spacing: 0; color:
 #us-population-table td small, #us-population-table tbody th small { display: block; color: var(--muted); }
 #us-population-table small { font-weight: 400; }
 #ultra-spending-table th, #ultra-scf-table th { white-space: normal; }
-:is(#ultra-stories, #wealth-lifestyle-history) tbody th { min-width: 7rem; white-space: normal; }
+:is(#ultra-stories, #wealth-lifestyle-history, #retirement-budget-table) tbody th { min-width: 7rem; white-space: normal; }
 #highest-spending-counts th, #highest-spending-cases tbody th { white-space: normal; }
 .ultra-screen { display: inline-flex; gap: 6px; align-items: baseline; width: fit-content; }
 .ultra-screen input { accent-color: var(--accent); margin: 0; }
@@ -902,6 +902,20 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       <div class="exhibit-cap"><h3 id="retirement-trajectories-title">When people actually stopped working</h3></div>
       <p class="small muted" data-stat-fixed="The archive screen includes repeat posters even when their definition of net worth changed. The timelines and rules are selected examples from public r/fatFIRE discussions.">{{RETIREMENT_COVERAGE}}</p>
       {{RETIREMENT_CASES}}
+      <h4 id="retirement-budget-results" tabindex="-1">What happened to retirement budgets?</h4>
+      <p class="small muted" data-stat-fixed="Selected publicly readable r/fatFIRE accounts. Budget amounts and spending figures are quoted as reported.">Some households posted an estimate and then described what they spent. Each example specifies whether the follow-up covers an annual total, a spending rate, or part of a year. Amounts are as reported.</p>
+      <div class="table-wrap">
+        <table id="retirement-budget-table" aria-label="Retirement budgets and later spending reported by the same households">
+          <thead><tr><th scope="col">Planning figure</th><th scope="col">Spending afterward</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">About $200K a year before leaving</th><td>The household expected spending to stay near that level and reported about <strong>$200K a year</strong> around 18 months after retirement. A possible move to a higher-cost area raised its projections to $300K–$350K. <a href="https://www.reddit.com/r/fatFIRE/comments/1d1noep/comment/l5vks17/">Before leaving</a> · <a href="https://www.reddit.com/r/fatFIRE/comments/1wjywdz/">Later spending and housing plans</a>.</td></tr>
+            <tr><th scope="row">$265K at the start of a retirement year</th><td>A household that had recently retired reported <strong>about $270K in 2023</strong>. During the year it revised the budget to $300K, partly for children’s lessons and camps. Donations from an existing donor-advised fund were outside the ledger. <a href="https://www.reddit.com/r/fatFIRE/comments/18vf3m3/">Itemized year-end budget</a>.</td></tr>
+            <tr><th scope="row">$257K annual budget at departure</th><td>One year later, the writer said day-to-day spending was close to plan and mentioned large purchases beyond the budget. Commuting and other work costs fell. Home projects and daycare cost more, including the loss of an employer daycare subsidy. <a href="https://www.reddit.com/r/fatFIRE/comments/1kcdisl/">Budget at departure</a> · <a href="https://www.reddit.com/r/fatFIRE/comments/1t1aq32/">First-year review</a>.</td></tr>
+            <tr><th scope="row">$120K used for the initial savings target</th><td>A former physician reported <strong>$180K in year one and $200K in year two</strong>, with travel and family gifts contributing to the increase. The $120K was based on expenses early in planning. Spending had already risen by the time they left work. <a href="https://www.reddit.com/r/fatFIRE/comments/1ttgt9c/comment/op2hrlo/">Planning baseline and annual outlays</a>.</td></tr>
+            <tr><th scope="row">A little over $280K allowed in Year 1</th><td>Spending through June used <strong>about 86% of the year-to-date allowance</strong>, including a roughly $50K yard project. The author retired in March, and their spouse kept working. <a href="https://www.reddit.com/r/fatFIRE/comments/1vf2bob/comment/p1mtouq/">Partial-year review</a>.</td></tr>
+          </tbody>
+        </table>
+      </div>
       <h4>Rules of thumb people use</h4>
       <ul class="retirement-rules small">
         <li><strong>Use the spending the portfolio has to fund.</strong> The discussion ranges from 25× annual spending at 4% to about 33× at 3% and 40× at 2.5%. Some posters set separate essential and discretionary budgets so they know what they could cut after a downturn. <a href="https://www.reddit.com/r/fatFIRE/comments/13l0prw/" target="_blank" rel="noopener">Withdrawal-rate discussion</a>.</li>

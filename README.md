@@ -38,6 +38,8 @@ The income exhibit shows fitted spending contours over net worth and income, wit
 
 **When people actually stopped working** uses the archive screen and source-linked case timelines in `data/retirement_trajectories.json`. A candidate has a working report followed by a retired report in the same history. The selected exit accounts identify when people actually stopped and whether a spouse kept working where reported. The cases use dollars as originally quoted and stay fixed under the filters.
 
+The retirement-budget examples show how selected households’ plans compared with their own later spending. They identify full-year totals, partial-year checks, and reported spending rates and stay fixed under the filters.
+
 The retirement follow-up reviewed the underlying reports for the 15 histories flagged as working or semi-retired after a retired label and the 33 working-to-retired candidates. The screen can also pick up ongoing consulting, earnings from a spouse, and inconsistent labels. The case timelines compare same-period spending or a stated budget with liquid assets where available, and identify when the person reported actually leaving.
 
 The two-variable exhibits offer Points, Bands and Table views for the same set of eligible households. Points show each observation and any regression fit for the plotted relationship. The legend names any variables held fixed. Bands show the median and middle half of observed values, and Table gives exact figures and counts. Views share the wealth bands where net worth is the grouping variable and keep the reader's comparison figures when switching. The age exhibit lets readers toggle income bands across all three views.

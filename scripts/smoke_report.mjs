@@ -69,6 +69,11 @@ function testPage() {
     trajectories.querySelector('[data-stat-kind="fixed"]') && retirementCases.length >= 4 &&
     retirementCases.every((row) => row.querySelectorAll('.retirement-steps li').length >= 2 && row.querySelector('a[href^="https://www.reddit.com/"]')),
     'Retirement timelines sit within the repeat-poster exhibit, link back to sources and carry the fixed scope');
+  const budgetRows = [...select('#retirement-budget-table tbody').rows];
+  verify(select('#retirement-budget-results').closest('#retirement-trajectories') && budgetRows.length === 5 &&
+    select('#retirement-budget-results').nextElementSibling.querySelector('[data-stat-kind="fixed"]') &&
+    budgetRows.every((row) => row.querySelector('th[scope="row"]') && row.querySelector('a[href^="https://www.reddit.com/"]')),
+    'Retirement budget examples carry fixed scope and firsthand source links');
   const checkHeadline = () => {
     verify(select('.lede').textContent.includes(number(records.length)), 'Household total');
     const mast = select('.mast-meta').textContent;
