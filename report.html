@@ -107,7 +107,7 @@ header.mast { padding-top: 48px; display: grid; gap: 20px; border-bottom: 2px so
 }
 h2[id], #report-contents, section[id] { scroll-margin-top: 16px; }
 #home-running-costs, #portfolio-break-even, #retirement-trajectories, #returning-to-work, #retirement-budget-results { scroll-margin-top: 88px; }
-#spending-headroom, #rotating-between-homes { scroll-margin-top: 88px; }
+#spending-headroom, #spending-cuts, #rotating-between-homes { scroll-margin-top: 88px; }
 #escape-velocity-thresholds, #big-ticket-spending, #us-population-benchmark, #highest-spending, #life-at-100m { scroll-margin-top: 88px; }
 
 /* summary ledger */
@@ -233,7 +233,7 @@ thead th small { display: block; text-transform: none; letter-spacing: 0; color:
 #us-population-table td small, #us-population-table tbody th small { display: block; color: var(--muted); }
 #us-population-table small { font-weight: 400; }
 #ultra-spending-table th, #ultra-scf-table th { white-space: normal; }
-:is(#ultra-stories, #wealth-lifestyle-history, #retirement-budget-table) tbody th { min-width: 7rem; white-space: normal; }
+:is(#ultra-stories, #wealth-lifestyle-history, #retirement-budget-table, #spending-cuts-table) tbody th { min-width: 7rem; white-space: normal; }
 #highest-spending-counts th, #highest-spending-cases tbody th { white-space: normal; }
 .ultra-screen { display: inline-flex; gap: 6px; align-items: baseline; width: fit-content; }
 .ultra-screen input { accent-color: var(--accent); margin: 0; }
@@ -918,7 +918,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       </div>
       <h4>Rules of thumb people use</h4>
       <ul class="retirement-rules small">
-        <li><strong>Use the spending the portfolio has to fund.</strong> The discussion ranges from 25× annual spending at 4% to about 33× at 3% and 40× at 2.5%. Some posters set separate essential and discretionary budgets so they know what they could cut after a downturn. <a href="https://www.reddit.com/r/fatFIRE/comments/13l0prw/" target="_blank" rel="noopener">Withdrawal-rate discussion</a>.</li>
+        <li><strong>Use the spending the portfolio has to fund.</strong> The discussion ranges from 25× annual spending at 4% to about 33× at 3% and 40× at 2.5%. Some posters set separate essential and discretionary budgets so they know what they could cut after a downturn. <a href="https://www.reddit.com/r/fatFIRE/comments/13l0prw/" target="_blank" rel="noopener">Withdrawal-rate discussion</a> · <a href="#spending-cuts">What households did in downturns</a>.</li>
         <li><strong>Name what one more year buys.</strong> A final vest, a healthcare bridge or funding for children can give the extra year a purpose. At a 3% starting withdrawal rate, another $1M in after-tax savings adds $30K to the first year's budget. <a href="https://www.reddit.com/r/fatFIRE/comments/1quw3ce/" target="_blank" rel="noopener">One-more-year discussion</a>.</li>
         <li><strong>Try an ordinary week away from work.</strong> Posters suggest a sabbatical, shorter hours or one spouse leaving first. They ask who is free on a weekday, what gives the week structure and how household duties change. <a href="https://www.reddit.com/r/fatFIRE/comments/13bxh9x/" target="_blank" rel="noopener">Phased exits</a>.</li>
       </ul>
@@ -1281,6 +1281,20 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       <p class="small muted" data-stat-fixed="Selected household reports. Ratios use the stated brokerage and retirement balances and exclude education accounts.">One person left work while their spouse still earned $400K a year. Their $240K current spending was about 2.8% of the $8.7M in brokerage and retirement accounts. Their planned $330K budget with taxes and future health insurance would take about 3.8%. Another retiree reported $240K in after-tax spending on $18M in equities, with a spouse still working and farm rent and dividends coming in. These balances and budgets give a benchmark for spending. Actual portfolio draws also depend on what other income covers. <a href="https://www.reddit.com/r/fatFIRE/comments/1wnexyb/">Healthcare and spouse income</a> · <a href="https://www.reddit.com/r/fatFIRE/comments/193i9xi/">First-year cash flow</a>.</p>
       <p class="small muted" data-stat-fixed="Two first-hand retirement spending updates. The amounts use dollars as quoted.">The bills people include can move these ratios. One retired household reported about $1M a year in outlays on $11M liquid, including $250K in taxes largely from Roth conversions. They also reported a $120K annual pension. Another's spending rose from a $150K starting budget to $250K after having a child. They had retired with $4.5M liquid, and the later update gave no current balance. <a href="https://www.reddit.com/r/fatFIRE/comments/1vwvmwu/comment/p5nmrbh/">Taxes and pension</a> · <a href="https://www.reddit.com/r/fatFIRE/comments/1fa66if/comment/llqxvok/">Spending after a child</a>.</p>
       <p class="small muted">Spending less can preserve a safety margin or a bequest. Some people are already happy with their budget, while others say saving habits make purchases they want feel hard to justify. <a href="https://www.richmondfed.org/publications/research/working_papers/2021/wp_21-09">Retirement saving research</a> · <a href="https://www.reddit.com/r/fatFIRE/comments/1x59463/">Satisfied at $300K a year</a> · <a href="https://www.reddit.com/r/fatFIRE/comments/1h8fd9u/">Spending guilt</a>.</p>
+      <h4 id="spending-cuts" tabindex="-1">How spending changed in downturns</h4>
+      <p class="small muted" data-stat-fixed="Selected firsthand accounts from r/fatFIRE and r/ChubbyFIRE. Amounts are as reported.">One retiree cut expenses in 2008. Others kept spending through losses or changed which assets paid the bills. Few accounts give comparable budgets from before and after a downturn, so the typical size and duration of cuts are unknown.</p>
+      <div class="table-wrap">
+        <table id="spending-cuts-table" aria-label="Reported household responses to downturns">
+          <thead><tr><th scope="col">Downturn</th><th scope="col">What the household did</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">2000 dot-com crash</th><td>One retiree’s liquid assets fell from about $33M to under $15M. They said spending was already small relative to assets and rose that year for other reasons. <a href="https://www.reddit.com/r/fatFIRE/comments/12xlgi3/comment/jhkhlvf/">Retiree’s account</a>.</td></tr>
+            <tr><th scope="row">2008 financial crisis</th><td>A retiree with two children in high school and a home addition underway <strong>cut expenses and sold some stock</strong> to cover living costs. They gave no amounts or categories for the cuts. <a href="https://www.reddit.com/r/fatFIRE/comments/qw9d07/comment/hl4kfo8/">2008 spending cuts</a>.</td></tr>
+            <tr><th scope="row">2020 pandemic</th><td>One household canceled trips and took only one overnight trip in about nine months. They resumed longer trips that December and said cancellation credits were covering most of their 2021 flights. <a href="https://www.reddit.com/r/fatFIRE/comments/mxwkkj/comment/gvsajck/">Travel and cancellations</a>.</td></tr>
+            <tr><th scope="row">2022 market decline</th><td>A retiree in r/ChubbyFIRE had set aside three years of living expenses in cash and <strong>used that reserve</strong> to fund spending during the decline. <a href="https://www.reddit.com/r/ChubbyFIRE/comments/1oaqjcl/comment/nkf4h2k/">Drawing on cash</a>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted" data-stat-fixed="One prospective retirement budget from r/fatFIRE. These are modeled first-year amounts.">One household still working in 2022 modeled a first-year retirement budget of <strong>$310K in a normal year and $190K after a 50% market drop</strong>. The roughly 39% cut was a contingency they thought they could manage. <a href="https://www.reddit.com/r/fatFIRE/comments/s7s130/">Retirement budget scenarios</a>.</p>
     </div>
     <div class="exhibit">
       <div class="exhibit-cap"><span class="eyebrow">What makes up the gap?</span><span class="small muted" data-stat-live="asset-components">Among households that gave a value for each asset</span></div>
