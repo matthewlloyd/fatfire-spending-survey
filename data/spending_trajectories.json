@@ -1,0 +1,296 @@
+{
+  "reviewed_on": "2026-12-05",
+  "screened": 64,
+  "summaries": {
+    "all": {
+      "pairs": 48,
+      "median_years_apart": 1.79,
+      "median_change_pct": 10.6,
+      "middle_half_change_pct": [
+        -4.8,
+        30.3
+      ],
+      "higher_by_over_10_pct": 21,
+      "lower_by_over_10_pct": 8,
+      "small_or_uncertain_change": 19
+    },
+    "both_amounts_readable": {
+      "pairs": 14,
+      "median_years_apart": 1.83,
+      "median_change_pct": 6.0,
+      "middle_half_change_pct": [
+        -7.8,
+        15.1
+      ],
+      "higher_by_over_10_pct": 4,
+      "lower_by_over_10_pct": 3,
+      "small_or_uncertain_change": 7
+    },
+    "documented_work_exits": {
+      "pairs": 7,
+      "median_years_apart": 2.67,
+      "median_change_pct": 6.6,
+      "middle_half_change_pct": [
+        -10.4,
+        24.8
+      ],
+      "higher_by_over_10_pct": 2,
+      "lower_by_over_10_pct": 2,
+      "small_or_uncertain_change": 3
+    }
+  },
+  "public_pairs": [
+    {
+      "before": {
+        "spending": [
+          294.19,
+          294.19
+        ],
+        "period": "November 2024",
+        "url": "https://www.reddit.com/r/fatFIRE/comments/1gxepgn/comment/lyj9wgt/"
+      },
+      "after": {
+        "spending": [
+          309.85,
+          309.85
+        ],
+        "period": "February 2026",
+        "url": "https://www.reddit.com/r/fatFIRE/comments/1qtmzr0/comment/o35lq4h/"
+      }
+    },
+    {
+      "before": {
+        "spending": [
+          320.94,
+          320.94
+        ],
+        "period": "November 2024",
+        "url": "https://www.reddit.com/r/fatFIRE/comments/1gtth54/"
+      },
+      "after": {
+        "spending": [
+          306.63,
+          306.63
+        ],
+        "period": "March 2026",
+        "url": "https://www.reddit.com/r/fatFIRE/comments/1rpdwru/"
+      }
+    },
+    {
+      "before": {
+        "spending": [
+          91.64,
+          91.64
+        ],
+        "period": "June 2020",
+        "url": "https://www.reddit.com/r/fatFIRE/comments/gz1krr/comment/fteghsb/"
+      },
+      "after": {
+        "spending": [
+          90.15,
+          120.2
+        ],
+        "period": "September 2026",
+        "url": "https://www.reddit.com/r/fatFIRE/comments/1w6osr8/"
+      }
+    },
+    {
+      "before": {
+        "spending": [
+          280.47,
+          280.47
+        ],
+        "period": "February 2023",
+        "url": "https://www.reddit.com/r/fatFIRE/comments/117ef4c/"
+      },
+      "after": {
+        "spending": [
+          312.46,
+          312.46
+        ],
+        "period": "December 2025",
+        "url": "https://www.reddit.com/r/fatFIRE/comments/1pw8uj3/"
+      }
+    },
+    {
+      "before": {
+        "spending": [
+          251.98,
+          251.98
+        ],
+        "period": "May 2025",
+        "url": "https://www.reddit.com/r/fatFIRE/comments/1kkmes3/comment/mrw5476/"
+      },
+      "after": {
+        "spending": [
+          268.66,
+          268.66
+        ],
+        "period": "Year to May 2026",
+        "url": "https://www.reddit.com/r/fatFIRE/comments/1tmm33l/"
+      }
+    },
+    {
+      "before": {
+        "spending": [
+          273.58,
+          273.58
+        ],
+        "period": "January 2024",
+        "url": "https://www.reddit.com/r/fatFIRE/comments/18zgcji/"
+      },
+      "after": {
+        "spending": [
+          209.98,
+          209.98
+        ],
+        "period": "May 2025",
+        "url": "https://www.reddit.com/r/fatFIRE/comments/1kh2kp0/"
+      }
+    },
+    {
+      "before": {
+        "spending": [
+          274.64,
+          274.64
+        ],
+        "period": "January 2021",
+        "url": "https://www.reddit.com/r/fatFIRE/comments/l1fe3b/"
+      },
+      "after": {
+        "spending": [
+          468.9,
+          468.9
+        ],
+        "period": "August 2022",
+        "url": "https://www.reddit.com/r/fatFIRE/comments/wms9ti/"
+      }
+    },
+    {
+      "before": {
+        "spending": [
+          270.15,
+          270.15
+        ],
+        "period": "March 2024",
+        "url": "https://www.reddit.com/r/fatFIRE/comments/1bnwdpv/"
+      },
+      "after": {
+        "spending": [
+          311.31,
+          311.31
+        ],
+        "period": "January 2026",
+        "url": "https://www.reddit.com/r/fatFIRE/comments/1q6k4z6/comment/nygea95/"
+      }
+    },
+    {
+      "before": {
+        "spending": [
+          268.14,
+          268.14
+        ],
+        "period": "2022",
+        "url": "https://www.reddit.com/r/fatFIRE/comments/1003s0m/"
+      },
+      "after": {
+        "spending": [
+          252.85,
+          252.85
+        ],
+        "period": "2024",
+        "url": "https://www.reddit.com/r/fatFIRE/comments/1hoyakw/"
+      }
+    },
+    {
+      "before": {
+        "spending": [
+          185.06,
+          185.06
+        ],
+        "period": "August 2021",
+        "url": "https://www.reddit.com/r/fatFIRE/comments/owsur2/"
+      },
+      "after": {
+        "spending": [
+          221.24,
+          221.24
+        ],
+        "period": "June 2023",
+        "url": "https://www.reddit.com/r/fatFIRE/comments/14bgh8u/"
+      }
+    },
+    {
+      "before": {
+        "spending": [
+          218.87,
+          218.87
+        ],
+        "period": "January 2024",
+        "url": "https://www.reddit.com/r/fatFIRE/comments/18x0g66/comment/kg3nipv/"
+      },
+      "after": {
+        "spending": [
+          200.34,
+          200.34
+        ],
+        "period": "September 2026",
+        "url": "https://www.reddit.com/r/fatFIRE/comments/1w5u1up/comment/p7j0m8d/"
+      }
+    },
+    {
+      "before": {
+        "spending": [
+          180.07,
+          210.08
+        ],
+        "period": "January 2022",
+        "url": "https://www.reddit.com/r/fatFIRE/comments/s5gp29/"
+      },
+      "after": {
+        "spending": [
+          220.82,
+          248.42
+        ],
+        "period": "July 2023",
+        "url": "https://www.reddit.com/r/fatFIRE/comments/14sdhc1/"
+      }
+    },
+    {
+      "before": {
+        "spending": [
+          355.63,
+          355.63
+        ],
+        "period": "April 2018",
+        "url": "https://www.reddit.com/r/fatFIRE/comments/8d0tpp/"
+      },
+      "after": {
+        "spending": [
+          311.74,
+          311.74
+        ],
+        "period": "September 2025",
+        "url": "https://www.reddit.com/r/fatFIRE/comments/1n9ja4b/"
+      }
+    },
+    {
+      "before": {
+        "spending": [
+          163.54,
+          163.54
+        ],
+        "period": "January 2020",
+        "url": "https://www.reddit.com/r/fatFIRE/comments/etv87y/"
+      },
+      "after": {
+        "spending": [
+          100.3,
+          100.3
+        ],
+        "period": "July 2025",
+        "url": "https://www.reddit.com/r/fatFIRE/comments/1m7tajy/"
+      }
+    }
+  ]
+}

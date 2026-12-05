@@ -34,6 +34,8 @@ function testPage() {
     'U.S. benchmarks show both measures with national ranks and fixed scope');
   const trajectories = select('#retirement-trajectories');
   const fixedTrajectories = trajectories.textContent;
+  const spendingTrajectories = select('#spending-trajectories');
+  const fixedSpendingTrajectories = spendingTrajectories.textContent;
   const retiredSpending = select('#spending-headroom [data-stat-fixed]');
   const fixedRetiredSpending = retiredSpending.textContent;
   const ultra = select('#h-ultra-spending');
@@ -75,6 +77,19 @@ function testPage() {
   };
   checkHeadline();
   verify(select('#scatter svg') && select('#panel-chart svg'), 'Default charts');
+  const spendingTrajectoryRows = [...select('#spending-trajectory-summary tbody').rows];
+  const pairedSources = [...select('#spending-trajectory-sources tbody').rows];
+  const pairedDots = [...select('#spending-trajectory-chart').querySelectorAll('[data-point-source]')];
+  verify(spendingTrajectories.closest('#h-panel') && spendingTrajectories.querySelector('[data-stat-kind="fixed"]') &&
+    spendingTrajectoryRows.map((row) => [...row.cells].slice(1).map((cell) => cell.firstChild.textContent).join('|')).join(';') ===
+    '48|+10.6%|21|8|19;14|+6.0%|4|3|7;7|+6.6%|2|2|3',
+    'Repeated spending shows the fixed review totals, including the work-exit subset');
+  verify(pairedSources.length === 14 && pairedDots.length === 14 && select('#spending-trajectory-chart [data-equal-spending]') &&
+    pairedDots.every((dot, i) => dot.href.baseVal === window.SPENDING_TRAJECTORY_POINTS[i].after.url &&
+      dot.getAttribute('target') === '_blank' &&
+      pairedSources[i].cells[0].querySelector('a').getAttribute('href') === window.SPENDING_TRAJECTORY_POINTS[i].before.url &&
+      pairedSources[i].cells[1].querySelector('a').getAttribute('href') === window.SPENDING_TRAJECTORY_POINTS[i].after.url),
+    'Spending pairs plot the publicly readable subset and link both source reports');
   verify(highestSpending.closest('#h-cats') && select('#h-ultra-spending a[href="#highest-spending"]') &&
     highestRows().map((row) => [row.cells[1].textContent, row.cells[2].textContent].join('/')).join('|') === '114/94|27/22|10/9' &&
     highestCases.tBodies[0].rows.length === 5 && [...highestCases.tBodies[0].rows].every((row) => row.querySelector('a[href^="https://www.reddit.com/"]')),
@@ -144,7 +159,8 @@ function testPage() {
     verify(ledgerBadge('k-wr').getAttribute('aria-label') === 'Follows filters' &&
       scopeDetail(ledgerBadge('k-wr')).includes(`${number(matching.filter(paired).length)} household`) &&
       summaryFinding.textContent === originalFinding && homeCosts.textContent === fixedHomeCosts &&
-      trajectories.textContent === fixedTrajectories && retiredSpending.textContent === fixedRetiredSpending &&
+      trajectories.textContent === fixedTrajectories && spendingTrajectories.textContent === fixedSpendingTrajectories &&
+      retiredSpending.textContent === fixedRetiredSpending &&
       usBenchmark.textContent === fixedUsBenchmark,
       'Live sample details change with filters while fixed findings and sourced examples stay stable');
     verify(!/NaN|Infinity/.test(select('#c-fit').textContent), 'Invalid comparison estimate');

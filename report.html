@@ -278,7 +278,10 @@ thead th small { display: block; text-transform: none; letter-spacing: 0; color:
 .seg-label.dark { color: #0b0b0b; }
 
 /* net-worth growth contributions */
-#growth-sources { scroll-margin-top: 88px; }
+#growth-sources, #spending-trajectories { scroll-margin-top: 88px; }
+#spending-trajectories details { min-width: 0; }
+:is(#spending-trajectory-summary, #spending-trajectory-sources) th { white-space: normal; }
+:is(#spending-trajectory-summary, #spending-trajectory-sources) td small { display: block; color: var(--muted); font-weight: 400; }
 .growth-source-chart { display: grid; gap: 8px; font-size: var(--step--1); }
 .growth-source-row { display: grid; grid-template-columns: 12rem minmax(0, 1fr) 4.5rem; gap: 4px 16px; align-items: center; }
 .growth-source-label { color: var(--ink-2); }
@@ -867,6 +870,34 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
 
 </ol>
     <p class="small muted" data-stat-fixed="The examples and wealth bands refer to the original repeat-poster analysis.">People who come back to post again are probably the ones doing well, so read these growth rates as optimistic. The biggest jumps, such as $4M to $35M in two years, are mostly real company sales and stock grants; medians keep them from dominating. A misread first figure also exaggerates how fast growth falls with wealth. Above $20M the counts are small. Usernames are not shown and these dots carry no links.</p>
+    <div class="exhibit" id="spending-trajectories" aria-labelledby="spending-trajectories-title" tabindex="-1">
+      <div class="exhibit-cap"><h3 id="spending-trajectories-title">How the same households’ spending changed</h3></div>
+      <p class="small" data-stat-fixed="Fixed source review through {{SPENDING_TRAJECTORY_DATE}}.">We screened {{SPENDING_TRAJECTORY_SCREENED}} repeat-poster histories with spending figures at least a year apart and kept {{SPENDING_TRAJECTORY_COUNT}} comparable pairs. The median change in annual spending was <strong>an increase of {{SPENDING_TRAJECTORY_MEDIAN}} after inflation</strong>. The median interval was {{SPENDING_TRAJECTORY_YEARS}} years.</p>
+      <div class="table-wrap">
+        <table id="spending-trajectory-summary" aria-label="Changes in annual spending between reports from the same households">
+          <thead><tr><th scope="col">Households reviewed</th><th scope="col" class="num">Pairs</th><th scope="col" class="num">Median change<small>middle half</small></th><th scope="col" class="num">Clearly higher</th><th scope="col" class="num">Clearly lower</th><th scope="col" class="num">Small or uncertain</th></tr></thead>
+          <tbody>
+            {{SPENDING_TRAJECTORY_CHANGES}}
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted">Changes cover the whole reporting interval. A change counts as clearly higher or lower when every value in the reported ranges implies a change of more than 10% in that direction. The medians use range midpoints. The seven work exits include households where a spouse kept working. The figures describe these repeat posters’ expenses around their exits.</p>
+      <p class="small" data-stat-fixed="The plot uses the {{SPENDING_TRAJECTORY_PUBLIC_COUNT}} pairs with both figures publicly readable when reviewed.">The plot shows {{SPENDING_TRAJECTORY_PUBLIC_COUNT}} pairs with both reports readable on Reddit. The dashed line marks equal spending. Bars show stated ranges. Select a dot for the later report.</p>
+      <div class="point-plot" id="spending-trajectory-chart"></div>
+      <details class="small">
+        <summary>Earlier and later source reports</summary>
+        <div class="table-wrap">
+          <table id="spending-trajectory-sources" aria-label="Earlier and later annual spending with both source links">
+            <thead><tr><th scope="col" class="num">Earlier report</th><th scope="col" class="num">Later report</th></tr></thead>
+            <tbody>
+              {{SPENDING_TRAJECTORY_SOURCES}}
+            </tbody>
+          </table>
+        </div>
+      </details>
+      <p class="small" data-stat-fixed="Two firsthand accounts with spending and adjustments described in the sources. Amounts are as reported.">One household’s annual spending rose from $240K to $260K after a year without salary. They listed a $1M remodel separately. Another household’s regular monthly spending rose from $17.7K to $34.3K after moving. Mortgage, property tax, and insurance rose from about $6.5K to $13.4K a month. <a href="https://www.reddit.com/r/fatFIRE/comments/1tmm33l/">One year without salary</a> · <a href="https://www.reddit.com/r/fatFIRE/comments/wms9ti/">Home purchase and spending update</a>.</p>
+      <p class="small muted">Amounts in the plot and source table are in October 2026 dollars. The review used the spending dates and kept a single pair per household. The selected public pairs reflect the sources checked during review. <a href="https://www.bls.gov/cpi/additional-resources/2025-federal-government-shutdown-impact-cpi-faq.htm">CPI source and missing October 2025 data</a>.</p>
+    </div>
     <div class="exhibit" id="retirement-trajectories" aria-labelledby="retirement-trajectories-title" tabindex="-1">
       <div class="exhibit-cap"><h3 id="retirement-trajectories-title">When people actually stopped working</h3></div>
       <p class="small muted" data-stat-fixed="The archive screen includes repeat posters even when their definition of net worth changed. The timelines and rules are selected examples from public r/fatFIRE discussions.">{{RETIREMENT_COVERAGE}}</p>
@@ -1384,6 +1415,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
 
 <script>window.DATA = {{DATA}};</script>
 <script>window.PANEL = {{PANEL}};</script>
+<script>window.SPENDING_TRAJECTORY_POINTS = {{SPENDING_TRAJECTORY_POINTS}};</script>
 <script>window.DECOMP = {{DECOMP}};</script>
 <script>window.CHUBBY = {{CHUBBY}};</script>
 <script>
@@ -2419,6 +2451,33 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
   // ---------- same people over time (Exhibit 7) ----------
   const PANEL = window.PANEL || [];
   const sgn = (v, d = 1) => (v == null ? "–" : (v >= 0 ? "+" : "−") + Math.abs(v * 100).toFixed(d) + "%");
+
+  function spendingTrajectoryPlot() {
+    const pairs = window.SPENDING_TRAJECTORY_POINTS;
+    const formatRange = ([low, high]) => low === high ? spendLabel(low) : `${spendLabel(low)}–${spendLabel(high)}`;
+    const points = pairs.map(({ before, after }) => ({
+      x: med(before.spending), y: med(after.spending), url: after.url,
+      tip: [[formatRange(before.spending), `earlier · ${before.period}`],
+        [formatRange(after.spending), `later · ${after.period}`]],
+    }));
+    const bounds = pairs.flatMap(({ before, after }) => [...before.spending, ...after.spending]);
+    const low = Math.min(...bounds) * .85, high = Math.max(...bounds) * 1.15;
+    const axis = { low, high, log: true, format: spendLabel };
+    pointPlot("spending-trajectory-chart", points, {
+      x: { ...axis, title: "Earlier annual spending" }, y: { ...axis, title: "Later annual spending" },
+      reference: ({ layer, X, Y }) => {
+        el("line", { x1: X(low), y1: Y(low), x2: X(high), y2: Y(high),
+          stroke: css("--muted"), "stroke-dasharray": "5 4", "data-equal-spending": "" }, layer);
+        const stroke = css("--s1");
+        pairs.forEach(({ before, after }, i) => {
+          const { x, y } = points[i];
+          el("line", { x1: X(before.spending[0]), x2: X(before.spending[1]), y1: Y(y), y2: Y(y), stroke }, layer);
+          el("line", { x1: X(x), x2: X(x), y1: Y(after.spending[0]), y2: Y(after.spending[1]), stroke }, layer);
+        });
+      },
+    });
+  }
+
   function panel() {
     const rows = active() ? PANEL.filter(match) : PANEL;
     const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
@@ -3785,10 +3844,11 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
   configureAgeIncomeFilters();
   syncButtons();
   render();
+  spendingTrajectoryPlot();
   syncReportToolbar();
 
   let rt;
-  const redraw = render;
+  const redraw = () => { render(); spendingTrajectoryPlot(); };
   window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(redraw, 150); });
   const mq = window.matchMedia("(prefers-color-scheme: dark)");
   if (mq.addEventListener) mq.addEventListener("change", redraw);

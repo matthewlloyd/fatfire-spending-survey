@@ -303,6 +303,50 @@ def retirement_trajectories(through):
     return html.escape(coverage), "\n".join(cases)
 
 
+def spending_trajectory_tables(review):
+    def percent(value):
+        return f"{value:+.1f}%".replace("-", "−")
+
+    def linked_amount(point):
+        url = point["url"]
+        if not SOURCE_URL.fullmatch(url):
+            raise ValueError(f"Invalid paired spending source: {url}.")
+        low, high = point["spending"]
+        if not 0 < low <= high or not math.isfinite(high):
+            raise ValueError(f"Invalid spending range for {url}.")
+        value = f"${low:,.0f}K" if low == high else f"${low:,.0f}K–${high:,.0f}K"
+        return (
+            f'<td class="num"><a href="{html.escape(url, quote=True)}" target="_blank" rel="noopener">'
+            f'{value}</a><small>{html.escape(point["period"])}</small></td>'
+        )
+
+    groups = (
+        ("All reviewed pairs", "all"),
+        ("Both sources readable", "both_amounts_readable"),
+        ("Author left work", "documented_work_exits"),
+    )
+    totals = []
+    for label, key in groups:
+        result = review["summaries"][key]
+        higher = result["higher_by_over_10_pct"]
+        lower = result["lower_by_over_10_pct"]
+        uncertain = result["small_or_uncertain_change"]
+        if higher + lower + uncertain != result["pairs"]:
+            raise ValueError(f"Spending changes must account for all pairs in {key}.")
+        first, third = map(percent, result["middle_half_change_pct"])
+        totals.append(
+            f'<tr><th scope="row">{label}</th><td class="num">{result["pairs"]}</td>'
+            f'<td class="num strong">{percent(result["median_change_pct"])}<small>{first} to {third}</small></td>'
+            f'<td class="num">{higher}</td><td class="num">{lower}</td><td class="num">{uncertain}</td></tr>'
+        )
+
+    public = review["public_pairs"]
+    if len(public) != review["summaries"]["both_amounts_readable"]["pairs"]:
+        raise ValueError("The publicly readable spending-pair count must match the chart data.")
+    sources = [f'<tr>{linked_amount(pair["before"])}{linked_amount(pair["after"])}</tr>' for pair in public]
+    return "\n".join(totals), "\n".join(sources)
+
+
 def retired_spending_check(records):
     reviewed = read_json(ROOT / "data" / "retired_spending_check.json")
     eligible = {r["url"] for r in records if r["work"] == "retired" and r["sp"] and not r.get("plan")}
@@ -430,6 +474,9 @@ def render(through):
     added_fat = len(records) - BASELINE_COUNTS[0]
     added_chubby = len(chubby) - BASELINE_COUNTS[-1]
     retirement_coverage, retirement_cases = retirement_trajectories(end)
+    spending_review = read_json(ROOT / "data" / "spending_trajectories.json")
+    spending_changes, spending_sources = spending_trajectory_tables(spending_review)
+    spending_summary = spending_review["summaries"]["all"]
     asset_shares = [r["assets"]["investable"] / r["assets"]["total"] for r in records if r.get("assets")]
     categories = [r.get("cat") or {} for r in records if (r["nw"] or 0) >= 10]
     big_ticket = {key: [cat[key] for cat in categories if cat.get(key, 0) > 0] for key in ("travel", "kids", "charity")}
@@ -447,6 +494,15 @@ def render(through):
         "HOME_RUNNING_COST_ROWS": home_running_cost_rows(end),
         "RETIREMENT_COVERAGE": retirement_coverage,
         "RETIREMENT_CASES": retirement_cases,
+        "SPENDING_TRAJECTORY_DATE": readable(date.fromisoformat(spending_review["reviewed_on"])),
+        "SPENDING_TRAJECTORY_SCREENED": str(spending_review["screened"]),
+        "SPENDING_TRAJECTORY_COUNT": str(spending_summary["pairs"]),
+        "SPENDING_TRAJECTORY_MEDIAN": f"{spending_summary['median_change_pct']:.1f}%",
+        "SPENDING_TRAJECTORY_YEARS": f"{spending_summary['median_years_apart']:.1f}",
+        "SPENDING_TRAJECTORY_CHANGES": spending_changes,
+        "SPENDING_TRAJECTORY_SOURCES": spending_sources,
+        "SPENDING_TRAJECTORY_POINTS": script_json(spending_review["public_pairs"]),
+        "SPENDING_TRAJECTORY_PUBLIC_COUNT": str(len(spending_review["public_pairs"])),
         "RETIRED_SPENDING_CHECK": retired_spending_check(records),
         "ESCAPE_VELOCITY_ROWS": escape_velocity_rows(),
         "INVESTABLE_MEDIAN_SHARE": f"{median(asset_shares):.0%}",
