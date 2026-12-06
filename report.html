@@ -108,7 +108,7 @@ header.mast { padding-top: 48px; display: grid; gap: 20px; border-bottom: 2px so
 h2[id], #report-contents, section[id] { scroll-margin-top: 16px; }
 #home-running-costs, #portfolio-break-even, #retirement-trajectories, #returning-to-work, #retirement-budget-results { scroll-margin-top: 88px; }
 #spending-headroom, #spending-cuts, #rotating-between-homes { scroll-margin-top: 88px; }
-#escape-velocity-thresholds, #buying-time, #ownership-use, #big-ticket-spending, #us-population-benchmark, #highest-spending, #surplus-giving, #life-at-100m { scroll-margin-top: 88px; }
+#escape-velocity-thresholds, #buying-time, #ownership-use, #big-ticket-spending, #us-population-benchmark, #highest-spending, #recurring-spending, #surplus-giving, #life-at-100m { scroll-margin-top: 88px; }
 
 /* summary ledger */
 .ledger { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); border-top: 1px solid var(--rule); }
@@ -233,7 +233,7 @@ thead th small { display: block; text-transform: none; letter-spacing: 0; color:
 #us-population-table td small, #us-population-table tbody th small { display: block; color: var(--muted); }
 #us-population-table small { font-weight: 400; }
 #ultra-spending-table th, #ultra-scf-table th { white-space: normal; }
-:is(#ultra-stories, #wealth-lifestyle-history, #retirement-budget-table, #spending-cuts-table, #surplus-giving-table, #buying-time-table, #ownership-use-table) tbody th { min-width: 7rem; white-space: normal; }
+:is(#ultra-stories, #wealth-lifestyle-history, #retirement-budget-table, #spending-cuts-table, #surplus-giving-table, #buying-time-table, #ownership-use-table, #recurring-spending-table) tbody th { min-width: 7rem; white-space: normal; }
 #highest-spending-counts th, #highest-spending-cases tbody th { white-space: normal; }
 .ultra-screen { display: inline-flex; gap: 6px; align-items: baseline; width: fit-content; }
 .ultra-screen input { accent-color: var(--accent); margin: 0; }
@@ -658,7 +658,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     </div>
     <p class="compare-note" id="scatter-comparison" hidden></p>
     </div>
-    <p class="small"><a href="#h-ultra-spending">A closer look at spending above $20M</a></p>
+    <p class="small"><a href="#h-ultra-spending">A closer look at spending above $20M</a> · <a href="#recurring-spending">How taxes and one-offs affect the spending figures</a></p>
   </section>
 
   <section class="report-exhibit" id="h-income" aria-labelledby="title-income" tabindex="-1">
@@ -750,7 +750,20 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
           </tbody>
         </table>
       </div>
-      <p class="small" data-stat-fixed="Two publicly readable retirement accounts. The dollar amounts are as reported.">Annual outlays can include unusually large bills. One retiree reported about $1M a year including $250K in taxes, largely from Roth conversions. Another reported going from $400K to over $1M early in retirement while building a vacation home and spending more on travel, hobbies, and cars. <a href="https://www.reddit.com/r/fatFIRE/comments/1vwvmwu/comment/p5nmrbh/">Taxes and conversions</a> · <a href="https://www.reddit.com/r/fatFIRE/comments/tkn5h8/comment/i1tlajk/">Early-retirement outlays</a>.</p>
+      <h4 id="recurring-spending" tabindex="-1">How much of a big spending year repeats?</h4>
+      <p class="small muted" data-stat-fixed="Fixed source review of the November 27 snapshot. The threshold and regression estimates use 2026 dollars.">Of the 27 reports at $750K or more in 2026 dollars, five were plans. In the other 22, subtracting three separately stated tax bills and one renovation bill moved <strong>three reports below $750K</strong>. Only two of the four adjusted reports gave net worth. With those adjustments, the spending estimate at $50M moved from about <strong>$440K to $439K</strong> in the net-worth-only regression. The examples below use amounts as originally reported.</p>
+      <div class="table-wrap">
+        <table id="recurring-spending-table" aria-label="What was included in high annual spending reports">
+          <thead><tr><th scope="col">What drove the total</th><th scope="col">How the household counted it</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Taxes in retirement</th><td>One household reported about <strong>$1M a year</strong> in its first three retirement years, including roughly $250K a year in taxes, largely from Roth conversions. About $750K remained after the stated taxes. <a href="https://www.reddit.com/r/fatFIRE/comments/1vwvmwu/comment/p5nmrbh/">Retirement cash outlays</a>.</td></tr>
+            <tr><th scope="row">A renovation year</th><td>One person spent <strong>$674K in 2020</strong>, with $196K explicitly for renovations. Removing that line leaves $478K. The writer estimated their spending at $400K–$450K without the broader one-time housing costs. Another retiree said spending jumped above $1M while building a vacation home, alongside more travel, hobbies, and cars. <a href="https://www.reddit.com/r/fatFIRE/comments/kqccf3/comment/gi5hntx/">Renovation ledger</a> · <a href="https://www.reddit.com/r/fatFIRE/comments/tkn5h8/comment/i1tlajk/">Early-retirement outlays</a>.</td></tr>
+            <tr><th scope="row">Family costs and giving</th><td>In the $920K budget above, <strong>$356K was for childcare, school, and activities</strong> and $50K was for charity. A deck rebuild and an HVAC replacement were also in the housing line, alongside property tax and landscaping. <a href="https://www.reddit.com/r/fatFIRE/comments/1s5kspn/">Budget and housing details</a>.</td></tr>
+            <tr><th scope="row">A later life stage</th><td>One working household reported <strong>$750K a year</strong> in current spending and expected it to fall to $450K once the children were grown. The lower figure was their forecast. <a href="https://www.reddit.com/r/fatFIRE/comments/1m9yh7m/comment/n5b45z6/">Current spending and forecast</a>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted" data-stat-fixed="We sampled 12 of 41 unflagged budgets between $200K and $400K in 2026 dollars with at least three priced categories. The examples use amounts as quoted.">The comparison budgets varied in scope too. One household included some renovation costs in its $230K annual total. Another included $22K in gifts and charity in a $225K year. <a href="https://www.reddit.com/r/fatFIRE/comments/rwidbi/comment/hrdde1d/">Housing and renovation</a> · <a href="https://www.reddit.com/r/fatFIRE/comments/1lmqzik/">Gifts and charity</a>.</p>
     </div>
     <div class="exhibit" id="surplus-giving" aria-labelledby="surplus-giving-title" tabindex="-1">
       <div class="exhibit-cap"><h3 id="surplus-giving-title">Giving beyond the household budget</h3></div>
