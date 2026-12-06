@@ -30,6 +30,8 @@ The income exhibit shows fitted spending contours over net worth and income, wit
 
 **How the same households’ spending changed** compares one earlier and later spending estimate per household in October 2026 dollars. `data/spending_trajectories.json` stores fixed review totals and pairs with both sources publicly readable at the time of review. The chart opens the later report, and its source table links both reports. The private review's `analyze_pairs.py --report-data` export reproduces this input.
 
+**How spending changed after a windfall** gives source-linked cases after business sales, an IPO and an inheritance. The fixed exhibit uses reported dollars and labels annual rates, one-time outlays and spending plans.
+
 **How households worth $20M and up spend** includes $5M–$20M comparison bands. Its views follow the report filters and can exclude flagged plans and liquid-only balances. The source audit, firsthand accounts and weighted 2025 Survey of Consumer Finances comparison are fixed.
 
 **Escape velocity** uses actual annual spending divided by investable assets to compare the break-even real return across households. The rate scenarios and personal asset targets show the one-year arithmetic. The repeat-poster exhibit shows how often the remaining change in net worth exceeded spending across reporting intervals for working households.
