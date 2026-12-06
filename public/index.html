@@ -111,6 +111,7 @@ h2[id], #report-contents, section[id] { scroll-margin-top: 16px; }
 #us-spending-benchmark, #spending-source-review { scroll-margin-top: 88px; }
 #wealth-management-costs { scroll-margin-top: 88px; }
 #retirement-healthcare { scroll-margin-top: 88px; }
+#spending-commitments { scroll-margin-top: 88px; }
 #escape-velocity-thresholds, #buying-time, #ownership-use, #big-ticket-spending, #us-population-benchmark, #similar-budgets, #highest-spending, #recurring-spending, #family-expenses, #surplus-giving, #life-at-100m { scroll-margin-top: 88px; }
 
 /* summary ledger */
@@ -855,6 +856,23 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
         </table>
       </div>
       <p class="small muted" data-stat-fixed="We sampled 12 of 41 unflagged budgets between $200K and $400K in 2026 dollars with at least three priced categories. The examples use amounts as quoted.">The comparison budgets varied in scope too. One household included some renovation costs in its $230K annual total. Another included $22K in gifts and charity in a $225K year. <a href="https://www.reddit.com/r/fatFIRE/comments/rwidbi/comment/hrdde1d/">Housing and renovation</a> · <a href="https://www.reddit.com/r/fatFIRE/comments/1lmqzik/">Gifts and charity</a>.</p>
+    </div>
+    <div class="exhibit" id="spending-commitments" aria-labelledby="spending-commitments-title" tabindex="-1">
+      <div class="exhibit-cap"><h3 id="spending-commitments-title">How much of the budget can change in a year?</h3></div>
+      <p class="small">A household can often trim the next trip before it can change a mortgage payment or replace childcare. These reports show which bills were in place and which expenses the households considered flexible.</p>
+      <div class="table-wrap">
+        <table id="spending-commitments-table" aria-label="Reported household spending commitments and flexible expenses">
+          <thead><tr><th scope="col">Annual outlays</th><th scope="col">Bills in place and room to cut</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><span data-stat-fixed="One couple's approximate annual spending, summed from its listed categories.">$300K</span></th><td><span data-stat-fixed="One r/fatFIRE household. The $150K is spending in categories the couple could reconsider, with no observed cut.">A debt-free couple listed <strong>$100K for running four homes</strong> and $150K across travel and the couple's two discretionary budgets. The remaining $50K combined groceries, entertainment, dining, and car insurance.</span> <a href="https://www.reddit.com/r/fatFIRE/comments/1n1s3au/comment/nb0nmhn/">Couple's spending breakdown</a>.</td></tr>
+            <tr><th scope="row"><span data-stat-fixed="One family’s 2024 subtotal after separately listed one-time expenses.">$325K recurring</span></th><td><span data-stat-fixed="One r/fatFIRE household's 2024 ledger and stated plans for 2025.">Mortgage, home insurance, and property tax were $120K. Another $45K went to a part-time nanny, sitters, and preschool. Together they came to <strong>$165K, about half the subtotal</strong>. The family planned fewer nanny hours and less delivery food in the coming year.</span> <a href="https://www.reddit.com/r/fatFIRE/comments/1hk0yg2/">Family ledger and planned changes</a>.</td></tr>
+            <tr><th scope="row"><span data-stat-fixed="One household's itemized 2023 expenses.">About $270K</span></th><td><span data-stat-fixed="One r/fatFIRE household. The subtotal adds up the entries the author listed as required.">A couple with two paid-off homes put <strong>about $77K under required bills</strong>. That label covered property tax, health insurance, HOA fees, utilities, and other insurance. Groceries, maintenance, and school costs sat in its variable categories, alongside travel and personal spending.</span> <a href="https://www.reddit.com/r/fatFIRE/comments/18vf3m3/">Required and variable ledger</a>.</td></tr>
+            <tr><th scope="row"><span data-stat-fixed="One r/fatFIRE household. The yearly total excludes income taxes.">$550K–$600K</span></th><td><span data-stat-fixed="One household's own fixed-cost estimate and anticipated end of a car payment.">A family treated <strong>about $350K as fixed</strong>, including housing, upkeep, school and activities, and car payments. They expected the car line to fall from $42K to $18K once financing was paid off.</span> <a href="https://www.reddit.com/r/fatFIRE/comments/qh8zvk/">Fixed bills and loan payoff</a>.</td></tr>
+            <tr><th scope="row"><span data-stat-fixed="One household's recorded 2021 cash expenses.">$89.5K</span></th><td><span data-stat-fixed="One r/ChubbyFIRE couple's classification of actual expenses. The discretionary amount indicates what they believed they could cut back on.">A retired couple counted <strong>$51.1K as nondiscretionary</strong> and $38.4K as discretionary. They defined the latter as spending they felt they could cut in a downturn. They also tracked estimates for future car replacement and home work separately.</span> <a href="https://www.reddit.com/r/ChubbyFIRE/comments/rsjsf4/">Household's own cutoff</a>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted">The figures use the households' own definitions and dollars as quoted. Variable bills can still pay for necessities. A loan payoff or the end of a school fee can change what is committed, and the accounts give little detail on cancellation terms or the exact amount households could save this year. <a href="#spending-cuts">What households actually cut in downturns</a>.</p>
     </div>
     <div class="exhibit" id="family-expenses" aria-labelledby="family-expenses-title" tabindex="-1">
       <div class="exhibit-cap"><h3 id="family-expenses-title">How family expenses change as children grow up</h3></div>
