@@ -108,7 +108,7 @@ header.mast { padding-top: 48px; display: grid; gap: 20px; border-bottom: 2px so
 h2[id], #report-contents, section[id] { scroll-margin-top: 16px; }
 #home-running-costs, #portfolio-break-even, #retirement-trajectories, #returning-to-work, #retirement-budget-results { scroll-margin-top: 88px; }
 #spending-headroom, #spending-cuts, #rotating-between-homes { scroll-margin-top: 88px; }
-#escape-velocity-thresholds, #buying-time, #ownership-use, #big-ticket-spending, #us-population-benchmark, #highest-spending, #recurring-spending, #surplus-giving, #life-at-100m { scroll-margin-top: 88px; }
+#escape-velocity-thresholds, #buying-time, #ownership-use, #big-ticket-spending, #us-population-benchmark, #similar-budgets, #highest-spending, #recurring-spending, #surplus-giving, #life-at-100m { scroll-margin-top: 88px; }
 
 /* summary ledger */
 .ledger { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); border-top: 1px solid var(--rule); }
@@ -233,7 +233,8 @@ thead th small { display: block; text-transform: none; letter-spacing: 0; color:
 #us-population-table td small, #us-population-table tbody th small { display: block; color: var(--muted); }
 #us-population-table small { font-weight: 400; }
 #ultra-spending-table th, #ultra-scf-table th { white-space: normal; }
-:is(#ultra-stories, #wealth-lifestyle-history, #retirement-budget-table, #spending-cuts-table, #surplus-giving-table, #buying-time-table, #ownership-use-table, #recurring-spending-table) tbody th { min-width: 7rem; white-space: normal; }
+:is(#ultra-stories, #wealth-lifestyle-history, #retirement-budget-table, #spending-cuts-table, #surplus-giving-table, #buying-time-table, #ownership-use-table, #recurring-spending-table, #similar-budgets-table) tbody th { min-width: 7rem; white-space: normal; }
+#similar-budgets-table tbody small { display: block; color: var(--muted); font-family: var(--font-body); font-weight: 400; }
 #highest-spending-counts th, #highest-spending-cases tbody th { white-space: normal; }
 .ultra-screen { display: inline-flex; gap: 6px; align-items: baseline; width: fit-content; }
 .ultra-screen input { accent-color: var(--accent); margin: 0; }
@@ -742,6 +743,21 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       <div class="table-wrap"><table id="cat-amounts"></table></div>
     </div>
 
+    <div class="exhibit" id="similar-budgets" aria-labelledby="similar-budgets-title" tabindex="-1">
+      <div class="exhibit-cap"><h3 id="similar-budgets-title">Where similar households spend differently</h3></div>
+      <p class="small muted" data-stat-fixed="Selected examples from the November 27 snapshot, with spending checked against public Reddit sources.">These pairs match on household type, whether they have children, work status, and cost-of-living band. Within each pair, the higher net worth and income figures are at most 1.5 times the respective lower figures. All six households were working and lived in very-high-cost areas. Amounts are in 2026 dollars.</p>
+      <div class="table-wrap">
+        <table id="similar-budgets-table" aria-label="Annual spending comparisons between households with similar means">
+          <thead><tr><th scope="col">Households</th><th scope="col">What differs in their budgets</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Two families with children<small>Net worth $9.1M / $12.3M</small><small>Income $1.32M / $1.03M</small></th><td>Annual totals were about <strong>$253K and $415K</strong>. The first listed $76K for mortgage and insurance. The second listed $205K for a broader housing line that included mortgage, property taxes, and HOA fees. Those lines differ by <strong>$129K</strong> against a total gap of about $163K. The higher budget also listed $31K for a child in college. <a href="https://www.reddit.com/r/fatFIRE/comments/1g3k4jc/">Mortgage and insurance</a> · <a href="https://www.reddit.com/r/fatFIRE/comments/1n1s3au/comment/nb2ptzl/">Housing and college</a>.</td></tr>
+            <tr><th scope="row">Two couples without children<small>Net worth $2.7M / $3.5M</small><small>Income $706K AGI / $842K W-2</small></th><td>Annual totals were about <strong>$122K and $263K</strong>. A renter reported $59K in rent in 2021. A homeowner reported $132K in mortgage payments and fees in 2024. The <strong>$73K difference in housing payments</strong> was about half the total gap. The homeowner mentioned health services outside insurance without pricing them separately. <a href="https://www.reddit.com/r/fatFIRE/comments/nnsj51/">Renting couple</a> · <a href="https://www.reddit.com/r/fatFIRE/comments/1bnx65z/">Owning couple</a>.</td></tr>
+            <tr><th scope="row">Two families with young children<small>Net worth $4.2M / $5.2M</small><small>Income $1.42M / $1.23M</small></th><td>Annual totals were about <strong>$231K and $363K</strong>. The first listed $105K for housing. The second paid about $101K for its mortgage and separately reported <strong>$46K in home improvements and maintenance</strong> and <strong>$74K in childcare</strong>. The first household gave no separate prices for those items. Its income is the reported rate after a new stock award. The second household gave prior-year earnings. <a href="https://www.reddit.com/r/fatFIRE/comments/1d0ckbg/">Current budget</a> · <a href="https://www.reddit.com/r/fatFIRE/comments/1iate15/">Budget after a move</a>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted" data-stat-fixed="Fixed screen of the November 27 snapshot. Shared expense categories exclude income taxes and miscellaneous spending.">Among 70 candidate pairs with at least one category priced by each household, two had both a spending gap of at least $100K and two or more priced categories in common. A source in each of those pairs has since been deleted or removed. In the examples above, housing payments measure cash outlays. Mortgage payments may include principal that builds equity.</p>
+    </div>
     <div class="exhibit" id="highest-spending" aria-labelledby="highest-spending-title" tabindex="-1">
       <div class="exhibit-cap"><h3 id="highest-spending-title">The highest-spending households</h3><span class="small muted" data-stat-live="highest-spending"><span id="highest-spending-sample">–</span> with spending reported</span></div>
       <p class="small">The counts include r/fatFIRE households that gave no net worth or income. They use 2026 dollars, and households can appear in multiple rows.</p>
