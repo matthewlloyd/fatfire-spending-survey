@@ -26,6 +26,8 @@ The income exhibit shows fitted spending contours over net worth and income, wit
 
 **How family expenses change as children grow up** gives fixed, source-linked cases across childcare, school, college, and continued support for adult children and parents.
 
+**What it costs to manage wealth** distinguishes the fees households report for portfolio management, advice, accounting, and estate work. The fixed examples use reported dollars and identify when a fee appears in net investment results.
+
 `data/income_followup.json` stores separately reviewed household income disclosures in 2026 dollars, using the date when both reports were available. The income plots link to the supplemental source when it differs from the survey record.
 
 **The same people, years apart** plots observed net-worth growth, which includes saving. A separate chart and table use consecutive reports to split that change into estimated net cash flow and remaining growth. The remaining change can include portfolio returns, home and business valuations, and unrecorded cash flows.

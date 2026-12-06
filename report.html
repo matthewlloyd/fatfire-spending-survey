@@ -109,6 +109,7 @@ h2[id], #report-contents, section[id] { scroll-margin-top: 16px; }
 #home-running-costs, #portfolio-break-even, #retirement-trajectories, #returning-to-work, #retirement-budget-results { scroll-margin-top: 88px; }
 #spending-headroom, #retirement-cash-flow, #spending-cuts, #rotating-between-homes { scroll-margin-top: 88px; }
 #us-spending-benchmark, #spending-source-review { scroll-margin-top: 88px; }
+#wealth-management-costs { scroll-margin-top: 88px; }
 #escape-velocity-thresholds, #buying-time, #ownership-use, #big-ticket-spending, #us-population-benchmark, #similar-budgets, #highest-spending, #recurring-spending, #family-expenses, #surplus-giving, #life-at-100m { scroll-margin-top: 88px; }
 
 /* summary ledger */
@@ -804,6 +805,25 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
         </table>
       </div>
       <p class="small muted">The cases use amounts as quoted and partly reflect different choices about school, travel, and support. Putting money into a 529 and paying a college bill from it are different cash-flow events. A family can finish paying tuition and still choose to give a lump sum later. <a href="#big-ticket-spending">More on eldercare and help with housing</a>.</p>
+    </div>
+    <div class="exhibit" id="wealth-management-costs" aria-labelledby="wealth-management-title" tabindex="-1">
+      <div class="exhibit-cap"><h3 id="wealth-management-title">What it costs to manage wealth</h3></div>
+      <p class="small"><span data-stat-fixed="One r/fatFIRE household's reported advisory fees, liquid investments, and spending. Amounts as quoted.">A household with about $36M in liquid investments reported <strong>$110K a year in advisory fees</strong> alongside $700K–$825K in annual spending. The fee alone was equivalent to about 13%–16% of the spending figure. The source gives the two amounts separately and leaves their overlap unclear.</span> <a href="https://www.reddit.com/r/fatFIRE/comments/1hdphyi/">Fees and spending</a>.</p>
+      <div class="table-wrap">
+        <table id="wealth-management-table" aria-label="Reported investment advisory, accounting, and estate costs">
+          <thead><tr><th scope="col">Service</th><th scope="col">What households reported paying</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Investment management</th><td><span data-stat-fixed="One household's reported tiered advisory fee."><strong>About $50K a year on the first $10M</strong>, plus 0.10% on assets above that. The adviser handled administration, rebalancing, and tax-loss harvesting. Estate lawyers billed separately.</span> <a href="https://www.reddit.com/r/fatFIRE/comments/110klyy/">Tiered fee and services</a>.</td></tr>
+            <tr><th scope="row">Managing part of a portfolio</th><td><span data-stat-fixed="One r/fatFIRE account. Annual amount is the author's rate multiplied by the stated managed balance.">A household worth about $20M paid <strong>0.50% on $2.5M managed</strong>, equivalent to about $12.5K a year at that balance.</span> <a href="https://www.reddit.com/r/fatFIRE/comments/1xv8b8q/comment/19sl1eievb97n/">Managed balance and rate</a>.</td></tr>
+            <tr><th scope="row">Multi-service wealth manager</th><td><span data-stat-fixed="One household reporting advisory fees in its investment results and giving a separate spending figure.">After a business sale, a household reported <strong>about $21M investable</strong> and a 0.50% fee to its wealth manager. It reported portfolio gains after that fee and separately described spending of about $75K a month.</span> <a href="https://www.reddit.com/r/fatFIRE/comments/1q7c3u9/">Net returns and spending</a>.</td></tr>
+            <tr><th scope="row">Financial plan</th><td><span data-stat-fixed="One r/ChubbyFIRE account using a planner for advice while managing its own investments."><strong>About $10K up front and $2.5K for a later review.</strong> The planner bills extra questions by the hour.</span> <a href="https://www.reddit.com/r/ChubbyFIRE/comments/1nvqygz/comment/nhbikn5/">Plan and follow-up</a>.</td></tr>
+            <tr><th scope="row">Tax preparation</th><td><span data-stat-fixed="One household's recurring accounting charge."><strong>About $4.5K a year</strong> for recurring work involving personal accounts, a trust, and a limited partnership.</span> <a href="https://www.reddit.com/r/fatFIRE/comments/18651r1/">Accounting bill</a>.</td></tr>
+            <tr><th scope="row">Estate and trust work</th><td><span data-stat-fixed="One r/fatFIRE household's cumulative legal fees over several years."><strong>Close to $100K over several years</strong> for an estate plan, several trusts, and legal work related to running them.</span> <a href="https://www.reddit.com/r/fatFIRE/comments/1j651ab/comment/mgqas1y/">Estate legal costs</a>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small"><span data-stat-fixed="J.P. Morgan's 2026 survey of its global single-family-office client community, Exhibit 16.">Running a single-family office adds staff and operating costs. In J.P. Morgan's survey, offices overseeing up to $250M averaged <strong>$875K in annual operating costs</strong>, including outside services. That figure describes respondents already running their own offices.</span> <a href="https://privatebank.jpmorgan.com/content/dam/jpm-pb-aem/global/en/documents/2026-family-office-report/jp-morgan-private-bank-2026-global-family-office-report.pdf#page=36">Family office operating-cost survey</a>.</p>
+      <p class="small muted">Household bills and costs deducted from a portfolio can show up in different places. Adviser fees and underlying fund expenses can both affect returns. If a return already reflects a fee, subtracting that fee again counts it twice. The examples use dollars as reported and cover different services. <a href="https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins-71">SEC guide to fee disclosures</a>.</p>
     </div>
     <div class="exhibit" id="surplus-giving" aria-labelledby="surplus-giving-title" tabindex="-1">
       <div class="exhibit-cap"><h3 id="surplus-giving-title">Giving beyond the household budget</h3></div>
