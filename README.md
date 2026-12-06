@@ -56,6 +56,8 @@ The income exhibit shows fitted spending contours over net worth and income, wit
 
 The retirement-budget examples show how selected households’ plans compared with their own later spending. They identify full-year totals, partial-year checks, and reported spending rates and stay fixed under the filters.
 
+**What changes in the second decade of retirement?** uses firsthand follow-ups on travel, baseline expenses, one-time purchases, and what pays the bills after about a decade.
+
 The retirement follow-up reviewed the underlying reports for the 15 histories flagged as working or semi-retired after a retired label and the 33 working-to-retired candidates. The screen can also pick up ongoing consulting, earnings from a spouse, and inconsistent labels. The case timelines compare same-period spending or a stated budget with liquid assets where available, and identify when the person reported actually leaving.
 
 The two-variable exhibits offer Points, Bands and Table views for the same set of eligible households. Points show each observation and any regression fit for the plotted relationship. The legend names any variables held fixed. Bands show the median and middle half of observed values, and Table gives exact figures and counts. Views share the wealth bands where net worth is the grouping variable and keep the reader's comparison figures when switching. The age exhibit lets readers toggle income bands across all three views.
