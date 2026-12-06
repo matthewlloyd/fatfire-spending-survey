@@ -279,7 +279,7 @@ thead th small { display: block; text-transform: none; letter-spacing: 0; color:
 .seg-label.dark { color: #0b0b0b; }
 
 /* net-worth growth contributions */
-#growth-sources, #spending-trajectories, #spending-after-windfall { scroll-margin-top: 88px; }
+#growth-sources, #spending-trajectories, #spending-after-windfall, #spending-after-moving { scroll-margin-top: 88px; }
 #spending-trajectories details { min-width: 0; }
 :is(#spending-trajectory-summary, #spending-trajectory-sources) th { white-space: normal; }
 :is(#spending-trajectory-summary, #spending-trajectory-sources) td small { display: block; color: var(--muted); font-weight: 400; }
@@ -1011,6 +1011,26 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       <p class="small" data-stat-fixed="Two firsthand accounts with spending and adjustments described in the sources. Amounts are as reported.">One household’s annual spending rose from $240K to $260K after a year without salary. They listed a $1M remodel separately. Another household’s regular monthly spending rose from $17.7K to $34.3K after moving. Mortgage, property tax, and insurance rose from about $6.5K to $13.4K a month. <a href="https://www.reddit.com/r/fatFIRE/comments/1tmm33l/">One year without salary</a> · <a href="https://www.reddit.com/r/fatFIRE/comments/wms9ti/">Home purchase and spending update</a>.</p>
       <p class="small muted">Amounts in the plot and source table are in October 2026 dollars. The review used the spending dates and kept a single pair per household. The selected public pairs reflect the sources checked during review. <a href="https://www.bls.gov/cpi/additional-resources/2025-federal-government-shutdown-impact-cpi-faq.htm">CPI source and missing October 2025 data</a>.</p>
     </div>
+    <div class="exhibit" id="spending-after-moving" aria-labelledby="spending-after-moving-title" tabindex="-1">
+      <div class="exhibit-cap"><h3 id="spending-after-moving-title">What did moving somewhere cheaper save?</h3></div>
+      <p class="small">Housing and childcare costs fell after some moves. The savings depended on the home people chose, how they got around, and how much they traveled after moving.</p>
+      <div class="table-wrap">
+        <table id="relocation-spending-table" aria-label="Same-household spending and selected bills around actual moves">
+          <thead><tr><th scope="col">Move</th><th scope="col">What the household reported</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">High- to medium-cost area</th><td><span data-stat-fixed="One r/fatFIRE household. The earlier and later disclosures are about six years apart."><strong>About $250K a year before the move and $150K six years later.</strong> The earlier figure included private school. The family estimated $160K as it was moving and later reported having no mortgage.</span> <a href="https://www.reddit.com/r/fatFIRE/comments/herhjv/comment/fvwyq81/">Before the move</a> · <a href="https://www.reddit.com/r/fatFIRE/comments/1w0hkpn/comment/p6syxdx/">Later spending</a>.</td></tr>
+            <tr><th scope="row">Retired in Mexico</th><td><span data-stat-fixed="One retrospective r/ChubbyFIRE account. The later $12K-plus rate applies to months of travel."><strong>$12K a month before moving and $2.5K afterward.</strong> Later, the household began traveling six to eight months of the year and reported spending more than $12K per travel month.</span> <a href="https://www.reddit.com/r/ChubbyFIRE/comments/1nlaean/comment/nf479dl/">Spending and travel</a>.</td></tr>
+            <tr><th scope="row">Sold home on retiring</th><td><span data-stat-fixed="One r/retirement account. The move and other spending changes coincided with retirement."><strong>About $10K to $7K a month.</strong> The retiree moved to a cheaper area, went down to one car, and cut bills such as their phone and TV subscriptions.</span> <a href="https://www.reddit.com/r/retirement/comments/1rj7e1y/comment/o8m283t/">Before-and-after spending</a>.</td></tr>
+            <tr><th scope="row">New York to Orlando</th><td><span data-stat-fixed="One r/ChubbyFIRE household's reported changes in specific bills."><strong>About 40% less for rent and $2K a month less for childcare.</strong> The switch from subway to car added about $300 a month, and the household found grocery prices similar.</span> <a href="https://www.reddit.com/r/ChubbyFIRE/comments/1nlaean/comment/nf4tcbc/">Rent, childcare, and transport</a>.</td></tr>
+            <tr><th scope="row">Boston area to coastal Florida</th><td><span data-stat-fixed="One r/ChubbyFIRE household. The $5K estimate is the difference between reported utility savings and higher car insurance."><strong>About $5K a year saved on the bills they compared.</strong> Utilities fell by about $500 a month with solar and without oil heating. Car insurance rose about $1K a year, and property tax and home insurance were similar.</span> <a href="https://www.reddit.com/r/ChubbyFIRE/comments/1nlaean/comment/nf472vd/">Utilities and insurance</a>.</td></tr>
+            <tr><th scope="row">Switched from renting to owning</th><td><span data-stat-fixed="One r/ChubbyFIRE household. This is the reported change in housing cash outlays."><strong>About $30K a year less in housing bills.</strong> The buyer moved to a cheaper area and replaced rent with property taxes, insurance, and upkeep. The account gives no purchase price.</span> <a href="https://www.reddit.com/r/ChubbyFIRE/comments/1n3mzw8/comment/nbf2cyw/">Change in housing bills</a>.</td></tr>
+            <tr><th scope="row">Seattle to Pittsburgh</th><td><span data-stat-fixed="One r/ChubbyFIRE homeowner's purchase-price comparison and account of repairs."><strong>The new home cost about 40% less.</strong> It needed hundreds of thousands of dollars in repairs. The owner reported similar property taxes and grocery bills, and somewhat higher utility costs.</span> <a href="https://www.reddit.com/r/ChubbyFIRE/comments/1nlaean/comment/nf40y7s/">Purchase price and repairs</a>.</td></tr>
+            <tr><th scope="row">San Francisco to Colorado</th><td><span data-stat-fixed="One r/fatFIRE household. Total spending increased by an unstated amount."><strong>Total spending rose despite lower property taxes.</strong> The family replaced a $2M primary home with a larger $2.5M one, and a $1M Tahoe ski home with a $4M one in Colorado.</span> <a href="https://www.reddit.com/r/fatFIRE/comments/1nt9v7v/comment/ngv0k2g/">Housing choices and spending</a>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted">The examples use dollars as reported. Home purchase prices describe capital tied up in the property. Recurring bills, repairs, and trips back to see family affect spending on different schedules. Most accounts give only part of the budget, and the group cannot tell us what a typical move would save.</p>
+    </div>
     <div class="exhibit" id="spending-after-windfall" aria-labelledby="spending-after-windfall-title" tabindex="-1">
       <div class="exhibit-cap"><h3 id="spending-after-windfall-title">How spending changed after a windfall</h3></div>
       <p class="small" data-stat-fixed="Selected household reports with spending before and after a windfall.">Some households raised their regular spending after a payout. Others kept a similar budget or spent less. A second home brought lasting bills in one account, even after the owner sold most of their exotic cars.</p>
@@ -1283,7 +1303,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     <p class="compare-note" id="home-comparison" hidden></p>
     </div>
     <p class="small muted" id="home-fit" hidden></p>
-    <p class="small muted">The sample covers owners who gave a value for their main home. Medians and ranges require at least five households per band. Dollar values are in 2026 terms.</p>
+    <p class="small muted">The sample covers owners who gave a value for their main home. Medians and ranges require at least five households per band. Dollar values are in 2026 terms. <a href="#spending-after-moving">See how expenses changed after moving</a>.</p>
     <div class="exhibit" id="home-running-costs" aria-labelledby="title-home-running-costs" tabindex="-1">
       <div class="exhibit-cap"><h3 id="title-home-running-costs">Annual cost of running a home</h3></div>
       <p class="small muted" data-stat-fixed="Selected public r/fatFIRE posts and comments that quote both a home's value and the cost of running it.">
