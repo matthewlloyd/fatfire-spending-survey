@@ -108,7 +108,7 @@ header.mast { padding-top: 48px; display: grid; gap: 20px; border-bottom: 2px so
 h2[id], #report-contents, section[id] { scroll-margin-top: 16px; }
 #home-running-costs, #portfolio-break-even, #retirement-trajectories, #returning-to-work, #retirement-budget-results { scroll-margin-top: 88px; }
 #spending-headroom, #retirement-cash-flow, #spending-cuts, #rotating-between-homes { scroll-margin-top: 88px; }
-#us-spending-benchmark { scroll-margin-top: 88px; }
+#us-spending-benchmark, #spending-source-review { scroll-margin-top: 88px; }
 #escape-velocity-thresholds, #buying-time, #ownership-use, #big-ticket-spending, #us-population-benchmark, #similar-budgets, #highest-spending, #recurring-spending, #family-expenses, #surplus-giving, #life-at-100m { scroll-margin-top: 88px; }
 
 /* summary ledger */
@@ -232,6 +232,7 @@ thead th small { display: block; text-transform: none; letter-spacing: 0; color:
 :is(#break-even-table, #spending-headroom-table) td small { display: block; color: var(--muted); }
 #us-population-table th { white-space: normal; }
 #us-population-table td small, #us-population-table tbody th small { display: block; color: var(--muted); }
+#spending-source-coverage td small { display: block; color: var(--muted); }
 #us-population-table small { font-weight: 400; }
 #ultra-spending-table th, #ultra-scf-table th { white-space: normal; }
 :is(#ultra-stories, #wealth-lifestyle-history, #retirement-budget-table, #spending-cuts-table, #surplus-giving-table, #buying-time-table, #ownership-use-table, #recurring-spending-table, #similar-budgets-table) tbody th { min-width: 7rem; white-space: normal; }
@@ -368,6 +369,7 @@ thead th small { display: block; text-transform: none; letter-spacing: 0; color:
   .ledger .fig { font-size: 1.65rem; }
   .table-wrap tbody th { white-space: normal; min-width: 6.5rem; }
   #us-spending-bills :is(th, td) { min-width: 0; padding-inline: 7px; }
+  #spending-source-coverage :is(th, td) { min-width: 0; padding-inline: 5px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
@@ -704,6 +706,33 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     <p class="compare-note" id="scatter-comparison" hidden></p>
     </div>
     <p class="small"><a href="#h-ultra-spending">A closer look at spending above $20M</a> · <a href="#recurring-spending">How taxes and one-offs affect the spending figures</a></p>
+    <div class="exhibit" id="spending-source-review" aria-labelledby="spending-source-title" tabindex="-1">
+      <div class="exhibit-cap"><h3 id="spending-source-title">Does the source of a budget change the result?</h3></div>
+      <p class="small"><span data-stat-fixed="Fixed November 27 review. Each household is classified by the source retained for its survey record.">At $20M–$50M in net worth, the 13 households replying to budget prompts reported median spending of <strong>$564K</strong>. The median was <strong>$368K</strong> among 65 spending reports from other standalone posts. One thread explicitly asked about budgets of $500K or more. Households in the same wealth band can also differ in income, location, and family size.</span> <a href="https://www.reddit.com/r/fatFIRE/comments/1n1s3au/">High-spending budget prompt</a>.</p>
+      <div class="table-wrap">
+        <table id="spending-source-coverage" aria-label="Spending disclosure among records with net worth and median spending by source and wealth">
+          <thead><tr><th scope="col">Net worth</th><th scope="col">Budget replies</th><th scope="col">Work exit updates</th><th scope="col">Other posts</th><th scope="col">Other replies</th></tr></thead>
+          <tbody><tr><th scope="row">&lt;$5M</th><td class="num">18/22<small>$149K</small></td><td class="num">2/2</td><td class="num">298/681<small>$123K</small></td><td class="num">15/38<small>$132K</small></td></tr>
+<tr><th scope="row">$5M–$10M</th><td class="num">12/12<small>$145K</small></td><td class="num">4/10</td><td class="num">306/474<small>$201K</small></td><td class="num">27/40<small>$205K</small></td></tr>
+<tr><th scope="row">$10M–$20M</th><td class="num">16/17<small>$332K</small></td><td class="num">14/19<small>$271K</small></td><td class="num">211/318<small>$271K</small></td><td class="num">15/35<small>$250K</small></td></tr>
+<tr><th scope="row">$20M–$50M</th><td class="num">13/13<small>$564K</small></td><td class="num">6/11<small>$338K</small></td><td class="num">65/104<small>$368K</small></td><td class="num">15/26<small>$410K</small></td></tr>
+<tr><th scope="row">$50M+</th><td class="num">2/2</td><td class="num">1/2</td><td class="num">6/12<small>$713K</small></td><td class="num">0/6</td></tr></tbody>
+        </table>
+      </div>
+      <p class="small muted" data-stat-fixed="Fixed source audit of households in the main November 27 sample.">Each cell shows how many households gave their spending out of those giving net worth. The dollar amount is the median where at least five gave spending. We identified replies in 12 threads asking for spending figures and standalone posts about a household’s own work exit or life afterward. These are disclosure rates within the assembled survey.</p>
+      <div class="table-wrap">
+        <table id="spending-source-refits" aria-label="Sensitivity of log-log spending regression to omitted source types">
+          <thead><tr><th scope="col">Omitted from fit</th><th scope="col">Pairs left</th><th scope="col">Fitted spend at $20M</th><th scope="col">Rise per doubling of wealth</th></tr></thead>
+          <tbody><tr><th scope="row">None</th><td class="num">1,046</td><td class="num">$304K</td><td class="num">+32.4%</td></tr>
+<tr><th scope="row">Budget replies</th><td class="num">985</td><td class="num">$302K</td><td class="num">+32.5%</td></tr>
+<tr><th scope="row">Retirement updates</th><td class="num">1,019</td><td class="num">$304K</td><td class="num">+32.3%</td></tr>
+<tr><th scope="row">Other posts</th><td class="num">160</td><td class="num">$321K</td><td class="num">+32.0%</td></tr>
+<tr><th scope="row">Other replies</th><td class="num">974</td><td class="num">$302K</td><td class="num">+32.1%</td></tr>
+<tr><th scope="row">Largest budget thread</th><td class="num">1,030</td><td class="num">$304K</td><td class="num">+32.4%</td></tr></tbody>
+        </table>
+      </div>
+      <p class="small muted"><span data-stat-fixed="Fixed log-log refits of spending on net worth. Each row leaves out the sources identified in the left column.">The fitted estimate at $20M was <strong>$304K</strong> overall and <strong>$302K</strong> without budget-thread replies. The largest shift came from dropping other standalone posts, which left 160 pairs. Across the refits that also excluded flagged plans and liquid-only balances, spending rose about 32%–34% per doubling of net worth.</span> <a href="https://www.reddit.com/r/fatFIRE/comments/rwidbi/">Largest budget thread</a>.</p>
+    </div>
   </section>
 
   <section class="report-exhibit" id="h-income" aria-labelledby="title-income" tabindex="-1">

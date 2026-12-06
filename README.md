@@ -64,6 +64,8 @@ Exhibit 1 uses `data/us_population_benchmark.json` for the fixed comparison with
 
 `data/us_spending_benchmark.json` records the November 27 U.S. spending cohort, weighted SCF spending cutoffs, and selected budget lines compared with 2025 BLS Consumer Expenditure Survey averages. The section describes the scope of the SCF spending question and uses 2026 dollars throughout.
 
+`data/spending_source_review.json` stores fixed spending coverage by source and net-worth band, with log-log fits after omitting each type from the November 27 sample. Each account is classified by its retained report, and disclosure rates use households with a net-worth figure.
+
 ## Rebuilding and publishing
 
 Run from the repository root with Python 3.10 or newer:

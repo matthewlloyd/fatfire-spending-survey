@@ -1,0 +1,238 @@
+{
+  "through": "2026-11-27",
+  "budget_discussions": 12,
+  "coverage": {
+    "budget_threads": [
+      {
+        "spending": 18,
+        "wealth": 22,
+        "median": 149400
+      },
+      {
+        "spending": 12,
+        "wealth": 12,
+        "median": 145450
+      },
+      {
+        "spending": 16,
+        "wealth": 17,
+        "median": 331600
+      },
+      {
+        "spending": 13,
+        "wealth": 13,
+        "median": 563700
+      },
+      {
+        "spending": 2,
+        "wealth": 2,
+        "median": null
+      }
+    ],
+    "retirement_updates": [
+      {
+        "spending": 2,
+        "wealth": 2,
+        "median": null
+      },
+      {
+        "spending": 4,
+        "wealth": 10,
+        "median": null
+      },
+      {
+        "spending": 14,
+        "wealth": 19,
+        "median": 270550
+      },
+      {
+        "spending": 6,
+        "wealth": 11,
+        "median": 338200
+      },
+      {
+        "spending": 1,
+        "wealth": 2,
+        "median": null
+      }
+    ],
+    "other_posts": [
+      {
+        "spending": 298,
+        "wealth": 681,
+        "median": 123000
+      },
+      {
+        "spending": 306,
+        "wealth": 474,
+        "median": 201450
+      },
+      {
+        "spending": 211,
+        "wealth": 318,
+        "median": 270800
+      },
+      {
+        "spending": 65,
+        "wealth": 104,
+        "median": 368200
+      },
+      {
+        "spending": 6,
+        "wealth": 12,
+        "median": 713250
+      }
+    ],
+    "other_comments": [
+      {
+        "spending": 15,
+        "wealth": 38,
+        "median": 132000
+      },
+      {
+        "spending": 27,
+        "wealth": 40,
+        "median": 205000
+      },
+      {
+        "spending": 15,
+        "wealth": 35,
+        "median": 250000
+      },
+      {
+        "spending": 15,
+        "wealth": 26,
+        "median": 409900
+      },
+      {
+        "spending": 0,
+        "wealth": 6,
+        "median": null
+      }
+    ]
+  },
+  "fits": {
+    "all": {
+      "paired": 1046,
+      "slope": 0.404985,
+      "doubling_pct": 32.4075,
+      "estimates": [
+        173222,
+        303689,
+        440138
+      ]
+    },
+    "without_budget_threads": {
+      "paired": 985,
+      "slope": 0.406329,
+      "doubling_pct": 32.5309,
+      "estimates": [
+        171902,
+        301935,
+        438136
+      ]
+    },
+    "without_retirement_updates": {
+      "paired": 1019,
+      "slope": 0.404032,
+      "doubling_pct": 32.3201,
+      "estimates": [
+        173357,
+        303524,
+        439515
+      ]
+    },
+    "without_other_posts": {
+      "paired": 160,
+      "slope": 0.400137,
+      "doubling_pct": 31.9633,
+      "estimates": [
+        184466,
+        321234,
+        463502
+      ]
+    },
+    "without_other_comments": {
+      "paired": 974,
+      "slope": 0.401663,
+      "doubling_pct": 32.1029,
+      "estimates": [
+        172842,
+        301629,
+        435824
+      ]
+    },
+    "without_largest_thread": {
+      "paired": 1030,
+      "slope": 0.405432,
+      "doubling_pct": 32.4485,
+      "estimates": [
+        173370,
+        304137,
+        440967
+      ]
+    }
+  },
+  "reported_only_fits": {
+    "all": {
+      "paired": 855,
+      "slope": 0.416026,
+      "doubling_pct": 33.4247,
+      "estimates": [
+        167372,
+        297959,
+        436224
+      ]
+    },
+    "without_budget_threads": {
+      "paired": 797,
+      "slope": 0.422417,
+      "doubling_pct": 34.0171,
+      "estimates": [
+        165604,
+        297434,
+        438013
+      ]
+    },
+    "without_retirement_updates": {
+      "paired": 835,
+      "slope": 0.416665,
+      "doubling_pct": 33.4838,
+      "estimates": [
+        167588,
+        298607,
+        437429
+      ]
+    },
+    "without_other_posts": {
+      "paired": 137,
+      "slope": 0.404422,
+      "doubling_pct": 32.3558,
+      "estimates": [
+        177431,
+        310824,
+        450247
+      ]
+    },
+    "without_other_comments": {
+      "paired": 796,
+      "slope": 0.407912,
+      "doubling_pct": 32.6764,
+      "estimates": [
+        167485,
+        294824,
+        428437
+      ]
+    },
+    "without_largest_thread": {
+      "paired": 839,
+      "slope": 0.417253,
+      "doubling_pct": 33.5382,
+      "estimates": [
+        167399,
+        298513,
+        437527
+      ]
+    }
+  }
+}

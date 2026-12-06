@@ -251,6 +251,58 @@ def us_spending_benchmark(through):
     </div>"""
 
 
+def spending_source_review(through):
+    review = read_json(ROOT / "data" / "spending_source_review.json")
+    if date.fromisoformat(review["through"]) > through:
+        return ""
+
+    def dollars(amount):
+        return f"${amount / 1_000:,.0f}K"
+
+    def coverage_cell(group, index):
+        row = review["coverage"][group][index]
+        amount = f'<small>{dollars(row["median"])}</small>' if row["median"] is not None else ""
+        return f'<td class="num">{row["spending"]}/{row["wealth"]}{amount}</td>'
+
+    bands = ("&lt;$5M", "$5M–$10M", "$10M–$20M", "$20M–$50M", "$50M+")
+    groups = ("budget_threads", "retirement_updates", "other_posts", "other_comments")
+    band_rows = "\n".join(
+        f'<tr><th scope="row">{label}</th>' + "".join(coverage_cell(group, index) for group in groups) + "</tr>"
+        for index, label in enumerate(bands)
+    )
+    fits = review["fits"]
+    tests = (("all", "None"), ("without_budget_threads", "Budget replies"),
+             ("without_retirement_updates", "Retirement updates"), ("without_other_posts", "Other posts"),
+             ("without_other_comments", "Other replies"), ("without_largest_thread", "Largest budget thread"))
+    fit_rows = "\n".join(
+        f'<tr><th scope="row">{label}</th><td class="num">{fits[key]["paired"]:,}</td>'
+        f'<td class="num">{dollars(fits[key]["estimates"][1])}</td>'
+        f'<td class="num">+{fits[key]["doubling_pct"]:.1f}%</td></tr>'
+        for key, label in tests
+    )
+    high_budget = review["coverage"]["budget_threads"][3]
+    high_posts = review["coverage"]["other_posts"][3]
+    reported_only = [fit["doubling_pct"] for fit in review["reported_only_fits"].values()]
+    return f"""    <div class="exhibit" id="spending-source-review" aria-labelledby="spending-source-title" tabindex="-1">
+      <div class="exhibit-cap"><h3 id="spending-source-title">Does the source of a budget change the result?</h3></div>
+      <p class="small"><span data-stat-fixed="Fixed November 27 review. Each household is classified by the source retained for its survey record.">At $20M–$50M in net worth, the {high_budget['spending']} households replying to budget prompts reported median spending of <strong>{dollars(high_budget['median'])}</strong>. The median was <strong>{dollars(high_posts['median'])}</strong> among {high_posts['spending']} spending reports from other standalone posts. One thread explicitly asked about budgets of $500K or more. Households in the same wealth band can also differ in income, location, and family size.</span> <a href="https://www.reddit.com/r/fatFIRE/comments/1n1s3au/">High-spending budget prompt</a>.</p>
+      <div class="table-wrap">
+        <table id="spending-source-coverage" aria-label="Spending disclosure among records with net worth and median spending by source and wealth">
+          <thead><tr><th scope="col">Net worth</th><th scope="col">Budget replies</th><th scope="col">Work exit updates</th><th scope="col">Other posts</th><th scope="col">Other replies</th></tr></thead>
+          <tbody>{band_rows}</tbody>
+        </table>
+      </div>
+      <p class="small muted" data-stat-fixed="Fixed source audit of households in the main November 27 sample.">Each cell shows how many households gave their spending out of those giving net worth. The dollar amount is the median where at least five gave spending. We identified replies in {review['budget_discussions']} threads asking for spending figures and standalone posts about a household’s own work exit or life afterward. These are disclosure rates within the assembled survey.</p>
+      <div class="table-wrap">
+        <table id="spending-source-refits" aria-label="Sensitivity of log-log spending regression to omitted source types">
+          <thead><tr><th scope="col">Omitted from fit</th><th scope="col">Pairs left</th><th scope="col">Fitted spend at $20M</th><th scope="col">Rise per doubling of wealth</th></tr></thead>
+          <tbody>{fit_rows}</tbody>
+        </table>
+      </div>
+      <p class="small muted"><span data-stat-fixed="Fixed log-log refits of spending on net worth. Each row leaves out the sources identified in the left column.">The fitted estimate at $20M was <strong>{dollars(fits['all']['estimates'][1])}</strong> overall and <strong>{dollars(fits['without_budget_threads']['estimates'][1])}</strong> without budget-thread replies. The largest shift came from dropping other standalone posts, which left {fits['without_other_posts']['paired']} pairs. Across the refits that also excluded flagged plans and liquid-only balances, spending rose about {min(reported_only):.0f}%–{max(reported_only):.0f}% per doubling of net worth.</span> <a href="https://www.reddit.com/r/fatFIRE/comments/rwidbi/">Largest budget thread</a>.</p>
+    </div>"""
+
+
 def home_running_cost_rows(through):
     quotes = read_json(ROOT / "data" / "home_running_costs.json")
     groups = {
@@ -537,6 +589,7 @@ def render(through):
         "COUNT_VERIFIED": f"{sum(row.get('verified') is True for row in records):,}",
         "US_POPULATION_BENCHMARK": us_population_benchmark(end),
         "US_SPENDING_BENCHMARK": us_spending_benchmark(end),
+        "SPENDING_SOURCE_REVIEW": spending_source_review(end),
         "HOME_RUNNING_COST_ROWS": home_running_cost_rows(end),
         "RETIREMENT_COVERAGE": retirement_coverage,
         "RETIREMENT_CASES": retirement_cases,
