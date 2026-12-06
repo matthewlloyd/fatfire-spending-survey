@@ -24,6 +24,8 @@ Readers can enter their own net worth, spending, income, age, primary-home value
 
 The income exhibit shows fitted spending contours over net worth and income, within the convex hull of the observed pairs on log axes. The matched spending plots in the investable-assets exhibit report the median absolute percentage error when each household is held out of its own prediction.
 
+**How family expenses change as children grow up** gives fixed, source-linked cases across childcare, school, college, and continued support for adult children and parents.
+
 `data/income_followup.json` stores separately reviewed household income disclosures in 2026 dollars, using the date when both reports were available. The income plots link to the supplemental source when it differs from the survey record.
 
 **The same people, years apart** plots observed net-worth growth, which includes saving. A separate chart and table use consecutive reports to split that change into estimated net cash flow and remaining growth. The remaining change can include portfolio returns, home and business valuations, and unrecorded cash flows.
