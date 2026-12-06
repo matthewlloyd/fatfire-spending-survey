@@ -108,6 +108,7 @@ header.mast { padding-top: 48px; display: grid; gap: 20px; border-bottom: 2px so
 h2[id], #report-contents, section[id] { scroll-margin-top: 16px; }
 #home-running-costs, #portfolio-break-even, #retirement-trajectories, #returning-to-work, #retirement-budget-results { scroll-margin-top: 88px; }
 #spending-headroom, #retirement-cash-flow, #spending-cuts, #rotating-between-homes { scroll-margin-top: 88px; }
+#us-spending-benchmark { scroll-margin-top: 88px; }
 #escape-velocity-thresholds, #buying-time, #ownership-use, #big-ticket-spending, #us-population-benchmark, #similar-budgets, #highest-spending, #recurring-spending, #family-expenses, #surplus-giving, #life-at-100m { scroll-margin-top: 88px; }
 
 /* summary ledger */
@@ -366,6 +367,7 @@ thead th small { display: block; text-transform: none; letter-spacing: 0; color:
   .ledger > div { padding: 14px 12px 14px 0; }
   .ledger .fig { font-size: 1.65rem; }
   .table-wrap tbody th { white-space: normal; min-width: 6.5rem; }
+  #us-spending-bills :is(th, td) { min-width: 0; padding-inline: 7px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
@@ -640,6 +642,30 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       </div>
       <p class="small" data-stat-fixed="Fixed U.S. location review through November 27, 2026. The national ranks use the 2025 Survey of Consumer Finances.">The estimated U.S. top 1% cutoffs were <strong>$16.8M in net worth</strong> and <strong>$1.19M in annual income</strong>. About 9% of the survey’s U.S. wealth reporters and 18% of its income reporters reached those respective cutoffs. Of 90 households with both figures, 28 ranked in the top 5% on both and 4 ranked in the top 1% on both.</p>
       <p class="small muted">Ranks use the weighted 2025 Survey of Consumer Finances across U.S. families of all ages and regions. SCF income covers calendar 2024. Both sets of figures use 2026 dollars. Survey wealth uses total net worth, and each row uses households that reported that measure. <a href="https://www.federalreserve.gov/econres/scfindex.htm">Federal Reserve survey data</a> · <a href="https://www.bls.gov/cpi/tables/supplemental-files/">BLS inflation data</a>.</p>
+    </div>
+    <div class="exhibit" id="us-spending-benchmark" aria-labelledby="us-spending-title" tabindex="-1">
+      <div class="exhibit-cap"><h3 id="us-spending-title">How unusual is this spending in the U.S.?</h3></div>
+      <p class="small" data-stat-fixed="Fixed November 27 U.S. location review.">Among 102 survey households with U.S. location evidence and a spending figure after excluding flagged plans, median reported spending was <strong>$160K a year</strong>. The middle half reported $122K–$300K. The underlying budgets vary in their treatment of taxes, housing payments, and one-time costs.</p>
+      <div class="table-wrap">
+        <table id="us-spending-percentiles" aria-label="U.S. annual spending percentiles excluding rent, mortgage, and retirement contributions">
+          <thead><tr><th scope="col">Percentile</th><th scope="col">All U.S. families</th><th scope="col">Couples with children</th></tr></thead>
+          <tbody><tr><th scope="row">50th</th><td class="num">$35K</td><td class="num">$52K</td></tr>
+<tr><th scope="row">90th</th><td class="num">$103K</td><td class="num">$124K</td></tr>
+<tr><th scope="row">95th</th><td class="num">$134K</td><td class="num">$181K</td></tr>
+<tr><th scope="row">99th</th><td class="num">$263K</td><td class="num">$335K</td></tr></tbody>
+        </table>
+      </div>
+      <p class="small muted"><span data-stat-fixed="Fixed federal benchmark. The table uses survey weights and pools the five spending imputations.">The 2025 Survey of Consumer Finances asks families about annual spending including one-off purchases and excluding rent, mortgage payments, and retirement contributions. The table uses 4,360 interviewed families, with 1,337 classified as couples with children. Apply the cutoffs to spending measured on that basis.</span> <a href="https://www.federalreserve.gov/econres/scfindex.htm">Federal Reserve data</a> · <a href="https://www.federalreserve.gov/econres/notes/feds-notes/measuring-spending-in-the-survey-of-consumer-finances-20261009.html">Spending definition</a>.</p>
+      <p class="small"><span data-stat-fixed="Two selected four-person New Jersey households. Figures are in 2026 dollars after removing the stated mortgage line where applicable.">One family tracked about <strong>$295K in 2026 dollars</strong> in a year with no mortgage. It falls between the 95th and 99th percentiles for couples with children on the federal scale. A second family's budget was about <strong>$362K after removing its mortgage</strong>, above the 99th-percentile cutoff. These are approximate comparisons for two itemized budgets.</span> <a href="https://www.reddit.com/r/fatFIRE/comments/18vf3m3/">2023 ledger</a> · <a href="https://www.reddit.com/r/fatFIRE/comments/1n1s3au/comment/nb4po4a/">2025 budget</a>.</p>
+      <div class="table-wrap">
+        <table id="us-spending-bills" aria-label="Selected household bills compared with national Consumer Expenditure Survey averages">
+          <thead><tr><th scope="col">Annual bill</th><th scope="col">U.S. mean</th><th scope="col">2023</th><th scope="col">2025</th></tr></thead>
+          <tbody><tr><th scope="row">Food</th><td class="num">$17K</td><td class="num">$29K</td><td class="num">$47K</td></tr>
+<tr><th scope="row">Property tax</th><td class="num">$4.6K</td><td class="num">$28K</td><td class="num">$41K</td></tr>
+<tr><th scope="row">Vehicle insurance</th><td class="num">$3.0K</td><td class="num">$2.2K</td><td class="num">$3.1K</td></tr></tbody>
+        </table>
+      </div>
+      <p class="small muted"><span data-stat-fixed="Fixed comparison of two household reports and national BLS category means.">In the same two budgets, food and property taxes were much higher than the national means, while vehicle insurance was close. The national food and vehicle insurance averages are for married couples with children, who averaged four people. The property-tax average uses homeowners of all family sizes. All amounts use 2026 prices.</span> <a href="https://fred.stlouisfed.org/release/tables?eid=1199724&amp;rid=479">BLS family expenditures</a> · <a href="https://fred.stlouisfed.org/series/CXU220211LB1702M">BLS homeowner property taxes</a>.</p>
     </div>
   </section>
 

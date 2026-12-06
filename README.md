@@ -62,6 +62,8 @@ The sample is self-selected and the extraction is imperfect. The page's **Method
 
 Exhibit 1 uses `data/us_population_benchmark.json` for the fixed comparison with the Federal Reserve’s 2025 Survey of Consumer Finances. The aggregate file records the November 27 U.S. location review and the weighted national ranks in 2026 dollars.
 
+`data/us_spending_benchmark.json` records the November 27 U.S. spending cohort, weighted SCF spending cutoffs, and selected budget lines compared with 2025 BLS Consumer Expenditure Survey averages. The section describes the scope of the SCF spending question and uses 2026 dollars throughout.
+
 ## Rebuilding and publishing
 
 Run from the repository root with Python 3.10 or newer:

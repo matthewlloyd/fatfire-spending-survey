@@ -206,6 +206,51 @@ def us_population_benchmark(through):
     </div>"""
 
 
+def us_spending_benchmark(through):
+    benchmark = read_json(ROOT / "data" / "us_spending_benchmark.json")
+    if date.fromisoformat(benchmark["through"]) > through:
+        return ""
+
+    def dollars(value):
+        thousands = value / 1_000
+        return f"${thousands:.1f}K" if thousands < 10 else f"${thousands:,.0f}K"
+
+    def cells(values):
+        return "".join(f'<td class="num">{dollars(value)}</td>' for value in values)
+
+    scf, ce, survey = (benchmark[key] for key in ("scf", "ce", "survey"))
+    scf_rows = "\n".join(
+        f'<tr><th scope="row">{percentile}th</th>{cells(cutoffs)}</tr>'
+        for percentile, cutoffs in zip(scf["percentiles"], zip(*scf["cutoffs"]))
+    )
+    ce_rows = "\n".join(
+        f'<tr><th scope="row">{html.escape(label)}</th>{cells(amounts)}</tr>'
+        for label, *amounts in ce["lines"]
+    )
+    q1, middle, q3 = map(dollars, survey["quartiles"])
+    earlier = dollars(benchmark["examples"]["2023"])
+    later = dollars(benchmark["examples"]["2025_ex_mortgage"])
+    return f"""    <div class="exhibit" id="us-spending-benchmark" aria-labelledby="us-spending-title" tabindex="-1">
+      <div class="exhibit-cap"><h3 id="us-spending-title">How unusual is this spending in the U.S.?</h3></div>
+      <p class="small" data-stat-fixed="Fixed November 27 U.S. location review.">Among {survey['households']} survey households with U.S. location evidence and a spending figure after excluding flagged plans, median reported spending was <strong>{middle} a year</strong>. The middle half reported {q1}–{q3}. The underlying budgets vary in their treatment of taxes, housing payments, and one-time costs.</p>
+      <div class="table-wrap">
+        <table id="us-spending-percentiles" aria-label="U.S. annual spending percentiles excluding rent, mortgage, and retirement contributions">
+          <thead><tr><th scope="col">Percentile</th><th scope="col">All U.S. families</th><th scope="col">Couples with children</th></tr></thead>
+          <tbody>{scf_rows}</tbody>
+        </table>
+      </div>
+      <p class="small muted"><span data-stat-fixed="Fixed federal benchmark. The table uses survey weights and pools the five spending imputations.">The {scf['year']} Survey of Consumer Finances asks families about annual spending including one-off purchases and excluding rent, mortgage payments, and retirement contributions. The table uses {scf['families'][0]:,} interviewed families, with {scf['families'][1]:,} classified as couples with children. Apply the cutoffs to spending measured on that basis.</span> <a href="https://www.federalreserve.gov/econres/scfindex.htm">Federal Reserve data</a> · <a href="https://www.federalreserve.gov/econres/notes/feds-notes/measuring-spending-in-the-survey-of-consumer-finances-20261009.html">Spending definition</a>.</p>
+      <p class="small"><span data-stat-fixed="Two selected four-person New Jersey households. Figures are in 2026 dollars after removing the stated mortgage line where applicable.">One family tracked about <strong>{earlier} in 2026 dollars</strong> in a year with no mortgage. It falls between the 95th and 99th percentiles for couples with children on the federal scale. A second family's budget was about <strong>{later} after removing its mortgage</strong>, above the 99th-percentile cutoff. These are approximate comparisons for two itemized budgets.</span> <a href="https://www.reddit.com/r/fatFIRE/comments/18vf3m3/">2023 ledger</a> · <a href="https://www.reddit.com/r/fatFIRE/comments/1n1s3au/comment/nb4po4a/">2025 budget</a>.</p>
+      <div class="table-wrap">
+        <table id="us-spending-bills" aria-label="Selected household bills compared with national Consumer Expenditure Survey averages">
+          <thead><tr><th scope="col">Annual bill</th><th scope="col">U.S. mean</th><th scope="col">2023</th><th scope="col">2025</th></tr></thead>
+          <tbody>{ce_rows}</tbody>
+        </table>
+      </div>
+      <p class="small muted"><span data-stat-fixed="Fixed comparison of two household reports and national BLS category means.">In the same two budgets, food and property taxes were much higher than the national means, while vehicle insurance was close. The national food and vehicle insurance averages are for married couples with children, who averaged four people. The property-tax average uses homeowners of all family sizes. All amounts use 2026 prices.</span> <a href="https://fred.stlouisfed.org/release/tables?eid=1199724&amp;rid=479">BLS family expenditures</a> · <a href="https://fred.stlouisfed.org/series/CXU220211LB1702M">BLS homeowner property taxes</a>.</p>
+    </div>"""
+
+
 def home_running_cost_rows(through):
     quotes = read_json(ROOT / "data" / "home_running_costs.json")
     groups = {
@@ -491,6 +536,7 @@ def render(through):
         "COUNT_CHUBBY_ALL": f"{BASELINE_CHUBBY_TOTAL + added_chubby:,}",
         "COUNT_VERIFIED": f"{sum(row.get('verified') is True for row in records):,}",
         "US_POPULATION_BENCHMARK": us_population_benchmark(end),
+        "US_SPENDING_BENCHMARK": us_spending_benchmark(end),
         "HOME_RUNNING_COST_ROWS": home_running_cost_rows(end),
         "RETIREMENT_COVERAGE": retirement_coverage,
         "RETIREMENT_CASES": retirement_cases,

@@ -108,6 +108,7 @@ header.mast { padding-top: 48px; display: grid; gap: 20px; border-bottom: 2px so
 h2[id], #report-contents, section[id] { scroll-margin-top: 16px; }
 #home-running-costs, #portfolio-break-even, #retirement-trajectories, #returning-to-work, #retirement-budget-results { scroll-margin-top: 88px; }
 #spending-headroom, #retirement-cash-flow, #spending-cuts, #rotating-between-homes { scroll-margin-top: 88px; }
+#us-spending-benchmark { scroll-margin-top: 88px; }
 #escape-velocity-thresholds, #buying-time, #ownership-use, #big-ticket-spending, #us-population-benchmark, #similar-budgets, #highest-spending, #recurring-spending, #family-expenses, #surplus-giving, #life-at-100m { scroll-margin-top: 88px; }
 
 /* summary ledger */
@@ -366,6 +367,7 @@ thead th small { display: block; text-transform: none; letter-spacing: 0; color:
   .ledger > div { padding: 14px 12px 14px 0; }
   .ledger .fig { font-size: 1.65rem; }
   .table-wrap tbody th { white-space: normal; min-width: 6.5rem; }
+  #us-spending-bills :is(th, td) { min-width: 0; padding-inline: 7px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
@@ -623,6 +625,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       </div>
     </div>
 {{US_POPULATION_BENCHMARK}}
+{{US_SPENDING_BENCHMARK}}
   </section>
 
   <section class="report-exhibit" id="h-scatter" aria-labelledby="title-scatter" tabindex="-1">
