@@ -112,7 +112,7 @@ h2[id], #report-contents, section[id] { scroll-margin-top: 16px; }
 #wealth-management-costs { scroll-margin-top: 88px; }
 #retirement-healthcare { scroll-margin-top: 88px; }
 #spending-commitments { scroll-margin-top: 88px; }
-#spending-after-pay-cuts { scroll-margin-top: 88px; }
+#spending-after-pay-cuts, #spending-after-household-change { scroll-margin-top: 88px; }
 #escape-velocity-thresholds, #buying-time, #ownership-use, #big-ticket-spending, #us-population-benchmark, #similar-budgets, #highest-spending, #recurring-spending, #family-expenses, #surplus-giving, #life-at-100m { scroll-margin-top: 88px; }
 
 /* summary ledger */
@@ -832,6 +832,23 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       </div>
       <p class="small muted">The cases use amounts as quoted and partly reflect different choices about school, travel, and support. Putting money into a 529 and paying a college bill from it are different cash-flow events. A family can finish paying tuition and still choose to give a lump sum later. <a href="#big-ticket-spending">More on eldercare and help with housing</a>.</p>
     </div>
+    <div class="exhibit" id="spending-after-household-change" aria-labelledby="spending-after-household-change-title" tabindex="-1">
+      <div class="exhibit-cap"><h3 id="spending-after-household-change-title">What changes when one adult runs the household?</h3></div>
+      <p class="small">After a divorce or the death of a partner, housing can stay much the same while food, insurance, travel, and support for children change. These firsthand accounts show which bills people kept and what happened when they changed their housing.</p>
+      <div class="table-wrap">
+        <table id="household-change-table" aria-label="Spending changes reported by people living separately or managing expenses after the death of a spouse">
+          <thead><tr><th scope="col">Household change</th><th scope="col">What happened to the bills</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Kept the house after divorce</th><td><span data-stat-fixed="One r/financialindependence account based on about six months of living alone. Annual savings are the poster's estimate.">A person refinanced the same home and estimated that annual spending fell by <strong>about $34K</strong> after six months alone. Discretionary spending, ordinary living costs, pet care, and insurance changed. The one-time home equity buyout was about $47K.</span> <a href="https://www.reddit.com/r/financialindependence/comments/583pon/how_my_divorce_has_affected_my_fi_goals/">Spending ledger and buyout</a>.</td></tr>
+            <tr><th scope="row">Stayed in the same home</th><td>After losing a spouse, one homeowner reported that electricity, water, and gas changed little and property taxes stayed the same. Dining out and travel to visit children cost more. <a href="https://www.reddit.com/r/widowers/comments/1k3az2v/comment/mo0x8vh/">Utility and travel changes</a>.</td></tr>
+            <tr><th scope="row">Still paying a mortgage and tuition</th><td><span data-stat-fixed="One r/ChubbyFIRE widower's current budget and forecast at mortgage payoff. There is no earlier combined budget in the account.">A widowed parent considering retirement reported <strong>$10,500 a month</strong> of regular expenses and listed college tuition separately. They projected about $8,300 a month once the mortgage was paid off.</span> <a href="https://www.reddit.com/r/ChubbyFIRE/comments/1hm466l/">Current expenses and payoff forecast</a>.</td></tr>
+            <tr><th scope="row">Moved onto family property</th><td>One retiree lost a large share of income after a spouse died. They moved into an RV on their daughter's property and reported having room for discretionary expenses again. <a href="https://www.reddit.com/r/retirement/comments/1m9xcfc/comment/n5hs56g/">Housing and cash-flow change</a>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small"><span data-stat-fixed="2025 U.S. Consumer Expenditure Surveys means by consumer-unit size, published through FRED. Figures use 2025 dollars.">Across the U.S. in 2025, one-person consumer units averaged <strong>$50,479</strong> of spending, about 60% of the $84,124 for two-person units. Their housing spending was <strong>$20,492</strong> against $28,257, or 73%. Those averages compare different people across ages and incomes. The firsthand cases give too few paired budgets to estimate a typical change for the same household.</span> <a href="https://fred.stlouisfed.org/series/CXUTOTALEXPLB0502M">One-person total</a> · <a href="https://fred.stlouisfed.org/series/CXUTOTALEXPLB0504M">Two-person total</a> · <a href="https://fred.stlouisfed.org/series/CXUHOUSINGLB0502M">One-person housing</a> · <a href="https://fred.stlouisfed.org/series/CXUHOUSINGLB0504M">Two-person housing</a>.</p>
+    </div>
+
     <div class="exhibit" id="wealth-management-costs" aria-labelledby="wealth-management-title" tabindex="-1">
       <div class="exhibit-cap"><h3 id="wealth-management-title">What it costs to manage wealth</h3></div>
       <p class="small"><span data-stat-fixed="One r/fatFIRE household's reported advisory fees, liquid investments, and spending. Amounts as quoted.">A household with about $36M in liquid investments reported <strong>$110K a year in advisory fees</strong> alongside $700K–$825K in annual spending. The fee alone was equivalent to about 13%–16% of the spending figure. The source gives the two amounts separately and leaves their overlap unclear.</span> <a href="https://www.reddit.com/r/fatFIRE/comments/1hdphyi/">Fees and spending</a>.</p>
