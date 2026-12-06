@@ -38,6 +38,8 @@ The income exhibit shows fitted spending contours over net worth and income, wit
 
 **How much more could people spend?** uses reviewed investable balances and explicitly liquid net worth paired with actual spending. The table follows the report filters. `data/retired_spending_check.json` records a separate review of retirement accounts, with original dollar amounts and source links. The published counts from that review are fixed under the filters.
 
+**What pays the bills after retirement?** gives fixed, source-linked spending and cash-flow cases. It distinguishes portfolio cash, rent, pensions, and any earnings that continued after leaving a job.
+
 **When people actually stopped working** uses the archive screen and source-linked case timelines in `data/retirement_trajectories.json`. A candidate has a working report followed by a retired report in the same history. The selected exit accounts identify when people actually stopped and whether a spouse kept working where reported. The cases use dollars as originally quoted and stay fixed under the filters.
 
 The retirement-budget examples show how selected households’ plans compared with their own later spending. They identify full-year totals, partial-year checks, and reported spending rates and stay fixed under the filters.
