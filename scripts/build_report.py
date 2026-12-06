@@ -476,6 +476,91 @@ def escape_velocity_rows():
     return "\n".join(rows)
 
 
+def spending_quantiles(through):
+    review = read_json(ROOT / "data" / "spending_quantiles.json")
+    if date.fromisoformat(review["through"]) > through:
+        return ""
+
+    def dollars(amount):
+        return f"${amount:,.0f}K"
+
+    wealth = review["wealth"]
+    estimates = review["estimates"]
+    x_min, x_max = 56, 446
+    y_min, y_max = 14, 174
+
+    def x(amount):
+        return x_min + (x_max - x_min) * math.log(amount / wealth[0]) / math.log(wealth[-1] / wealth[0])
+
+    def y(amount):
+        return y_max - (y_max - y_min) * math.log(amount / 125) / math.log(900 / 125)
+
+    grid = []
+    for amount in (125, 250, 500, 900):
+        pos = y(amount)
+        grid.append(f'<path d="M{x_min} {pos:.2f}H{x_max}" stroke="var(--grid)"/>'
+                    f'<text class="tick" x="{x_min - 7}" y="{pos + 4:.2f}" text-anchor="end">{dollars(amount)}</text>')
+    for amount in (3, 5, 10, 20, 50):
+        pos = x(amount)
+        grid.append(f'<path d="M{pos:.2f} {y_min}V{y_max}" stroke="var(--grid)"/>'
+                    f'<text class="tick" x="{pos:.2f}" y="{y_max + 16}" text-anchor="middle">${amount}M</text>')
+    legend, paths = [], []
+    for index, label, color, dash, border in (
+        (1, "Median", "ink", "", "solid"),
+        (2, "75th percentile", "accent", "6 4", "dashed"),
+        (3, "90th percentile", "regression", "2 4", "dotted"),
+    ):
+        points = " ".join(f"{x(amount):.2f},{y(row[index]):.2f}" for amount, row in zip(wealth, estimates))
+        paths.append(f'<polyline points="{points}" fill="none" stroke="var(--{color})" stroke-width="2.5" '
+                     f'stroke-dasharray="{dash or "none"}" stroke-linecap="round"/>')
+        legend.append(f'<span class="legend-item"><span class="legend-fit" '
+                      f'style="color:var(--{color});border-top-style:{border}"></span>{label}</span>')
+    rows = "\n".join(
+        f'<tr><th scope="row">${amount}M</th>'
+        + "".join(f'<td class="num">{dollars(value)}</td>' for value in row) + "</tr>"
+        for amount, row in zip(wealth, estimates)
+    )
+    med_rise, high_rise = (100 * (2 ** review["slopes"][i] - 1) for i in (1, 3))
+    model_checks = review["context_check"]
+    checks = "\n".join(
+        f'<tr><th scope="row">{label}</th><td class="num">{result["loss"]:.3f}</td>'
+        f'<td class="num">{result["factor"]:.2f}×</td><td class="num">{result["coverage"]:.0%}</td></tr>'
+        for key, label in (("wealth", "Net worth"), ("wealth_income", "Net worth and income"),
+                           ("context", "Also household type, kids, and local cost of living"))
+        for result in (model_checks["models"][key],)
+    )
+    full_check = review["wealth_fit_checks"]["log"]
+    _, median_20, _, high_20 = estimates[wealth.index(20)]
+    _, median_50, _, high_50 = estimates[wealth.index(50)]
+    return f"""    <div class="exhibit" id="spending-quantiles" aria-labelledby="spending-quantiles-title" tabindex="-1">
+      <div class="exhibit-cap"><h3 id="spending-quantiles-title">Does the upper end of spending keep rising?</h3></div>
+      <p class="small" data-stat-fixed="Fixed November 27 log-log quantile fits using {review['sample']:,} survey households. Drops flagged spending plans and liquid-only net worth.">The fitted median and 90th percentile both rise about <strong>{med_rise:.0f}%</strong> per doubling of net worth ({med_rise:.1f}% and {high_rise:.1f}%, respectively). From $20M to $50M, the median rises from {dollars(median_20)} to {dollars(median_50)}, and the 90th percentile from <strong>{dollars(high_20)} to {dollars(high_50)}</strong>. The dollar gap grows while the 90th percentile stays about {high_50 / median_50:.1f} times the median. The fit has {review['high_sample']} reports at $20M or more and just {review['top_sample']} at $50M or more.</p>
+      <div class="legend">{"".join(legend)}</div>
+      <div class="point-plot quantile-plot">
+        <svg viewBox="0 0 470 214" role="img" aria-label="Median, 75th and 90th percentile annual spending from three to fifty million dollars in net worth. Log scales on both axes.">
+          {"".join(grid)}
+          {"".join(paths)}
+          <text class="axis-title" x="251" y="208" text-anchor="middle">Net worth (log scale)</text>
+        </svg>
+      </div>
+      <div class="table-wrap">
+        <table aria-label="Fitted spending percentiles by net worth, 2026 dollars">
+          <thead><tr><th scope="col">Net worth</th><th scope="col" class="num">10th</th><th scope="col" class="num">Median</th><th scope="col" class="num">75th</th><th scope="col" class="num">90th</th></tr></thead>
+          <tbody>{rows}</tbody>
+        </table>
+      </div>
+      <p class="small muted" data-stat-fixed="Uncertainty comes from 400 household resamples. Predictive checks fit each model on four of five groups and test on the fifth.">These curves describe reported annual spending in 2026 dollars. The slope difference between the median and 90th percentile was small relative to its sampling uncertainty. Allowing slopes to change at $20M barely improved held-out accuracy. Across all {review['sample']} reports, the 10th–90th range from net worth alone contained {full_check['coverage']:.0%} of held-out budgets.</p>
+      <h4>How much does knowing more help?</h4>
+      <div class="table-wrap">
+        <table aria-label="Held-out accuracy of three sets of predictors on the same household budgets">
+          <thead><tr><th scope="col">Inputs</th><th scope="col" class="num">Quantile loss</th><th scope="col" class="num">Median error factor</th><th scope="col" class="num">10th–90th coverage</th></tr></thead>
+          <tbody>{checks}</tbody>
+        </table>
+      </div>
+      <p class="small muted" data-stat-fixed="Fixed five-fold evaluation on the same {model_checks['sample']} households, all with positive income, net worth, and spending. Missing household details have their own categories.">All three models were tested on the same {model_checks['sample']} households with income. Lower loss on the log scale means better quantile estimates. An error factor of 1.34× means half the actual budgets were within a factor of 1.34 in either direction of the fitted median. The extra details improved accuracy modestly, with slightly lower coverage of the middle 80% range.</p>
+    </div>"""
+
+
 def load_inputs(through=None):
     root = ROOT / "data"
     original = root / BASELINE.isoformat()
@@ -590,6 +675,7 @@ def render(through):
         "US_POPULATION_BENCHMARK": us_population_benchmark(end),
         "US_SPENDING_BENCHMARK": us_spending_benchmark(end),
         "SPENDING_SOURCE_REVIEW": spending_source_review(end),
+        "SPENDING_QUANTILES": spending_quantiles(end),
         "HOME_RUNNING_COST_ROWS": home_running_cost_rows(end),
         "RETIREMENT_COVERAGE": retirement_coverage,
         "RETIREMENT_CASES": retirement_cases,

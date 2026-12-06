@@ -108,7 +108,7 @@ header.mast { padding-top: 48px; display: grid; gap: 20px; border-bottom: 2px so
 h2[id], #report-contents, section[id] { scroll-margin-top: 16px; }
 #home-running-costs, #portfolio-break-even, #retirement-trajectories, #returning-to-work, #retirement-budget-results { scroll-margin-top: 88px; }
 #spending-headroom, #retirement-cash-flow, #spending-cuts, #rotating-between-homes { scroll-margin-top: 88px; }
-#us-spending-benchmark, #spending-source-review { scroll-margin-top: 88px; }
+#us-spending-benchmark, #spending-source-review, #spending-quantiles { scroll-margin-top: 88px; }
 #wealth-management-costs { scroll-margin-top: 88px; }
 #retirement-healthcare { scroll-margin-top: 88px; }
 #spending-commitments { scroll-margin-top: 88px; }
@@ -164,6 +164,8 @@ section > .exhibit-heading {
 .view-set > .compare-note { padding: 0 2px; }
 .point-plot { width: 100%; min-width: 0; }
 .point-plot svg { display: block; width: 100%; height: auto; overflow: visible; }
+.quantile-plot { max-width: 760px; }
+.quantile-plot .tick, .quantile-plot .axis-title { font-size: 13px; }
 [data-point-source] { cursor: pointer; }
 [data-point-source]:hover > circle, [data-point-source]:focus-visible > circle {
   fill-opacity: 1;
@@ -237,6 +239,7 @@ thead th small { display: block; text-transform: none; letter-spacing: 0; color:
 #us-population-table th { white-space: normal; }
 #us-population-table td small, #us-population-table tbody th small { display: block; color: var(--muted); }
 #spending-source-coverage td small { display: block; color: var(--muted); }
+#spending-quantiles th { white-space: normal; }
 #us-population-table small { font-weight: 400; }
 #ultra-spending-table th, #ultra-scf-table th { white-space: normal; }
 :is(#ultra-stories, #wealth-lifestyle-history, #retirement-budget-table, #spending-cuts-table, #surplus-giving-table, #buying-time-table, #ownership-use-table, #recurring-spending-table, #similar-budgets-table) tbody th { min-width: 7rem; white-space: normal; }
@@ -253,6 +256,8 @@ thead th small { display: block; text-transform: none; letter-spacing: 0; color:
 #home-running-cost-table .home-cost-source { white-space: nowrap; }
 :is(#home-rotation-table, #big-ticket-table) tbody th { font-family: var(--font-body); white-space: normal; }
 @media (max-width: 560px) {
+  #spending-quantiles :is(th, td) { padding-inline: 4px; }
+  #spending-quantiles tbody th { min-width: 0; }
   #break-even-table :is(th, td) { padding-inline: 6px; }
   #break-even-table tbody th { min-width: 4rem; }
   #spending-headroom-table :is(th, td) { padding-inline: 6px; }
@@ -670,6 +675,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     </div>
     <p class="small"><a href="#h-ultra-spending">A closer look at spending above $20M</a> · <a href="#recurring-spending">How taxes and one-offs affect the spending figures</a></p>
 {{SPENDING_SOURCE_REVIEW}}
+{{SPENDING_QUANTILES}}
   </section>
 
   <section class="report-exhibit" id="h-income" aria-labelledby="title-income" tabindex="-1">

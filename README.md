@@ -74,6 +74,8 @@ Exhibit 1 uses `data/us_population_benchmark.json` for the fixed comparison with
 
 `data/spending_source_review.json` stores fixed spending coverage by source and net-worth band, with log-log fits after omitting each type from the November 27 sample. Each account is classified by its retained report, and disclosure rates use households with a net-worth figure.
 
+`data/spending_quantiles.json` stores fixed log-log quantile fits of spending on net worth, household-bootstrap slope intervals, and five-fold comparisons on matched data. The fits omit flagged plans and liquid-only net worth. The results include a sensitivity check allowing the slope to change at $20M and a held-out comparison of net worth, income, and household details.
+
 ## Rebuilding and publishing
 
 Run from the repository root with Python 3.10 or newer:
