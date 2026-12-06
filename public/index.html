@@ -108,7 +108,7 @@ header.mast { padding-top: 48px; display: grid; gap: 20px; border-bottom: 2px so
 h2[id], #report-contents, section[id] { scroll-margin-top: 16px; }
 #home-running-costs, #portfolio-break-even, #retirement-trajectories, #returning-to-work, #retirement-budget-results { scroll-margin-top: 88px; }
 #spending-headroom, #spending-cuts, #rotating-between-homes { scroll-margin-top: 88px; }
-#escape-velocity-thresholds, #buying-time, #big-ticket-spending, #us-population-benchmark, #highest-spending, #surplus-giving, #life-at-100m { scroll-margin-top: 88px; }
+#escape-velocity-thresholds, #buying-time, #ownership-use, #big-ticket-spending, #us-population-benchmark, #highest-spending, #surplus-giving, #life-at-100m { scroll-margin-top: 88px; }
 
 /* summary ledger */
 .ledger { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); border-top: 1px solid var(--rule); }
@@ -233,7 +233,7 @@ thead th small { display: block; text-transform: none; letter-spacing: 0; color:
 #us-population-table td small, #us-population-table tbody th small { display: block; color: var(--muted); }
 #us-population-table small { font-weight: 400; }
 #ultra-spending-table th, #ultra-scf-table th { white-space: normal; }
-:is(#ultra-stories, #wealth-lifestyle-history, #retirement-budget-table, #spending-cuts-table, #surplus-giving-table, #buying-time-table) tbody th { min-width: 7rem; white-space: normal; }
+:is(#ultra-stories, #wealth-lifestyle-history, #retirement-budget-table, #spending-cuts-table, #surplus-giving-table, #buying-time-table, #ownership-use-table) tbody th { min-width: 7rem; white-space: normal; }
 #highest-spending-counts th, #highest-spending-cases tbody th { white-space: normal; }
 .ultra-screen { display: inline-flex; gap: 6px; align-items: baseline; width: fit-content; }
 .ultra-screen input { accent-color: var(--accent); margin: 0; }
@@ -821,6 +821,23 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
         </table>
       </div>
       <p class="small muted" data-stat-fixed="Selected firsthand comments on the time and privacy costs of hiring help.">Paid hours measure coverage. One person separately estimated getting <strong>four to six hours back each week</strong> with help from executive assistants who also did business work. Another found that training a part-time assistant took too much of the time they hoped to save. They also went without a housekeeper after deciding they preferred more privacy at home. <a href="https://www.reddit.com/r/fatFIRE/comments/wmpm59/comment/ik0uy8o/">Estimated time saved</a> · <a href="https://www.reddit.com/r/fatFIRE/comments/1kwcpbl/comment/mugbyoa/">Training and privacy</a>.</p>
+    </div>
+    <div class="exhibit" id="ownership-use" aria-labelledby="ownership-use-title" tabindex="-1">
+      <div class="exhibit-cap"><h3 id="ownership-use-title">Owning versus renting or chartering</h3></div>
+      <p class="small muted" data-stat-fixed="Selected public r/fatFIRE accounts.">How often people use something can change after they buy or sell. A beach-house owner stayed into spring and fall, and a sailor traded a nearby boat for charters in different countries. Costs are as reported.</p>
+      <div class="table-wrap">
+        <table id="ownership-use-table" aria-label="Reported use and costs of owning, renting, and chartering">
+          <thead><tr><th scope="col">Arrangement</th><th scope="col">Use and cost</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Second home</th><td>One mountain-home owner said annual operating costs were slightly below what they had paid for <strong>four to six weeks of hotels at $250 a night</strong>. Another household reported <strong>twice the use and 25% higher annual bills</strong> after buying near the beach. That comes to about 38% less per unit of use on the bills they compared. <a href="https://www.reddit.com/r/fatFIRE/comments/aua2yn/comment/eh76kc7/">Mountain-home costs</a> · <a href="https://www.reddit.com/r/fatFIRE/comments/gfk9j1/comment/fpv601d/">Beach home before and after</a>.</td></tr>
+            <tr><th scope="row">Owned yacht</th><td>One owner reported spending <strong>six months aboard</strong> in Europe and the Caribbean, traveling about 2,000 nautical miles, and paying <strong>about $250K a year</strong> to maintain the boat and live on it. A Great Lakes captain estimated <strong>$300K per year</strong> to run and maintain a 70-foot yacht and reported <strong>more than 80 days aboard</strong> the preceding summer. <a href="https://www.reddit.com/r/fatFIRE/comments/1vfc55e/comment/p1nz0ia/">Living aboard</a> · <a href="https://www.reddit.com/r/fatFIRE/comments/ehtuzf/comment/fclpn8y/">Crewed yacht and season of use</a>.</td></tr>
+            <tr><th scope="row">Sailing charters</th><td>A couple owned a <strong>$35K Catalina 30</strong> for about a decade and paid $300 a month for moorage. They sold it, put the proceeds toward charters, and aimed to spend <strong>$5K per charter week</strong>. They sailed in Italy, Spain, and the British Virgin Islands and found they preferred that to making long passages themselves. <a href="https://www.reddit.com/r/fatFIRE/comments/jfhuvt/comment/ga4kbtu/">Sailboat sold to fund charters</a>.</td></tr>
+            <tr><th scope="row">One-off jet charter</th><td>A group of four chartered a direct round trip to Anguilla for a long weekend. They paid <strong>about $64K for eight hours round trip</strong>. The poster valued being able to take a short trip without the long commercial itinerary. <a href="https://www.reddit.com/r/fatFIRE/comments/1kxl7cw/follow_up_to_was_flying_private_worth_it/">Trip account</a> · <a href="https://www.reddit.com/r/fatFIRE/comments/1kxl7cw/comment/muq9hme/">Price and hours</a>.</td></tr>
+            <tr><th scope="row">Fractional jet</th><td>One customer said they usually used their <strong>200 annual hours in about ten months</strong> and paid <strong>just over $10K per operating hour</strong>. They estimated that owning a comparable aircraft would cost less per operating hour, and valued access to a replacement when a plane was down for maintenance. <a href="https://www.reddit.com/r/fatFIRE/comments/1khwfki/comment/mrfru9j/">Use, price, and fleet access</a>.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted">These bills cover different things. A full ownership comparison also depends on purchase and resale costs, money tied up in the asset, and any income from renting it out. When a household needs a specific week, home, or aircraft, availability matters alongside cost. <a href="#rotating-between-homes">More examples of how households use second homes</a>.</p>
     </div>
     <div class="exhibit" id="big-ticket-spending" aria-labelledby="big-ticket-spending-title" tabindex="-1">
       <div class="exhibit-cap"><h3 id="big-ticket-spending-title">Other big-ticket spending</h3></div>
