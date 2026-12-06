@@ -40,6 +40,8 @@ The income exhibit shows fitted spending contours over net worth and income, wit
 
 **How spending changed after a windfall** gives source-linked cases after business sales, an IPO and an inheritance. The fixed exhibit uses reported dollars and labels annual rates, one-time outlays and spending plans.
 
+**What happens to spending when pay falls?** documents post-layoff budgets, lower-paying work and household cash flow once a salary ends. It distinguishes actual outlays from reported rates and plans.
+
 **How households worth $20M and up spend** includes $5M–$20M comparison bands. Its views follow the report filters and can exclude flagged plans and liquid-only balances. The source audit, firsthand accounts and weighted 2025 Survey of Consumer Finances comparison are fixed.
 
 **Escape velocity** uses actual annual spending divided by investable assets to compare the break-even real return across households. The rate scenarios and personal asset targets show the one-year arithmetic. The repeat-poster exhibit shows how often the remaining change in net worth exceeded spending across reporting intervals for working households.
