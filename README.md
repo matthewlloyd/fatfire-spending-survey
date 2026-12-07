@@ -26,11 +26,15 @@ The income exhibit shows fitted spending contours over net worth and income, wit
 
 **How family expenses change as children grow up** gives fixed, source-linked cases across childcare, school, college, and continued support for adult children and parents.
 
+**How households without children spend** compares high spending, lower-cost households, and retirees living on the road. The fixed examples use readable firsthand reports and amounts as quoted. A source audit checks the survey’s “No kids” label among records with at least $5M in total net worth and $300K in recorded spending.
+
 **What changes when one adult runs the household?** follows expenses after divorce or the loss of a partner. The fixed U.S. comparison uses 2025 Consumer Expenditure Surveys means by consumer-unit size.
 
 **How much of the budget can change in a year?** compares the fixed, variable, and discretionary categories in published household ledgers and identifies any changes those households described.
 
 **What it costs to manage wealth** distinguishes the fees households report for portfolio management, advice, accounting, and estate work. The fixed examples use reported dollars and identify when a fee appears in net investment results.
+
+**Which luxuries do people give up after trying them?** follows completed sales, cancellations, and scaled-back arrangements. The source-linked cases identify what people switched to and quote costs when reported.
 
 `data/income_followup.json` stores separately reviewed household income disclosures in 2026 dollars, using the date when both reports were available. The income plots link to the supplemental source when it differs from the survey record.
 
