@@ -7,7 +7,7 @@ import math
 import re
 from datetime import date, timedelta
 from pathlib import Path
-from statistics import median
+from statistics import median, quantiles
 from tempfile import NamedTemporaryFile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -235,7 +235,7 @@ def us_spending_benchmark(through):
       <p class="small" data-stat-fixed="Fixed November 27 U.S. location review.">Among {survey['households']} survey households with U.S. location evidence and a spending figure after excluding flagged plans, median reported spending was <strong>{middle} a year</strong>. The middle half reported {q1}–{q3}. The underlying budgets vary in their treatment of taxes, housing payments, and one-time costs.</p>
       <div class="table-wrap">
         <table id="us-spending-percentiles" aria-label="U.S. annual spending percentiles excluding rent, mortgage, and retirement contributions">
-          <thead><tr><th scope="col">Percentile</th><th scope="col">All U.S. families</th><th scope="col">Couples with children</th></tr></thead>
+          <thead><tr><th scope="col">Percentile</th><th scope="col" class="num">All U.S. families</th><th scope="col" class="num">Couples with children</th></tr></thead>
           <tbody>{scf_rows}</tbody>
         </table>
       </div>
@@ -243,12 +243,124 @@ def us_spending_benchmark(through):
       <p class="small"><span data-stat-fixed="Two selected four-person New Jersey households. Figures are in 2026 dollars after removing the stated mortgage line where applicable.">One family tracked about <strong>{earlier} in 2026 dollars</strong> in a year with no mortgage. It falls between the 95th and 99th percentiles for couples with children on the federal scale. A second family's budget was about <strong>{later} after removing its mortgage</strong>, above the 99th-percentile cutoff. These are approximate comparisons for two itemized budgets.</span> <a href="https://www.reddit.com/r/fatFIRE/comments/18vf3m3/">2023 ledger</a> · <a href="https://www.reddit.com/r/fatFIRE/comments/1n1s3au/comment/nb4po4a/">2025 budget</a>.</p>
       <div class="table-wrap">
         <table id="us-spending-bills" aria-label="Selected household bills compared with national Consumer Expenditure Survey averages">
-          <thead><tr><th scope="col">Annual bill</th><th scope="col">U.S. mean</th><th scope="col">2023</th><th scope="col">2025</th></tr></thead>
+          <thead><tr><th scope="col">Annual bill</th><th scope="col" class="num">U.S. mean</th><th scope="col" class="num">2023</th><th scope="col" class="num">2025</th></tr></thead>
           <tbody>{ce_rows}</tbody>
         </table>
       </div>
       <p class="small muted"><span data-stat-fixed="Fixed comparison of two household reports and national BLS category means.">In the same two budgets, food and property taxes were much higher than the national means, while vehicle insurance was close. The national food and vehicle insurance averages are for married couples with children, who averaged four people. The property-tax average uses homeowners of all family sizes. All amounts use 2026 prices.</span> <a href="https://fred.stlouisfed.org/release/tables?eid=1199724&amp;rid=479">BLS family expenditures</a> · <a href="https://fred.stlouisfed.org/series/CXU220211LB1702M">BLS homeowner property taxes</a>.</p>
     </div>"""
+
+
+def household_followup(through):
+    review = read_json(ROOT / "data" / "household_followup.json")
+    keys = ("RELATIONSHIP_AGE", "CHILD_COSTS", "STATE_TAX", "UK_POPULATION")
+    cutoff = date.fromisoformat(review["through"])
+    if cutoff > through:
+        return dict.fromkeys(keys, "")
+
+    def thousands(value):
+        return f"${value:,.0f}K"
+
+    def millions(value):
+        return f"${value:.1f}M"
+
+    def lower_percent(estimate):
+        return f"{-estimate['gap']:.0f}% lower"
+
+    def gap_cell(result):
+        low, high = result["interval"]
+        return f'<td class="num">{lower_percent(result)}<small>95% interval {abs(high):.0f}%–{abs(low):.0f}% lower</small></td>'
+
+    relationship = review["relationship"]
+    population = "\n".join(
+        f'<tr><th scope="row">{age["label"]}</th><td class="num">{age["median"]:.0f}<small>{age["count"]:,} reported age</small></td>'
+        f'<td class="num">{millions(nw["median"])}<small>{nw["count"]:,} reported wealth</small></td>'
+        f'<td class="num">{thousands(sp["median"])}<small>{sp["count"]:,} reported spending</small></td></tr>'
+        for age, nw, sp in zip(relationship["age"], relationship["nw"], relationship["sp"])
+    )
+    ages = "\n".join(
+        f'<tr><th scope="row">{band}</th><td class="num">{single:,}</td><td class="num">{couple:,}</td></tr>'
+        for band, single, couple in relationship["age_bands"]
+    )
+    gaps = "\n".join(
+        f'<tr><th scope="row">{measure}</th><td class="num">{fit["count"]:,}<small>{fit["singles"]} single</small></td>'
+        f'{gap_cell(fit["raw"])}{gap_cell(fit["age"])}</tr>'
+        for measure, fit in (("Total net worth", relationship["nw_fit"]), ("Annual spending", relationship["sp_fit"]))
+    )
+    spend_fit = relationship["sp_fit"]
+    relationship_html = f"""    <div class="exhibit" id="household-by-age" aria-labelledby="household-by-age-title">
+      <div class="exhibit-cap"><h3 id="household-by-age-title">Are single households just younger?</h3></div>
+      <p class="small" data-stat-fixed="Fixed November 27 survey snapshot comparing both household types. Counts use the records available for each measure.">The typical single respondent was <strong>33</strong> and the typical married or partnered respondent was <strong>39</strong>. Comparing households at similar ages explains about half the net-worth gap in the age-matched sample. It explains a smaller part of the spending gap.</p>
+      <div class="table-wrap"><table class="review-table" aria-label="Single and partnered households before adjusting for age">
+        <thead><tr><th scope="col">Household type</th><th scope="col" class="num">Median age</th><th scope="col" class="num">Median net worth</th><th scope="col" class="num">Median spending</th></tr></thead>
+        <tbody>{population}</tbody>
+      </table></div>
+      <details class="exhibit-contents"><summary>See household counts by age</summary>
+        <div class="table-wrap"><table aria-label="Household type by age">
+          <thead><tr><th scope="col">Age</th><th scope="col" class="num">Single</th><th scope="col" class="num">Married or partnered</th></tr></thead>
+          <tbody>{ages}</tbody>
+        </table></div>
+      </details>
+      <div class="table-wrap"><table class="review-table" aria-label="Single-household gap versus couples on the same sample before and after age adjustment">
+        <thead><tr><th scope="col">Outcome</th><th scope="col" class="num">Households</th><th scope="col" class="num">Before adjustment</th><th scope="col" class="num">After age adjustment</th></tr></thead>
+        <tbody>{gaps}</tbody>
+      </table></div>
+      <p class="small muted" data-stat-fixed="Fixed complete age cohorts. The intervals come from 1,000 household resamples.">The adjusted fits compare five-year age bands with at least five households of each type. That covers ages 25–49 for net worth and 25–39 for spending. The table compares geometric means on the same records before and after adjustment, excluding liquid-only wealth or planned spending for the relevant fit. Among {spend_fit['wealth_count']} spending records that also give total wealth, the gap moves from {lower_percent(spend_fit['wealth_before'])} to {lower_percent(spend_fit['wealth_after'])} after accounting for age and net worth together. The comparison describes household totals and includes households with children.</p>
+    </div>"""
+
+    child = review["children"]
+    child_rows = "\n".join(
+        f'<tr><th scope="row">{label}</th><td class="num">{figures["n"]}</td>'
+        f'<td class="num">{thousands(figures["median"])}</td><td class="num">{thousands(figures["low"])}–{thousands(figures["high"])}</td></tr>'
+        for label, figures in [*child["rows"], ("All reviewed budgets", child["overall"])]
+    )
+    child_html = f"""    <div class="exhibit" id="spending-per-child" aria-labelledby="spending-per-child-title">
+      <div class="exhibit-cap"><h3 id="spending-per-child-title">What do households report spending per child?</h3></div>
+      <p class="small" data-stat-fixed="Fixed review of the November 27 survey. Child counts and expense lines come from the household’s report.">Of {child['tagged']:,} households marked as having children, {child['count_leads']} had a possible count or family-size clue. The survey records whether a household has children. It has no complete child count. We reviewed {child['priced']} budgets with a separate child-expense figure and retained {child['overall']['n']} with a supported child count and a usable billed expense. The median was <strong>{thousands(child['overall']['median'])} per child per year</strong> in this group.</p>
+      <div class="table-wrap"><table aria-label="Reported annual direct expenses per child">
+        <thead><tr><th scope="col">Household size</th><th scope="col" class="num">Budgets</th><th scope="col" class="num">Median per child</th><th scope="col" class="num">Middle half</th></tr></thead>
+        <tbody>{child_rows}</tbody>
+      </table></div>
+      <p class="small muted">We divide each household’s reported care, tuition or activity line by its child count and give each household one observation. The amounts are in 2026 dollars. Separate nanny bills, housing and other expenses may be outside the line. The estimates describe households that itemized these costs. One household paid about $49K a year for daycare for two children. Another paid $200K for three children’s tuition and activities. <a href="https://www.reddit.com/r/fatFIRE/comments/1tyw6kn/">Daycare</a> · <a href="https://www.reddit.com/r/fatFIRE/comments/1xi0tjh/comment/19ruk7qxoucyt/">Tuition and activities</a>.</p>
+    </div>"""
+
+    states = review["state_tax"]
+    state_rows = "\n".join(
+        f'<tr><th scope="row">{row["label"]}</th><td class="num">{row["classified"]}</td>'
+        f'<td class="num">{row["count"]}</td><td class="num">{millions(row["nw"])}</td>'
+        f'<td class="num">{thousands(row["sp"])}</td><td class="num">{row["col_known"]}</td></tr>'
+        for row in states["rows"]
+    )
+    state_html = f"""    <div class="exhibit" id="spending-by-state-tax" aria-labelledby="spending-by-state-tax-title">
+      <div class="exhibit-cap"><h3 id="spending-by-state-tax-title">Spending in states with different income taxes</h3></div>
+      <p class="small" data-stat-fixed="Fixed November 27 U.S. location review, grouped by 2026 state tax schedules.">We could place {states['located']} of {states['us']} U.S. households in one state or the District of Columbia. The table compares places with no tax on wages and places with a top ordinary income-tax rate of at least 9%. The median spending was higher in the no-wage-tax group, but that comparison uses just seven complete budgets there and 45 in the high-rate group.</p>
+      <div class="table-wrap"><table aria-label="Reported wealth and spending by state income tax group">
+        <thead><tr><th scope="col">2026 state tax group</th><th scope="col" class="num">Located</th><th scope="col" class="num">Wealth and spending</th><th scope="col" class="num">Median net worth</th><th scope="col" class="num">Median spending</th><th scope="col" class="num">Cost of living known</th></tr></thead>
+        <tbody>{state_rows}</tbody>
+      </table></div>
+      <p class="small muted">We exclude projected spending and liquid-only wealth. The larger spending sample is mainly California and New York. Only three no-wage-tax cases had a cost-of-living band, and no pairs matched on that band, household type, children, and work status. The spending figures also vary in whether they include taxes. The top state rate describes the tax schedule, while each household’s actual bill depends on its income, filing status and other taxes. Washington is in the no-wage-tax group and has a separate capital-gains tax. <a href="https://taxfoundation.org/data/all/state/state-income-tax-rates-2026/">State rate schedules</a>.</p>
+    </div>"""
+
+    uk = review["uk"]
+    wealth, income = uk["wealth"], uk["income"]
+
+    def pounds(value):
+        return f"£{value / 1_000_000:.1f}M" if value >= 1_000_000 else f"£{value / 1_000:,.0f}K"
+
+    uk_html = f"""    <div class="exhibit" id="uk-population-benchmark" aria-labelledby="uk-population-title">
+      <div class="exhibit-cap"><h3 id="uk-population-title">How FatFIRE households rank in the UK</h3></div>
+      <p class="small" data-stat-fixed="Fixed review of publicly readable statements from the November 27 snapshot. Wealth is benchmarked in Great Britain and income across the UK.">In a small review of UK-based respondents, the median of four usable net-worth figures cleared the published Great Britain top 1% threshold. Both usable before-tax income figures fell within the highest published UK household-income band.</p>
+      <div class="table-wrap"><table class="review-table" aria-label="UK-based FatFIRE respondents and national percentile thresholds">
+        <thead><tr><th scope="col">Measure</th><th scope="col" class="num">Survey households</th><th scope="col" class="num">Survey median</th><th scope="col" class="num">National reference point</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Total household wealth <small>Great Britain</small></th><td class="num">{wealth['count']}</td><td class="num">{pounds(wealth['median'])}</td><td class="num">{pounds(wealth['cutoff99'])}<small>99th percentile</small></td></tr>
+          <tr><th scope="row">Gross household income <small>United Kingdom</small></th><td class="num">{income['count']}</td><td class="num">{pounds(income['median'])}</td><td class="num">{pounds(income['cutoff_top'])}<small>About the {100 - income['share_top']}th percentile</small></td></tr>
+        </tbody>
+      </table></div>
+      <p class="small muted">The ONS wealth distribution covers 2020–22 and includes private pension wealth. Three of the four survey balances exceeded its 99th percentile. The lowest was between the {wealth['lower_rank']}th and {wealth['lower_rank']+1}th percentiles. The 2024–25 Family Resources Survey income tables put {income['share_top']}% of households in their open-ended top band, which gives a lower bound on rank. We used reported UK residence and current comparable amounts, included primary-home equity where given, converted explicitly US-denominated wealth at the posting-month exchange rate and restated amounts in January–October 2026 pounds using UK CPI. <a href="https://www.ons.gov.uk/peoplepopulationandcommunity/personalandhouseholdfinances/incomeandwealth/adhocs/3134distributionofaggregatehouseholdwealthandwealthcomponentsbypercentileswealthingreatbritainapril2020tomarch2022">ONS wealth percentiles</a> · <a href="https://www.gov.uk/government/statistics/family-resources-survey-financial-year-2024-to-2025">DWP income table 2.5</a> · <a href="https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7bt">UK CPI</a> · <a href="https://fred.stlouisfed.org/series/EXUSUK">Exchange rates</a>.</p>
+    </div>"""
+
+    return dict(zip(keys, (relationship_html, child_html, state_html, uk_html)))
 
 
 def spending_source_review(through):
@@ -285,17 +397,18 @@ def spending_source_review(through):
     reported_only = [fit["doubling_pct"] for fit in review["reported_only_fits"].values()]
     return f"""    <div class="exhibit" id="spending-source-review" aria-labelledby="spending-source-title" tabindex="-1">
       <div class="exhibit-cap"><h3 id="spending-source-title">Does the source of a budget change the result?</h3></div>
-      <p class="small"><span data-stat-fixed="Fixed November 27 review. Each household is classified by the source retained for its survey record.">At $20M–$50M in net worth, the {high_budget['spending']} households replying to budget prompts reported median spending of <strong>{dollars(high_budget['median'])}</strong>. The median was <strong>{dollars(high_posts['median'])}</strong> among {high_posts['spending']} spending reports from other standalone posts. One thread explicitly asked about budgets of $500K or more. Households in the same wealth band can also differ in income, location, and family size.</span> <a href="https://www.reddit.com/r/fatFIRE/comments/1n1s3au/">High-spending budget prompt</a>.</p>
+      <p class="small">A post asking about expensive lifestyles may draw different reports from a retirement update or a standalone budget. The first table compares what households chose to disclose. The second tests how the overall spending curve changes when we leave one type of source out.</p>
+      <p class="small"><span data-stat-fixed="Fixed November 27 review. Each household is classified by the source retained for its survey record.">At $20M–$50M in net worth, the {high_budget['spending']} households replying to budget prompts reported median spending of <strong>{dollars(high_budget['median'])}</strong>. The median was <strong>{dollars(high_posts['median'])}</strong> among {high_posts['spending']} spending reports from other standalone posts. One thread explicitly asked about budgets of $500K or more. Households in the same wealth band can also differ in income, location, and family size.</span> <a href="https://www.reddit.com/r/fatFIRE/comments/1n1s3au/">High-spending budget post</a>.</p>
       <div class="table-wrap">
         <table id="spending-source-coverage" aria-label="Spending disclosure among records with net worth and median spending by source and wealth">
-          <thead><tr><th scope="col">Net worth</th><th scope="col">Budget replies</th><th scope="col">Work exit updates</th><th scope="col">Other posts</th><th scope="col">Other replies</th></tr></thead>
+          <thead><tr><th scope="col">Net worth</th><th scope="col" class="num">Budget replies</th><th scope="col" class="num">Work exit updates</th><th scope="col" class="num">Other posts</th><th scope="col" class="num">Other replies</th></tr></thead>
           <tbody>{band_rows}</tbody>
         </table>
       </div>
-      <p class="small muted" data-stat-fixed="Fixed source audit of households in the main November 27 sample.">Each cell shows how many households gave their spending out of those giving net worth. The dollar amount is the median where at least five gave spending. We identified replies in {review['budget_discussions']} threads asking for spending figures and standalone posts about a household’s own work exit or life afterward. These are disclosure rates within the assembled survey.</p>
+      <p class="small muted" data-stat-fixed="Fixed source audit of households in the main November 27 sample.">In the $20M–$50M row, {high_budget['spending']} of the {high_budget['wealth']} budget replies that reported net worth also gave a spending figure. The dollar amount is the median of the spending figures, shown where there are at least five. We classify each household by the source retained in the survey, including replies to {review['budget_discussions']} posts asking what people spend.</p>
       <div class="table-wrap">
         <table id="spending-source-refits" aria-label="Sensitivity of log-log spending regression to omitted source types">
-          <thead><tr><th scope="col">Omitted from fit</th><th scope="col">Pairs left</th><th scope="col">Fitted spend at $20M</th><th scope="col">Rise per doubling of wealth</th></tr></thead>
+          <thead><tr><th scope="col">Omitted from fit</th><th scope="col" class="num">Pairs left</th><th scope="col" class="num">Fitted spend at $20M</th><th scope="col" class="num">Rise per doubling of wealth</th></tr></thead>
           <tbody>{fit_rows}</tbody>
         </table>
       </div>
@@ -476,35 +589,50 @@ def escape_velocity_rows():
     return "\n".join(rows)
 
 
-def spending_quantiles(through):
+def spending_quantiles(through, records):
     review = read_json(ROOT / "data" / "spending_quantiles.json")
-    if date.fromisoformat(review["through"]) > through:
+    cutoff = date.fromisoformat(review["through"])
+    if cutoff > through:
         return ""
+    if cutoff != through:
+        records = load_inputs(cutoff)[0]["records"]
+    sample = [row for row in records if paired(row) and not row.get("plan") and not row.get("liq")]
+    if len(sample) != review["sample"]:
+        raise ValueError("Spending quantile points do not match the fitted sample size.")
 
     def dollars(amount):
         return f"${amount:,.0f}K"
 
     wealth = review["wealth"]
     estimates = review["estimates"]
-    x_min, x_max = 56, 446
-    y_min, y_max = 14, 174
+    x_min, x_max = 61, 544
+    y_min, y_max = 14, 256
+    nw_low = min(wealth[0], *(row["nw"] for row in sample)) / 1.05
+    nw_high = max(wealth[-1], *(row["nw"] for row in sample)) * 1.05
+    spend_low = min(125, *(row["sp"] for row in sample)) / 1.05
+    spend_high = max(900, *(row["sp"] for row in sample)) * 1.05
 
     def x(amount):
-        return x_min + (x_max - x_min) * math.log(amount / wealth[0]) / math.log(wealth[-1] / wealth[0])
+        return x_min + (x_max - x_min) * math.log(amount / nw_low) / math.log(nw_high / nw_low)
 
     def y(amount):
-        return y_max - (y_max - y_min) * math.log(amount / 125) / math.log(900 / 125)
+        return y_max - (y_max - y_min) * math.log(amount / spend_low) / math.log(spend_high / spend_low)
 
     grid = []
-    for amount in (125, 250, 500, 900):
+    for amount in (20, 50, 100, 250, 500, 1000, 2500):
+        if not spend_low <= amount <= spend_high:
+            continue
         pos = y(amount)
         grid.append(f'<path d="M{x_min} {pos:.2f}H{x_max}" stroke="var(--grid)"/>'
                     f'<text class="tick" x="{x_min - 7}" y="{pos + 4:.2f}" text-anchor="end">{dollars(amount)}</text>')
-    for amount in (3, 5, 10, 20, 50):
+    for amount in (0.1, 0.3, 1, 3, 10, 20, 50, 100, 300, 1000):
+        if not nw_low <= amount <= nw_high:
+            continue
         pos = x(amount)
         grid.append(f'<path d="M{pos:.2f} {y_min}V{y_max}" stroke="var(--grid)"/>'
                     f'<text class="tick" x="{pos:.2f}" y="{y_max + 16}" text-anchor="middle">${amount}M</text>')
-    legend, paths = [], []
+    legend = ['<span class="legend-item"><span class="legend-dot" style="background:var(--deemph)"></span>Reported budget</span>']
+    paths = []
     for index, label, color, dash, border in (
         (1, "Median", "ink", "", "solid"),
         (2, "75th percentile", "accent", "6 4", "dashed"),
@@ -515,6 +643,22 @@ def spending_quantiles(through):
                      f'stroke-dasharray="{dash or "none"}" stroke-linecap="round"/>')
         legend.append(f'<span class="legend-item"><span class="legend-fit" '
                       f'style="color:var(--{color});border-top-style:{border}"></span>{label}</span>')
+    dots = []
+    for row in sample:
+        label = f'{dollars(row["sp"])} annual spending at ${row["nw"]:,.3g}M net worth'
+        url = html.escape(row["url"], quote=True)
+        dots.append(
+            f'<a href="{url}" target="_blank" rel="noopener" tabindex="-1" data-point-source="" aria-label="{label}. Open source on Reddit in a new tab.">'
+            f'<title>{label}</title><circle cx="{x(row["nw"]):.2f}" cy="{y(row["sp"]):.2f}" r="2" fill="var(--deemph)" fill-opacity=".62"/></a>'
+        )
+    observed = []
+    boundaries = (0, 3, 5, 10, 20, 50, math.inf)
+    for low, high in zip(boundaries, boundaries[1:]):
+        amounts = [row["sp"] for row in sample if low <= row["nw"] < high]
+        label = f"${low}M+" if math.isinf(high) else f"${low}M–${high}M" if low else f"Under ${high}M"
+        lower, middle, upper = map(dollars, quantiles(amounts, method="inclusive")) if len(amounts) >= 5 else ("–", "–", "–")
+        observed.append(f'<tr><th scope="row">{label}</th><td class="num">{len(amounts):,}</td>'
+                        f'<td class="num">{middle}</td><td class="num">{lower}–{upper}</td></tr>')
     rows = "\n".join(
         f'<tr><th scope="row">${amount}M</th>'
         + "".join(f'<td class="num">{dollars(value)}</td>' for value in row) + "</tr>"
@@ -530,6 +674,9 @@ def spending_quantiles(through):
         for result in (model_checks["models"][key],)
     )
     full_check = review["wealth_fit_checks"]["log"]
+    median_error = model_checks["models"]["wealth"]["factor"]
+    example_low = dollars(300 / median_error)
+    example_high = dollars(300 * median_error)
     _, median_20, _, high_20 = estimates[wealth.index(20)]
     _, median_50, _, high_50 = estimates[wealth.index(50)]
     return f"""    <div class="exhibit" id="spending-quantiles" aria-labelledby="spending-quantiles-title" tabindex="-1">
@@ -537,11 +684,18 @@ def spending_quantiles(through):
       <p class="small" data-stat-fixed="Fixed November 27 log-log quantile fits using {review['sample']:,} survey households. Drops flagged spending plans and liquid-only net worth.">The fitted median and 90th percentile both rise about <strong>{med_rise:.0f}%</strong> per doubling of net worth ({med_rise:.1f}% and {high_rise:.1f}%, respectively). From $20M to $50M, the median rises from {dollars(median_20)} to {dollars(median_50)}, and the 90th percentile from <strong>{dollars(high_20)} to {dollars(high_50)}</strong>. The dollar gap grows while the 90th percentile stays about {high_50 / median_50:.1f} times the median. The fit has {review['high_sample']} reports at $20M or more and just {review['top_sample']} at $50M or more.</p>
       <div class="legend">{"".join(legend)}</div>
       <div class="point-plot quantile-plot">
-        <svg viewBox="0 0 470 214" role="img" aria-label="Median, 75th and 90th percentile annual spending from three to fifty million dollars in net worth. Log scales on both axes.">
+        <svg viewBox="0 0 568 302" role="img" aria-label="The reported annual budgets and their fitted median, 75th and 90th percentiles between three and fifty million dollars of net worth. Both axes use log scales.">
           {"".join(grid)}
-          {"".join(paths)}
-          <text class="axis-title" x="251" y="208" text-anchor="middle">Net worth (log scale)</text>
+          {"".join(dots)}
+          <g pointer-events="none">{"".join(paths)}</g>
+          <text class="axis-title" x="302" y="296" text-anchor="middle">Net worth (log scale)</text>
         </svg>
+      </div>
+      <div class="table-wrap">
+        <table aria-label="Observed budgets in the quantile regression sample">
+          <thead><tr><th scope="col">Net worth band</th><th scope="col" class="num">Households</th><th scope="col" class="num">Observed median</th><th scope="col" class="num">Observed middle half</th></tr></thead>
+          <tbody>{"".join(observed)}</tbody>
+        </table>
       </div>
       <div class="table-wrap">
         <table aria-label="Fitted spending percentiles by net worth, 2026 dollars">
@@ -551,13 +705,14 @@ def spending_quantiles(through):
       </div>
       <p class="small muted" data-stat-fixed="Uncertainty comes from 400 household resamples. Predictive checks fit each model on four of five groups and test on the fifth.">These curves describe reported annual spending in 2026 dollars. The slope difference between the median and 90th percentile was small relative to its sampling uncertainty. Allowing slopes to change at $20M barely improved held-out accuracy. Across all {review['sample']} reports, the 10th–90th range from net worth alone contained {full_check['coverage']:.0%} of held-out budgets.</p>
       <h4>How much does knowing more help?</h4>
+      <p class="small">How well could we predict a budget we hadn’t seen? Each model predicts the median spending and the range from the 10th to the 90th percentile for a household given its available details. We trained on four groups and tested on the fifth, rotating the test group until every budget had been predicted without using that household’s own spending.</p>
       <div class="table-wrap">
         <table aria-label="Held-out accuracy of three sets of predictors on the same household budgets">
           <thead><tr><th scope="col">Inputs</th><th scope="col" class="num">Quantile loss</th><th scope="col" class="num">Median error factor</th><th scope="col" class="num">10th–90th coverage</th></tr></thead>
           <tbody>{checks}</tbody>
         </table>
       </div>
-      <p class="small muted" data-stat-fixed="Fixed five-fold evaluation on the same {model_checks['sample']} households, all with positive income, net worth, and spending. Missing household details have their own categories.">All three models were tested on the same {model_checks['sample']} households with income. Lower loss on the log scale means better quantile estimates. An error factor of 1.34× means half the actual budgets were within a factor of 1.34 in either direction of the fitted median. The extra details improved accuracy modestly, with slightly lower coverage of the middle 80% range.</p>
+      <p class="small muted" data-stat-fixed="Fixed five-fold evaluation on the same {model_checks['sample']} households, all with positive income, net worth, and spending. Missing household details have their own categories.">All three models were tested on the same {model_checks['sample']} households. With net worth alone, half of actual budgets were within a factor of {median_error:.2f}× of their predicted median. For a $300K prediction, that factor spans about {example_low} to {example_high}. Coverage is the fraction of actual budgets that landed inside their predicted 10th–90th range. Lower quantile loss means better predictions across the estimated percentiles. The extra details improved accuracy modestly, with slightly lower coverage.</p>
     </div>"""
 
 
@@ -674,8 +829,9 @@ def render(through):
         "COUNT_VERIFIED": f"{sum(row.get('verified') is True for row in records):,}",
         "US_POPULATION_BENCHMARK": us_population_benchmark(end),
         "US_SPENDING_BENCHMARK": us_spending_benchmark(end),
+        **household_followup(end),
         "SPENDING_SOURCE_REVIEW": spending_source_review(end),
-        "SPENDING_QUANTILES": spending_quantiles(end),
+        "SPENDING_QUANTILES": spending_quantiles(end, records),
         "HOME_RUNNING_COST_ROWS": home_running_cost_rows(end),
         "RETIREMENT_COVERAGE": retirement_coverage,
         "RETIREMENT_CASES": retirement_cases,
@@ -702,29 +858,19 @@ def render(through):
     }
     if end > BASELINE:
         cpi_label = date.fromisoformat(cpi_month + "-01").strftime("%B %Y")
-        note = (
-            f"The interactive charts and tables include {added_fat:,} additional r/fatFIRE "
-            f"households and {added_chubby:,} additional r/ChubbyFIRE households through "
-            f"{readable(end)} (UTC). The interactive household results reflect the source review. "
-            "The written findings and the luxury, repeat-poster and migration analyses describe "
-            "the original survey unless a different cutoff is given. "
-            f"The latest CPI observation in this release is {cpi_label}."
-        )
-        values["REFRESH_NOTE"] = (
-            '<p class="small muted" data-stat-fixed="This note describes the published data snapshot.">'
-            f"{html.escape(note)}</p>"
-        )
         values["REFRESH_METHOD"] = (
             "<li><strong>Household refresh.</strong> For both forums, the archive posts and "
             "comments in each new window were screened for a net-worth amount and spending "
             "language. The review kept accounts that gave their own current net worth and "
             "annual spending or a specific retirement budget. Previously counted accounts "
             "were skipped, and new accounts found in both forums were counted in r/fatFIRE. "
-            "The resulting comparisons combine the original sample with these additional "
-            "paired observations.</li>"
+            f"The additions through {readable(end)} (UTC) total {added_fat:,} r/fatFIRE "
+            f"households and {added_chubby:,} r/ChubbyFIRE households. Interactive household "
+            "results include the source review. Fixed findings, including the original luxury, "
+            "repeat-poster and migration analyses, use the samples stated with each result. "
+            f"The latest CPI observation is {cpi_label}.</li>"
         )
     else:
-        values["REFRESH_NOTE"] = ""
         values["REFRESH_METHOD"] = ""
     template = (ROOT / "report.html").read_text(encoding="utf-8")
     return TOKEN.sub(lambda match: values[match[1]], template)

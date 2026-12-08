@@ -310,9 +310,10 @@ function testPage() {
     assets: records.filter((r) => r.assets).length,
     home: records.filter((r) => r.primaryHome).length,
     estate: records.filter((r) => r.realEstate?.value != null).length,
+    'age-pay': records.filter((r) => r.age >= 18 && r.age <= 90 && r.work === 'working' && r.inc > 0).length,
     'ultra-spending': records.filter((r) => r.nw >= 5 && r.sp > 0).length,
   };
-  const expectedFits = { spending: 1, income: 1, chubby: 2, age: 1, home: 1 };
+  const expectedFits = { spending: 1, income: 1, chubby: 2, age: 1, home: 1, estate: 1 };
   const sourceUrls = new Set(records.flatMap(({ url, incomeSource }) => incomeSource ? [url, incomeSource] : [url]));
   const verifyPointSources = (plot, expected) => {
     const links = [...plot.querySelectorAll('[data-point-source]')];
@@ -474,7 +475,7 @@ function testPage() {
   const saved = JSON.parse(decodeURIComponent(sessionStorage.getItem('ff-comparison')));
   verify(saved.nw === 14_000_000 && saved.age === 47 && saved.investable === 10_000_000,
     'The locally opened report saves the accepted amounts in tab storage');
-  verify(select('#compare-links').childElementCount === 9 && select('#compare-links [href="#portfolio-break-even"]'),
+  verify(select('#compare-links').childElementCount === 10 && select('#compare-links [href="#portfolio-break-even"]'),
     'Links target the available comparisons');
   verify(select('#break-even-comparison').textContent.includes('2.50% real return') &&
     select('#break-even-table .you-badge')?.closest('th').textContent.startsWith('3%') &&
@@ -710,7 +711,7 @@ try {
   assert.equal(result.status, 0, result.stderr.slice(-2000));
   const outcome = result.stdout.match(/<body[^>]+data-smoke="([^"]+)"/)?.[1];
   assert.equal(outcome, 'passed', 'The page or a filter did not render as expected.');
-  console.log('Report rendered. All 270 filter combinations, nine exhibit view switches, regression fits, household comparisons, and sticky header checks passed.');
+  console.log('Report rendered. All 270 filter combinations, ten exhibit view switches, regression fits, household comparisons, and sticky header checks passed.');
 } finally {
   rmSync(working, { recursive: true, force: true });
 }

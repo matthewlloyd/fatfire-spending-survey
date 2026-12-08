@@ -84,6 +84,8 @@ Exhibit 1 uses `data/us_population_benchmark.json` for the fixed comparison with
 
 `data/spending_quantiles.json` stores fixed log-log quantile fits of spending on net worth, household-bootstrap slope intervals, and five-fold comparisons on matched data. The fits omit flagged plans and liquid-only net worth. The results include a sensitivity check allowing the slope to change at $20M and a held-out comparison of net worth, income, and household details.
 
+`data/household_followup.json` records fixed comparisons from the November 27 survey. It includes age-adjusted differences between single and partnered households, a review of itemized per-child expenses, a U.S. state income-tax comparison, and a UK population benchmark. The report describes each cohort and its exclusions.
+
 ## Rebuilding and publishing
 
 Run from the repository root with Python 3.10 or newer:

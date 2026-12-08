@@ -1,0 +1,224 @@
+{
+  "through": "2026-11-27",
+  "relationship": {
+    "nw": [
+      {
+        "label": "Single",
+        "count": 146,
+        "median": 3.825,
+        "age_known": 134
+      },
+      {
+        "label": "Married or partnered",
+        "count": 1253,
+        "median": 6.65,
+        "age_known": 1027
+      }
+    ],
+    "nw_fit": {
+      "count": 925,
+      "singles": 107,
+      "raw": {
+        "gap": -44.7,
+        "interval": [
+          -55.3,
+          -33.1
+        ]
+      },
+      "age": {
+        "gap": -21.2,
+        "interval": [
+          -35.6,
+          -5.6
+        ]
+      },
+      "bands": [
+        "25–29",
+        "30–34",
+        "35–39",
+        "40–44",
+        "45–49"
+      ]
+    },
+    "sp": [
+      {
+        "label": "Single",
+        "count": 96,
+        "median": 102.5,
+        "age_known": 82
+      },
+      {
+        "label": "Married or partnered",
+        "count": 989,
+        "median": 210.4,
+        "age_known": 726
+      }
+    ],
+    "sp_fit": {
+      "count": 385,
+      "singles": 57,
+      "raw": {
+        "gap": -47.5,
+        "interval": [
+          -55.7,
+          -37.4
+        ]
+      },
+      "age": {
+        "gap": -41.2,
+        "interval": [
+          -50.3,
+          -30.5
+        ]
+      },
+      "bands": [
+        "25–29",
+        "30–34",
+        "35–39"
+      ],
+      "wealth_count": 309,
+      "wealth_before": {
+        "gap": -49.3,
+        "interval": [
+          -59.0,
+          -38.7
+        ]
+      },
+      "wealth_after": {
+        "gap": -41.5,
+        "interval": [
+          -51.9,
+          -30.1
+        ]
+      }
+    },
+    "age": [
+      {
+        "label": "Single",
+        "count": 147,
+        "median": 33
+      },
+      {
+        "label": "Married or partnered",
+        "count": 1106,
+        "median": 39.0
+      }
+    ],
+    "age_bands": [
+      [
+        "18–34",
+        88,
+        262
+      ],
+      [
+        "35–44",
+        41,
+        526
+      ],
+      [
+        "45–54",
+        12,
+        265
+      ],
+      [
+        "55–64",
+        5,
+        52
+      ],
+      [
+        "65+",
+        1,
+        1
+      ]
+    ]
+  },
+  "children": {
+    "tagged": 999,
+    "count_leads": 617,
+    "priced": 93,
+    "overall": {
+      "n": 52,
+      "median": 30.2,
+      "low": 20.5,
+      "high": 46.4
+    },
+    "rows": [
+      [
+        "One child",
+        {
+          "n": 13,
+          "median": 30.4,
+          "low": 22.5,
+          "high": 44.6
+        }
+      ],
+      [
+        "Two children",
+        {
+          "n": 27,
+          "median": 26.8,
+          "low": 18.4,
+          "high": 37.7
+        }
+      ],
+      [
+        "Three or four children",
+        {
+          "n": 12,
+          "median": 39.5,
+          "low": 24.2,
+          "high": 57.4
+        }
+      ]
+    ]
+  },
+  "state_tax": {
+    "us": 181,
+    "located": 138,
+    "rows": [
+      {
+        "label": "No wage income tax",
+        "classified": 24,
+        "count": 7,
+        "nw": 7.364,
+        "sp": 240,
+        "col_known": 3,
+        "states": {
+          "Washington": 1,
+          "Texas": 3,
+          "Florida": 3
+        }
+      },
+      {
+        "label": "Top ordinary rate ≥9%",
+        "classified": 104,
+        "count": 45,
+        "nw": 5.415,
+        "sp": 162,
+        "col_known": 42,
+        "states": {
+          "California": 32,
+          "New York": 12,
+          "Massachusetts": 1
+        }
+      }
+    ],
+    "matched_strata": 0
+  },
+  "uk": {
+    "wealth": {
+      "count": 4,
+      "median": 7012866,
+      "cutoff90": 1537915,
+      "cutoff99": 3998836,
+      "lower_rank": 95,
+      "top_one": 3
+    },
+    "income": {
+      "count": 2,
+      "median": 1406654,
+      "cutoff_top": 109808,
+      "share_top": 13
+    }
+  }
+}
