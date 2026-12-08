@@ -358,6 +358,14 @@ function testPage() {
     mapLinks[i].getAttribute('href') === (r.incomeSource ?? r.url)), 'Income dots open the evidence for the income figure');
   for (const id of ['#asset-spending-total', '#asset-spending-investable']) {
     verifyPointSources(select(id), records.filter((r) => r.assets?.spend).length);
+    const clip = select(id + ' clipPath rect').getBBox();
+    const labels = [...select(id).querySelectorAll('text.guide-label')];
+    verify(labels.map((label) => label.textContent).join(' ') === '1% 2% 4% 8%' && labels.every((label) => {
+      const box = label.getBBox();
+      const outline = parseFloat(getComputedStyle(label).strokeWidth) / 2;
+      return box.x - outline >= clip.x && box.x + box.width + outline <= clip.x + clip.width &&
+        box.y - outline >= clip.y && box.y + box.height + outline <= clip.y + clip.height;
+    }), 'All four spending-rate labels and their outlines fit inside each wealth plot');
   }
   const [firstSource, secondSource] = select('#scatter').querySelectorAll('[data-point-source]');
   const expectedFirstSource = records.find(paired).url;

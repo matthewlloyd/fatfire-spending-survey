@@ -2500,16 +2500,31 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
   const hasWealthAndSpending = (r) => r.nw > 0 && r.sp > 0;
 
   function spendingRateGuides({ layer, X, Y, xs, ys, W }, denominators = "") {
+    const top = Y(ys.high), left = X(xs.low), right = X(xs.high);
+    const labelInset = 4;
     for (const rate of [1, 2, 4, 8]) {
       const spend = (wealth) => wealth * 10 * rate;
       const low = Math.max(xs.low, ys.low / (10 * rate));
       const high = Math.min(xs.high, ys.high / (10 * rate));
       if (low >= high) continue;
       const nw = Math.min(xs.high * .78, high * .83);
-      el("line", { x1: X(low), y1: Y(spend(low)), x2: X(high), y2: Y(spend(high)),
+      const x1 = X(low), y1 = Y(spend(low)), x2 = X(high), y2 = Y(spend(high));
+      el("line", { x1, y1, x2, y2,
         stroke: css("--axis"), "data-spending-rate": rate }, layer);
-      if (nw > low) el("text", { x: X(nw), y: Y(spend(nw)) - 5, "text-anchor": "middle",
-        class: "guide-label" }, layer).textContent = W < 480 || !denominators ? `${rate}%` : `${rate}% of ${denominators}`;
+      if (nw <= low) continue;
+      const x = X(nw), y = Y(spend(nw)) - 5;
+      const label = el("text", { x, y, "text-anchor": "middle", class: "guide-label" }, layer);
+      label.textContent = W < 480 || !denominators ? `${rate}%` : `${rate}% of ${denominators}`;
+      const box = label.getBBox();
+      const rise = (y1 - y2) / (x2 - x1);
+      // Move down the guide far enough to keep the text and its outline inside the clip.
+      const shift = Math.max(0, box.x + box.width + labelInset - right, (top + labelInset - box.y) / rise);
+      if (x - shift < x1 || box.x - shift < left + labelInset) {
+        label.remove();
+        continue;
+      }
+      label.setAttribute("x", x - shift);
+      label.setAttribute("y", y + shift * rise);
     }
   }
 
