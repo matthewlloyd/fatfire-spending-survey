@@ -34,6 +34,17 @@ function testPage() {
     'U.S. benchmarks show both measures with national ranks and fixed scope');
   const trajectories = select('#retirement-trajectories');
   const fixedTrajectories = trajectories.textContent;
+  const forumReview = select('#other-source-communities');
+  const forumCounts = [...forumReview.querySelector('table').tBodies[0].rows];
+  const sourceRecords = [...forumReview.querySelectorAll('details tbody tr')];
+  const totals = forumCounts
+    .reduce((sum, row) => sum + Number(row.cells[1].textContent) + Number(row.cells[2].textContent), 0);
+  verify(forumCounts.length > 0 && sourceRecords.length === totals && forumCounts.every((row) =>
+    sourceRecords.filter((record) => record.cells[0].firstChild.textContent === row.cells[0].textContent).length ===
+      Number(row.cells[1].textContent) + Number(row.cells[2].textContent)) &&
+    sourceRecords.every((row) => row.querySelector('a[href^="https://"]')) &&
+    forumReview.querySelector('[data-stat-kind="fixed"]'),
+    'The supplemental forum counts reconcile to their fixed, source-linked spending records');
   const spendingTrajectories = select('#spending-trajectories');
   const fixedSpendingTrajectories = spendingTrajectories.textContent;
   const retiredSpending = select('#spending-headroom [data-stat-fixed]');

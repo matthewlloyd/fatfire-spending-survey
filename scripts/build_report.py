@@ -5,10 +5,12 @@ import html
 import json
 import math
 import re
+from collections import Counter
 from datetime import date, timedelta
 from pathlib import Path
 from statistics import median, quantiles
 from tempfile import NamedTemporaryFile
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 BASELINE = date(2026, 10, 31)
@@ -34,6 +36,27 @@ SOURCE_URL = re.compile(
     r"https://www\.reddit\.com/r/fatFIRE/comments/[a-z0-9]+/(?:comment/[a-z0-9]+/)?"
 )
 TOKEN = re.compile(r"\{\{([A-Z_]+)\}\}")
+FORUMS = {
+    "r/ChubbyFIRE": "Archive screen and live review of household budgets, including a first-year retirement ledger.",
+    "r/financialindependence": "Indexed longitudinal updates. One later retirement update belongs to a household already in the survey.",
+    "r/FatFIREUK": "Indexed balance-sheet updates with recurring expenses in pounds.",
+    "r/FIREUK": "Indexed living-cost reports and a first-year retirement account in pounds.",
+    "Bogleheads": "The indexed spending discussion gives a tracked annual total. The full thread was unavailable for direct review.",
+    "Early Retirement": "The year-end update and opening post give a twelve-month ledger and a balance-sheet change.",
+    "r/RichPeoplePF": "Archive screen and live review of spending, mortgages, and assets, including one budget in Canadian dollars.",
+    "r/wealth": "Archive screen and live review of annual spending and retirement draw discussions.",
+    "r/Rich": "Archive screen and live review of current household budgets. Several candidate posts had been deleted.",
+    "Wall Street Oasis": "The clearest complete ledger linked back to r/fatFIRE. Other leads gave a ratio or a balance alone.",
+}
+BALANCE_BASES = {
+    "net_worth": "Net worth",
+    "investable": "Investable assets",
+    "total_assets": "Total assets",
+    "stocks_and_rental_equity": "Stocks and rental equity",
+    "financial_assets": "Financial assets",
+}
+SPENDING_BASES = {"recorded_year": "Recorded year", "annual_rate": "Reported annual rate", "monthly_rate": "Annualized monthly"}
+CURRENCIES = {"USD": "$", "GBP": "£", "CAD": "C$"}
 
 
 def read_json(path):
@@ -52,6 +75,145 @@ def script_json(value):
 
 def readable(day):
     return f"{day:%B} {day.day}, {day.year}"
+
+
+def forum_amount(amount, currency, bound=None):
+    values = amount if isinstance(amount, list) else [amount]
+    if (
+        len(values) not in (1, 2)
+        or any(type(value) not in (int, float) or not math.isfinite(value) or value <= 0 for value in values)
+        or values != sorted(values)
+        or bound not in (None, "above", "below")
+        or (bound and len(values) != 1)
+    ):
+        raise ValueError(f"Invalid financial amount in the supplemental survey: {amount!r}")
+    sign = {"above": "≥", "below": "≤"}.get(bound, "")
+    return sign + "–".join(f"{CURRENCIES[currency]}{value:,.0f}" for value in values)
+
+
+def forum_source_matches(url, forum):
+    source = urlsplit(url)
+    if source.scheme != "https" or source.username or source.password:
+        return False
+    if forum.startswith("r/"):
+        return (
+            source.netloc == "www.reddit.com"
+            and re.fullmatch(rf"/{re.escape(forum)}/comments/[a-z0-9]+/(?:comment/[a-z0-9]+/)?", source.path, re.I)
+            and not source.query
+        )
+    return source.netloc == {
+        "Bogleheads": "www.bogleheads.org",
+        "Early Retirement": "www.early-retirement.org",
+        "Wall Street Oasis": "www.wallstreetoasis.com",
+    }[forum]
+
+
+def forum_household_tables():
+    review = read_json(ROOT / "data" / "forum_households.json")
+    reviewed_on = date.fromisoformat(review["reviewed_on"])
+    first = date.fromisoformat(review["archive_from"])
+    last = date.fromisoformat(review["archive_through"])
+    new, updates = Counter(), Counter()
+    sources, earlier = set(), set()
+    details = []
+    for row in review["records"]:
+        forum, url, currency = row["forum"], row["source"], row["currency"]
+        month = date.fromisoformat(row["month"] + "-01")
+        prior = row.get("prior_survey_source")
+        related = row.get("related_source")
+        if (
+            forum not in FORUMS
+            or not forum_source_matches(url, forum)
+            or url in sources
+            or not first <= month <= reviewed_on
+            or currency not in CURRENCIES
+            or row["spending_basis"] not in SPENDING_BASES
+            or ("balance" in row) != ("balance_basis" in row)
+            or row.get("balance_basis") not in BALANCE_BASES.keys() | {None}
+            or row.get("spending_scope") not in (None, "core")
+            or ("spending_year" in row) != (row["spending_basis"] == "recorded_year")
+            or (prior and prior in earlier)
+            or any(
+                link and not any(forum_source_matches(link, label) for label in FORUMS)
+                for link in (prior, related)
+            )
+        ):
+            raise ValueError(f"Invalid or duplicate supplemental household source: {url}")
+        sources.add(url)
+        if prior:
+            earlier.add(prior)
+            updates[forum] += 1
+        else:
+            new[forum] += 1
+
+        spend = forum_amount(row["annual_spending"], currency, row.get("spending_bound"))
+        basis = SPENDING_BASES[row["spending_basis"]]
+        if row.get("spending_year"):
+            basis = f'{row["spending_year"]} actual'
+        if row.get("spending_scope") == "core":
+            basis += " · core expenses"
+        balance = "–"
+        if "balance" in row:
+            amount = forum_amount(row["balance"], currency, row.get("balance_bound"))
+            label = BALANCE_BASES[row["balance_basis"]]
+            if row.get("balance_month"):
+                label += " · " + date.fromisoformat(row["balance_month"] + "-01").strftime("%b %Y")
+            balance = f"{html.escape(amount)}<small>{html.escape(label)}</small>"
+        if "investable" in row:
+            investable = forum_amount(row["investable"], currency)
+            balance += f"<small>{html.escape(investable)} investable</small>"
+        source_label = "Indexed source" if row.get("indexed_source") else "Source"
+        links = [f'<a href="{html.escape(url)}">{source_label}</a>']
+        if prior:
+            links.append(f'<a href="{html.escape(prior)}">Earlier survey source</a>')
+        if related:
+            links.append(f'<a href="{html.escape(related)}">Related report</a>')
+        links = " · ".join(links)
+        details.append(
+            f'<tr><th scope="row">{html.escape(forum)}<small>{month:%b %Y}</small></th>'
+            f'<td class="num strong">{html.escape(spend)}<small>{html.escape(basis)}</small></td>'
+            f'<td class="num">{balance}</td><td>{html.escape(row["note"])} {links}.</td></tr>'
+        )
+
+    new_count = sum(new.values())
+    update_count = sum(updates.values())
+    balances = sum("balance" in row for row in review["records"])
+    screened = sum(review["archive_screened"].values())
+    counts = []
+    for forum, note in FORUMS.items():
+        source = (
+            ' <a href="https://www.wallstreetoasis.com/forum/investment-banking/fatfire-at-37-years-old">Cross-post</a>.'
+            if forum == "Wall Street Oasis" else ""
+        )
+        counts.append(
+            f'<tr><th scope="row">{html.escape(forum)}</th><td class="num">{new[forum]}</td>'
+            f'<td class="num">{updates[forum]}</td><td>{html.escape(note)}{source}</td></tr>'
+        )
+    followups = "follow-up" if update_count == 1 else "follow-ups"
+    dataset = "https://github.com/matthewlloyd/fatfire-spending-survey/blob/main/data/forum_households.json"
+    return f"""
+      <p class="small"><span data-stat-fixed="The supplemental source review is independent of the report filters.">
+        The {readable(reviewed_on)} review added <strong>{new_count} household records</strong> and
+        {update_count} {followups} from previously counted households. {balances} records include a wealth or asset balance.</span>
+        <a href="{dataset}">Supplemental dataset</a>.</p>
+      <div class="table-wrap"><table aria-label="Coverage of the additional forum review">
+        <thead><tr><th scope="col">Community</th><th scope="col" class="num">New records</th>
+          <th scope="col" class="num">Follow-ups</th><th scope="col">What the review found</th></tr></thead>
+        <tbody>{"".join(counts)}</tbody>
+      </table></div>
+      <p class="small muted"><span data-stat-fixed="Archive count refers to readable text from the corpus used for the keyword screen.">
+        The archive screen examined {screened:,} posts and comments from {readable(first)} through {readable(last)}.</span>
+        Searches of indexed pages added leads through the review date. We dropped removed or deleted Reddit sources, third-party examples,
+        and plans without actual spending. Matching Reddit accounts and explicit cross-posts count once. Different handles across sites can still overlap.
+        The added records form a separate comparison sample. Dollar and pound amounts are as reported, with monthly rates multiplied by twelve.</p>
+      <details>
+        <summary>View the source-linked spending records</summary>
+        <div class="table-wrap"><table aria-label="Supplemental household spending and balances by forum">
+          <thead><tr><th scope="col">Forum and source date</th><th scope="col" class="num">Annual spending</th>
+            <th scope="col" class="num">Balance</th><th scope="col">Context and source</th></tr></thead>
+          <tbody>{"".join(details)}</tbody>
+        </table></div>
+      </details>"""
 
 
 def source_id(row):
@@ -827,6 +989,7 @@ def render(through):
         "COUNT_CHUBBY_PAIRED": f"{len(chubby):,}",
         "COUNT_CHUBBY_ALL": f"{BASELINE_CHUBBY_TOTAL + added_chubby:,}",
         "COUNT_VERIFIED": f"{sum(row.get('verified') is True for row in records):,}",
+        "FORUM_HOUSEHOLDS": forum_household_tables(),
         "US_POPULATION_BENCHMARK": us_population_benchmark(end),
         "US_SPENDING_BENCHMARK": us_spending_benchmark(end),
         **household_followup(end),

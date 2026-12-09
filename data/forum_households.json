@@ -1,0 +1,338 @@
+{
+  "reviewed_on": "2026-12-09",
+  "archive_from": "2020-01-01",
+  "archive_through": "2026-11-27",
+  "archive_screened": {
+    "chubbyfire": 145576,
+    "richpeoplepf": 81883,
+    "wealth": 116682,
+    "rich": 5639
+  },
+  "records": [
+    {
+      "source": "https://www.bogleheads.org/forum/viewtopic.php?p=7043693",
+      "forum": "Bogleheads",
+      "month": "2023-01",
+      "currency": "USD",
+      "annual_spending": 216000,
+      "spending_basis": "recorded_year",
+      "spending_year": 2022,
+      "indexed_source": true,
+      "note": "The household tracked actual 2022 spending before income taxes. Its tax estimate and other posters' balances are kept separate."
+    },
+    {
+      "source": "https://www.early-retirement.org/threads/retired-in-dec-2024-tracking-monthly-expenses-for-one-year-after-fire.124273/page-6",
+      "forum": "Early Retirement",
+      "month": "2026-01",
+      "currency": "USD",
+      "annual_spending": 74672,
+      "spending_basis": "recorded_year",
+      "spending_year": 2025,
+      "balance": 2518000,
+      "balance_basis": "net_worth",
+      "investable": 2172000,
+      "related_source": "https://www.early-retirement.org/threads/retired-in-dec-2024-tracking-monthly-expenses-for-one-year-after-fire.124273/",
+      "note": "Twelve months of expenses. January balances add the reported increases to the opening balances. One spouse continued working."
+    },
+    {
+      "source": "https://www.reddit.com/r/ChubbyFIRE/comments/1ip5xhr/",
+      "forum": "r/ChubbyFIRE",
+      "month": "2025-02",
+      "currency": "USD",
+      "annual_spending": 240000,
+      "spending_basis": "annual_rate",
+      "balance": 4600000,
+      "balance_basis": "net_worth",
+      "note": "Housing payments are included.",
+      "investable": 3700000
+    },
+    {
+      "source": "https://www.reddit.com/r/ChubbyFIRE/comments/1l639hn/",
+      "forum": "r/ChubbyFIRE",
+      "month": "2025-06",
+      "currency": "USD",
+      "annual_spending": 215000,
+      "spending_basis": "recorded_year",
+      "balance": 8000000,
+      "balance_basis": "investable",
+      "note": "Rents the primary residence. Spending is for the prior year.",
+      "balance_bound": "above",
+      "spending_year": 2024
+    },
+    {
+      "source": "https://www.reddit.com/r/ChubbyFIRE/comments/1me7073/comment/n693nxc/",
+      "forum": "r/ChubbyFIRE",
+      "month": "2025-07",
+      "currency": "USD",
+      "annual_spending": [
+        200000,
+        230000
+      ],
+      "spending_basis": "annual_rate",
+      "balance": 4100000,
+      "balance_basis": "net_worth",
+      "note": "A couple with two young children in a high-cost area."
+    },
+    {
+      "source": "https://www.reddit.com/r/ChubbyFIRE/comments/1rcleva/",
+      "forum": "r/ChubbyFIRE",
+      "month": "2026-02",
+      "currency": "USD",
+      "annual_spending": 155000,
+      "spending_basis": "recorded_year",
+      "balance": 5895000,
+      "balance_basis": "investable",
+      "note": "First retirement year. Starting portfolio excludes education accounts.",
+      "spending_year": 2025,
+      "work": "retired"
+    },
+    {
+      "source": "https://www.reddit.com/r/ChubbyFIRE/comments/1rplqzr/",
+      "forum": "r/ChubbyFIRE",
+      "month": "2026-03",
+      "currency": "USD",
+      "annual_spending": [
+        90000,
+        120000
+      ],
+      "spending_basis": "annual_rate",
+      "balance": 6200000,
+      "balance_basis": "investable",
+      "note": "Usual household spending range. The author also gives a higher upper limit for unusually expensive years."
+    },
+    {
+      "source": "https://www.reddit.com/r/ChubbyFIRE/comments/1t4x585/comment/ok6adgh/",
+      "forum": "r/ChubbyFIRE",
+      "month": "2026-05",
+      "currency": "USD",
+      "annual_spending": 120000,
+      "spending_basis": "annual_rate",
+      "balance": 4600000,
+      "balance_basis": "investable",
+      "note": "One spouse works full time. Spending includes a mortgage, private school and vacations."
+    },
+    {
+      "source": "https://www.reddit.com/r/FatFIREUK/comments/1frg15k/",
+      "forum": "r/FatFIREUK",
+      "month": "2024-09",
+      "currency": "GBP",
+      "annual_spending": 54000,
+      "spending_basis": "annual_rate",
+      "spending_scope": "core",
+      "balance": 4300000,
+      "balance_basis": "total_assets",
+      "note": "London household. The disclosed asset total includes the home. Recurring expenses exclude separately tracked nursery costs."
+    },
+    {
+      "source": "https://www.reddit.com/r/financialindependence/comments/1urxr1a/",
+      "forum": "r/financialindependence",
+      "month": "2026-07",
+      "currency": "USD",
+      "annual_spending": 158322,
+      "spending_basis": "recorded_year",
+      "spending_year": 2025,
+      "balance": 1208012,
+      "balance_basis": "net_worth",
+      "balance_month": "2025-12",
+      "note": "Matched the 2025 household outflow and closing balance from the same longitudinal ledger."
+    },
+    {
+      "source": "https://www.reddit.com/r/financialindependence/comments/1yd1l0i/",
+      "forum": "r/financialindependence",
+      "month": "2026-12",
+      "currency": "USD",
+      "annual_spending": [
+        95000,
+        110000
+      ],
+      "spending_basis": "annual_rate",
+      "balance": 7890000,
+      "balance_basis": "net_worth",
+      "work": "retired",
+      "prior_survey_source": "https://www.reddit.com/r/ChubbyFIRE/comments/1kkd5ny/",
+      "note": "Fourth year of retirement. The spending range is the poster's late-year estimate based on outlays to date."
+    },
+    {
+      "source": "https://www.reddit.com/r/FIREUK/comments/1q8gkwz/",
+      "forum": "r/FIREUK",
+      "month": "2026-01",
+      "currency": "GBP",
+      "annual_spending": 25500,
+      "spending_basis": "annual_rate",
+      "balance": 565000,
+      "balance_basis": "net_worth",
+      "note": "Individual budget. Spending adds the reported expenses and mortgage payments. Net worth adds the author's financial balance and home equity."
+    },
+    {
+      "source": "https://www.reddit.com/r/FIREUK/comments/1yc4m8e/",
+      "forum": "r/FIREUK",
+      "month": "2026-12",
+      "currency": "GBP",
+      "annual_spending": 36000,
+      "spending_basis": "monthly_rate",
+      "work": "retired",
+      "note": "First year after leaving work. Annualized from reported monthly outgoings. The author describes portfolio returns without a monetary balance."
+    },
+    {
+      "source": "https://www.reddit.com/r/FIREUK/comments/1yf9uer/",
+      "forum": "r/FIREUK",
+      "month": "2026-12",
+      "currency": "GBP",
+      "annual_spending": 20000,
+      "spending_basis": "annual_rate",
+      "balance": 527000,
+      "balance_basis": "financial_assets",
+      "note": "The balance sums cash, ISAs and a defined-contribution pension. Defined-benefit and state pensions are stated as future income."
+    },
+    {
+      "source": "https://www.reddit.com/r/rich/comments/1gnn142/",
+      "forum": "r/Rich",
+      "month": "2024-11",
+      "currency": "USD",
+      "annual_spending": [
+        120000,
+        140000
+      ],
+      "spending_basis": "annual_rate",
+      "balance": 3000000,
+      "balance_basis": "net_worth",
+      "note": "Renting household with two children. Expenses include rent.",
+      "balance_bound": "above"
+    },
+    {
+      "source": "https://www.reddit.com/r/rich/comments/1v1e6c1/",
+      "forum": "r/Rich",
+      "month": "2026-07",
+      "currency": "USD",
+      "annual_spending": 200000,
+      "spending_basis": "annual_rate",
+      "balance": 20000000,
+      "balance_basis": "net_worth",
+      "note": "Household nearing retirement. The reported balance includes two properties net of mortgage debt.",
+      "balance_bound": "below"
+    },
+    {
+      "source": "https://www.reddit.com/r/rich/comments/1vf00nk/",
+      "forum": "r/Rich",
+      "month": "2026-08",
+      "currency": "USD",
+      "annual_spending": 260000,
+      "spending_basis": "annual_rate",
+      "balance": 7000000,
+      "balance_basis": "investable",
+      "note": "Working couple with young children. The quoted spending predates any new hire."
+    },
+    {
+      "source": "https://www.reddit.com/r/RichPeoplePF/comments/1atev0g/",
+      "forum": "r/RichPeoplePF",
+      "month": "2024-02",
+      "currency": "CAD",
+      "annual_spending": 60000,
+      "spending_basis": "annual_rate",
+      "balance": 1800000,
+      "balance_basis": "stocks_and_rental_equity",
+      "note": "Canadian dollars. The balance adds the disclosed stock holdings and rental-property equity."
+    },
+    {
+      "source": "https://www.reddit.com/r/RichPeoplePF/comments/1b6jp0b/",
+      "forum": "r/RichPeoplePF",
+      "month": "2024-03",
+      "currency": "USD",
+      "annual_spending": [
+        120000,
+        150000
+      ],
+      "spending_basis": "annual_rate",
+      "balance": 3000000,
+      "balance_basis": "net_worth",
+      "note": "Includes the primary home in net worth.",
+      "investable": 1800000
+    },
+    {
+      "source": "https://www.reddit.com/r/RichPeoplePF/comments/1bjtwxs/comment/kvv43fx/",
+      "forum": "r/RichPeoplePF",
+      "month": "2024-03",
+      "currency": "USD",
+      "annual_spending": 60000,
+      "spending_basis": "monthly_rate",
+      "balance": 7000000,
+      "balance_basis": "net_worth",
+      "note": "Annualized upper bound on the couple's reported monthly expenses.",
+      "spending_bound": "below"
+    },
+    {
+      "source": "https://www.reddit.com/r/RichPeoplePF/comments/1q8m0by/",
+      "forum": "r/RichPeoplePF",
+      "month": "2026-01",
+      "currency": "USD",
+      "annual_spending": 350000,
+      "spending_basis": "annual_rate",
+      "balance": [
+        3000000,
+        3500000
+      ],
+      "balance_basis": "net_worth",
+      "note": "Includes roughly $80K per year in mortgage payments."
+    },
+    {
+      "source": "https://www.reddit.com/r/RichPeoplePF/comments/1sct7zc/",
+      "forum": "r/RichPeoplePF",
+      "month": "2026-04",
+      "currency": "USD",
+      "annual_spending": 132000,
+      "spending_basis": "recorded_year",
+      "balance": 3900000,
+      "balance_basis": "net_worth",
+      "note": "Actual 2025 expenses included unusually heavy travel. The balance is from the following spring.",
+      "spending_year": 2025
+    },
+    {
+      "source": "https://www.reddit.com/r/wealth/comments/1qrnkcy/comment/o2rdwbw/",
+      "forum": "r/wealth",
+      "month": "2026-01",
+      "currency": "USD",
+      "annual_spending": 84000,
+      "spending_basis": "monthly_rate",
+      "balance": 10000000,
+      "balance_basis": "net_worth",
+      "note": "Retiree's typical expenses annualized. Separately reported portfolio draws are higher.",
+      "balance_bound": "above",
+      "work": "retired",
+      "related_source": "https://www.reddit.com/r/RichPeoplePF/comments/1dnv3ww/comment/la8zw71/"
+    },
+    {
+      "source": "https://www.reddit.com/r/wealth/comments/1qxzi39/comment/o44xwax/",
+      "forum": "r/wealth",
+      "month": "2026-02",
+      "currency": "USD",
+      "annual_spending": 110000,
+      "spending_basis": "annual_rate",
+      "balance": 2000000,
+      "balance_basis": "net_worth",
+      "note": "Typical spending over recent years. The household reports $135K as its highest annual spend.",
+      "balance_bound": "above"
+    },
+    {
+      "source": "https://www.reddit.com/r/wealth/comments/1rz2eu5/comment/obwwwmv/",
+      "forum": "r/wealth",
+      "month": "2026-03",
+      "currency": "USD",
+      "annual_spending": 130000,
+      "spending_basis": "annual_rate",
+      "balance": 6000000,
+      "balance_basis": "net_worth",
+      "note": "One spouse was retired and the other was about to retire."
+    },
+    {
+      "source": "https://www.reddit.com/r/wealth/comments/1w3tczy/comment/p731dhw/",
+      "forum": "r/wealth",
+      "month": "2026-08",
+      "currency": "USD",
+      "annual_spending": 110000,
+      "spending_basis": "annual_rate",
+      "balance": 2400000,
+      "balance_basis": "net_worth",
+      "note": "Household balance and yearly expenses disclosed during a discussion of cash reserves."
+    }
+  ]
+}

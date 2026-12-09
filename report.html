@@ -112,6 +112,7 @@ h2[id], #report-contents, section[id] { scroll-margin-top: 16px; }
 }
 .exhibit-contents { padding: 3px 0; color: var(--ink-2); font-size: var(--step--1); }
 .exhibit-contents summary { cursor: pointer; width: fit-content; }
+#other-source-communities details > summary { cursor: pointer; width: fit-content; }
 .exhibit-contents ul {
   columns: 2 18rem; column-gap: 24px; padding-inline-start: 20px; margin: 3px 0;
 }
@@ -1859,25 +1860,15 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
 <li><strong>r/ChubbyFIRE.</strong> For the original Exhibit 8, I downloaded all 8,247 r/ChubbyFIRE posts (2019 to November 2026), every comment in 41 threads that ask about spending or net worth, and all 138,840 comments from November 2024 to October 2026. Language models read the 1,136 posts that mention a net worth and spending and the 714 comments that give a net worth or spending figure, with the same rules as the main survey. The original ChubbyFIRE comparison ends in October 2026. Low-confidence readings were dropped, and 114 accounts that also have an r/fatFIRE record count only there. The gap at the same net worth is the forum coefficient in a regression of log spend on log net worth, forum, single, kids and retired.</li>
       <li><strong>Age, income and net worth.</strong> Age is the author's own stated age when posting, given by 1,533 households in the reviewed baseline. Income is stated pre-tax household income. The age gradient, the income multiple and the <i>Millionaire Next Door</i> comparison (net worth against age × income ÷ 10) use working households that gave age, income and net worth; the gradient is a regression of log net worth on age and log income. Dots in Exhibit 9 are spread slightly within each year of age so they don't stack. For the repeat posters, age at the first report is worked out from every age the person states, in the panel posts or their survey record (243 of 273 people).</li>
       <li><strong>Other subreddits.</strong> To test whether older or richer posters move elsewhere, I downloaded posts and comments in r/RichPeoplePF, r/rich and r/wealth from 2016 through October 31, 2026 (for r/rich, only who commented and when), then checked which survey respondents had posted or commented there. "Went quiet" compares a person's r/fatFIRE posts and comments in the two years before and after their first appearance in the other subreddit with those of people who never appeared there, were about as active here beforehand, and are measured over the same dates. The analysis requires two full years of follow-up by the archive cutoff.</li>
-      <li><strong>Copyright.</strong> Household summaries on this page are paraphrases. Follow the links for the original words.</li>
+      <li><strong>Copyright.</strong> Household summaries paraphrase forum accounts. Follow the links for the original words.</li>
     </ul>
     <div class="exhibit" id="other-source-communities" aria-labelledby="other-source-communities-title">
       <div class="exhibit-cap"><h3 id="other-source-communities-title">Which other forums have useful records?</h3></div>
-      <p class="small">A targeted search found the strongest leads in forums where people post annual accounts or return with updates. The examples below give a sense of what a broader source review could add.</p>
-      <div class="table-wrap"><table aria-label="Additional forums in order of research priority">
-        <thead><tr><th scope="col">Community</th><th scope="col">What the search found</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">r/ChubbyFIRE and r/financialindependence</th><td>The richest source of comparable working-to-retired follow-ups in this search. One household returned with several years of spending and its liquid and total balances, explicitly linking its earlier account in the other forum. The survey already covers r/ChubbyFIRE, so linked threads can extend a household’s history without counting it twice. <a href="https://www.reddit.com/r/ChubbyFIRE/comments/1v4vvsn/">Linked budgets and balances</a>.</td></tr>
-          <tr><th scope="row">r/FatFIREUK and r/FIREUK</th><td>The strongest leads for household budgets in pounds and UK pension timing. One London household linked annual balance-sheet and spending updates. Another separated first-year retirement outlays from portfolio returns. These forums would broaden the UK sample. <a href="https://www.reddit.com/r/FatFIREUK/comments/1frg15k/">London household update</a> · <a href="https://www.reddit.com/r/FIREUK/comments/1yc4m8e/">First-year UK ledger</a>.</td></tr>
-          <tr><th scope="row">Bogleheads and Early Retirement</th><td>Useful off-Reddit comparisons. Bogleheads has long discussions of actual retirement outlays and includes some very wealthy households. At Early Retirement, one poster recorded monthly spending against a forecast and gave both net worth and investable assets on leaving work. Separate site handles make household overlap harder to establish. <a href="https://www.bogleheads.org/forum/viewtopic.php?t=335148">Bogleheads spending discussion</a> · <a href="https://www.early-retirement.org/threads/retired-in-dec-2024-tracking-monthly-expenses-for-one-year-after-fire.124273/">Monthly spending thread</a>.</td></tr>
-          <tr><th scope="row">r/RichPeoplePF, r/wealth, and r/Rich</th><td>Useful for targeted questions about purchases. We found a complete annual budget in a travel discussion and a retired household that separated annual travel from a renovation. Other threads gave only a ratio or a spending goal. The <a href="#h-age">posting-history review</a> shows overlap with r/fatFIRE. <a href="https://www.reddit.com/r/RichPeoplePF/comments/1q8m0by/">Household and travel budget</a> · <a href="https://www.reddit.com/r/wealth/comments/1v7p4yd/comment/p03p4zl/">Retirement travel and property</a> · <a href="https://www.reddit.com/r/Rich/comments/1jw0h6c/">Spending ratios</a>.</td></tr>
-          <tr><th scope="row">Wall Street Oasis</th><td>The detailed budget we found explicitly copies an r/fatFIRE post. Use links back to the original thread to identify repeat accounts. <a href="https://www.wallstreetoasis.com/forum/investment-banking/fatfire-at-37-years-old">Cross-posted budget</a>.</td></tr>
-        </tbody>
-      </table></div>
+{{FORUM_HOUSEHOLDS}}
     </div>
   </section>
   <footer class="foot">
-    <span>© 2026 Matthew Lloyd · Summaries paraphrase Reddit posts, which belong to their authors</span>
+    <span>© 2026 Matthew Lloyd · Summaries paraphrase forum posts, which belong to their authors</span>
     <a href="https://github.com/matthewlloyd/fatfire-spending-survey">Source and method on GitHub</a>
   </footer>
 </div>

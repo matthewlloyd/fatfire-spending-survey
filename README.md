@@ -88,6 +88,8 @@ Exhibit 1 uses `data/us_population_benchmark.json` for the fixed comparison with
 
 `data/household_followup.json` records fixed comparisons from the November 27 survey. It includes age-adjusted differences between single and partnered households, a review of itemized per-child expenses, a U.S. state income-tax comparison, and a UK population benchmark. The report describes each cohort and its exclusions.
 
+`data/forum_households.json` contains the December 9 supplemental source review for **Which other forums have useful records?** It pairs firsthand spending with net worth or another stated balance where available, keeps the original currency, and distinguishes recorded years from reported rates and annualized monthly expenses. Amounts can be single figures, reported ranges, or marked bounds. **Earlier survey source** identifies a follow-up on a household already counted in the comparison survey. The supplemental corpus stays separate from the survey fits and filter counts. Archived keyword hits were reviewed against public Reddit pages. Indexed sources were used for targeted searches and are marked where the full page was unavailable. The archive screen dates and the number of source texts screened by subreddit are in the extract.
+
 ## Rebuilding and publishing
 
 Run from the repository root with Python 3.10 or newer:
@@ -122,4 +124,4 @@ Copyright © 2026 Matthew Lloyd. All rights reserved.
 
 This repository is public so the survey and its methodology can be inspected and discussed. It is not open-source, and no permission is granted to copy, modify, redistribute, or use the page or its original presentation commercially without prior written permission. See [`RIGHTS.md`](RIGHTS.md) for the complete notice.
 
-The underlying Reddit posts and comments are third-party content owned by their authors and are not licensed under this project's copyright notice. Household summaries on the page are paraphrases; each links to its source.
+The underlying forum posts and comments belong to their authors. Household summaries paraphrase and link to those sources.
