@@ -458,8 +458,10 @@ function testPage() {
     'spending-map', 'asset-spending-total', 'asset-spending-investable', 'estate-chart'];
   const medianFigures = () => [...document.querySelectorAll('.ledger .fig')].map((node) => node.textContent).join('|');
   const unplotted = medianFigures();
-  select('#household-comparison').open = true;
-  verify([...form.querySelectorAll('input')].every((field) => !field.name), 'Personal figures are absent from form submissions');
+  verify(select('#household-comparison').open && select('#household-estimator').closest('form') === form &&
+    form.querySelectorAll('[data-compare="nw"], [data-compare="inc"], [data-compare="age"]').length === 3 &&
+    !select('#scenario-form'), 'The expanded comparison panel shares one set of inputs with the estimator');
+  verify([...form.querySelectorAll('input, select')].every((field) => !field.name), 'Profile values are absent from form submissions');
 
   input('nw').value = 'twelve';
   form.requestSubmit();
@@ -484,21 +486,19 @@ function testPage() {
   verify(saved.nw === 14_000_000 && saved.age === 47 && saved.investable === 10_000_000,
     'The locally opened report saves the accepted amounts in tab storage');
 
-  const scenario = select('#scenario-form');
-  const scenarioInput = (field) => scenario.querySelector(`[data-scenario="${field}"]`);
+  const preview = select('#compare-preview');
+  const scenarioStatus = select('#scenario-status');
   const scenarioCards = () => [...document.querySelectorAll('#scenario-results article')];
   const scenarioSpend = () => scenarioCards()[0].querySelector('.scenario-value')?.firstChild.textContent;
-  select('#scenario-use-profile').click();
-  verify(scenarioInput('nw').value === input('nw').value && scenarioInput('inc').value === input('inc').value &&
-    scenarioInput('age').value === input('age').value && scenarioCards().length === 3,
-    'The estimator can start from the active saved profile');
-  scenarioInput('nw').value = '0';
-  scenario.requestSubmit();
-  verify(!select('#scenario-error').hidden && document.activeElement === scenarioInput('nw') &&
+  verify(scenarioCards().length === 3 && scenarioStatus.textContent.startsWith('My figures ·'),
+    'Saving a profile computes estimates from the same fields used in the charts');
+  input('nw').value = '0';
+  form.requestSubmit(preview);
+  verify(!select('#compare-error').hidden && document.activeElement === input('nw') &&
     select('#scenario-results').hidden, 'The estimator needs positive total net worth and clears stale results');
-  scenarioInput('nw').value = '5M';
-  scenarioInput('inc').value = scenarioInput('age').value = '';
-  scenario.requestSubmit();
+  input('nw').value = '5M';
+  input('inc').value = input('age').value = '';
+  form.requestSubmit(preview);
   const actualBudgets = records.filter((r) => r.nw > 0 && r.sp > 0 && !r.plan && !r.liq);
   const scenarioLogWealth = actualBudgets.map((r) => Math.log(r.nw));
   const wealthCenter = mean(scenarioLogWealth);
@@ -506,29 +506,29 @@ function testPage() {
   const logSpending = actualBudgets.map((r) => Math.log(r.sp));
   const spendingSlope = mean(centered.map((x, i) => x * logSpending[i])) / mean(centered.map((x) => x * x));
   const expected = Math.exp(mean(logSpending) + spendingSlope * (Math.log(5) - wealthCenter));
-  verify(scenarioSpend() === `$${Math.round(expected)}K` && scenarioCards().every((card) =>
+  verify(scenarioStatus.textContent.startsWith('Preview ·') && scenarioSpend() === `$${Math.round(expected)}K` && scenarioCards().every((card) =>
     card.textContent.includes('Middle 50% range') && card.textContent.includes('held out of its own prediction') &&
     card.querySelector('[data-stat-kind="fixed"]')), 'Net worth alone gives three independently validated estimates with ranges');
   for (const [field, value] of Object.entries({inc: '600K', age: '50', rel: 'couple', kids: 'yes', work: 'working', col: 'VHCOL'})) {
-    scenarioInput(field).value = value;
+    input(field).value = value;
   }
-  scenario.requestSubmit();
+  form.requestSubmit(preview);
   verify(scenarioCards()[0].textContent.includes('net worth, income, age, household type, children, work status, and cost of living') &&
     scenarioCards()[0].textContent.includes('on the same households') &&
     scenarioCards()[1].textContent.includes('Fit omits household type'),
     'Models use supported household details, disclose sparse inputs by outcome, and compare errors on the same sample');
   const withChildren = scenarioSpend();
-  scenarioInput('kids').value = 'no';
-  scenarioInput('kids').dispatchEvent(new Event('input', { bubbles: true }));
+  input('kids').value = 'no';
+  input('kids').dispatchEvent(new Event('input', { bubbles: true }));
   verify(select('#scenario-results').hidden, 'Editing a scenario hides the previous results');
-  scenario.requestSubmit();
+  form.requestSubmit(preview);
   verify(scenarioSpend() !== withChildren, 'Changing children updates the spending estimate');
   const scenarioText = select('#scenario-results').textContent;
   options('verification').find((button) => button.dataset.v === 'verified').click();
   verify(select('#scenario-results').textContent === scenarioText, 'The estimator uses the full survey regardless of report filters');
   reset.click();
-  scenarioInput('nw').value = '1000B';
-  scenario.requestSubmit();
+  input('nw').value = '1000B';
+  form.requestSubmit(preview);
   verify(scenarioCards().every((card) => !card.querySelector('.scenario-value') && card.textContent.includes('Try a net worth between')) &&
     JSON.parse(decodeURIComponent(sessionStorage.getItem('ff-comparison'))).nw === saved.nw,
     'Unsupported net worth gives sample ranges without changing saved chart figures');
@@ -723,16 +723,19 @@ function testPage() {
 
   const picker = select('#compare-profile');
   const showAllProfiles = select('#compare-all');
-  const saveNamed = (name, figures) => {
+  const saveNamed = (name, fields) => {
     picker.value = '';
     picker.dispatchEvent(new Event('change'));
     select('#compare-profile-name').value = name;
-    for (const [field, value] of Object.entries(figures)) input(field).value = value;
+    for (const [field, value] of Object.entries(fields)) input(field).value = value;
     form.requestSubmit();
     return picker.value;
   };
-  const before = saveNamed('Before', {nw: '7.25M', sp: '240K', inc: '700K', age: '45', home: '2M', investable: '5M'});
-  const after = saveNamed('After', {nw: '25M', sp: '400K', inc: '1.5M', age: '55', investable: '16M'});
+  const before = saveNamed('Before', {nw: '7.25M', sp: '240K', inc: '700K', age: '45', home: '2M', investable: '5M',
+    rel: 'couple', kids: 'yes', work: 'working', col: 'VHCOL'});
+  const beforeEstimate = scenarioSpend();
+  const after = saveNamed('After', {nw: '25M', sp: '400K', inc: '1.5M', age: '55', investable: '16M',
+    rel: 'single', kids: 'no', work: 'retired', col: 'HCOL'});
   const named = (id, profile) => select(`#${id} [data-profile-id="${profile}"]`);
   const selected = (node) => node?.hasAttribute('data-profile-selected') === true;
   verify(!showAllProfiles.checked && !named('scatter', before) && selected(named('scatter', after)),
@@ -768,11 +771,22 @@ function testPage() {
     'Switching profiles moves the selection and updates the personalized estimates');
   const storageKey = [...Array(sessionStorage.length)].map((_, i) => sessionStorage.key(i))
     .find((key) => key.startsWith('ff-comparison-profiles:'));
-  verify(JSON.parse(sessionStorage.getItem(storageKey)).showAll === true, 'Show all is saved with the profiles');
+  const storedProfiles = JSON.parse(sessionStorage.getItem(storageKey));
+  verify(storedProfiles.showAll === true, 'Show all is saved with the profiles');
+  const beforeDetails = storedProfiles.profiles.find(({ id }) => id === before).household;
+  const afterDetails = storedProfiles.profiles.find(({ id }) => id === after).household;
+  verify(input('rel').value === 'couple' && input('kids').value === 'yes' && input('work').value === 'working' &&
+    input('col').value === 'VHCOL' && beforeDetails.rel === 'couple' && beforeDetails.kids === 'yes' &&
+    beforeDetails.work === 'working' && beforeDetails.col === 'VHCOL' && afterDetails.kids === 'no' &&
+    scenarioStatus.textContent.startsWith('Before ·') && scenarioSpend() === beforeEstimate,
+    'Switching profiles restores saved household details and their estimator result');
+  const activeFigures = JSON.parse(decodeURIComponent(sessionStorage.getItem('ff-comparison')));
+  verify(activeFigures.nw === 7_250_000 && !('kids' in activeFigures) && !('rel' in activeFigures),
+    'Household details are stored with named profiles and stay out of the selected-figures cookie');
   showAllProfiles.click();
   verify(named('scatter', before) && !named('scatter', after), 'Turning off Show all keeps only the selected profile');
   clear.click();
-  verify(!select('[data-comparison-marker]') &&
+  verify(!select('[data-comparison-marker]') && !input('kids').value && select('#scenario-results').hidden &&
     JSON.parse(sessionStorage.getItem(storageKey)).profiles.some(({ id }) => id === after),
     'Clear comparison hides markers while retaining the saved profiles');
 

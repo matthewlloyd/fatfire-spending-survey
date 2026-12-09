@@ -479,20 +479,12 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
 .wealth-lookup-card dt { color: var(--ink-2); }
 .wealth-lookup-card dd { margin: 0; padding-inline-end: 24px; font-family: var(--font-data); text-align: right; }
 .wealth-lookup-card dd > .stat-scope { margin-inline-end: -24px; }
-.scenario-estimator { max-width: 1040px; margin: 0 auto 40px; gap: 12px; }
-.scenario-estimator > .sec-head { border: 0; padding: 0; }
-.scenario-form { padding: 0; }
-.scenario-form :is(select, button) { font-family: var(--font-body); }
-.scenario-inputs { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
-@media (min-width: 740px) {
-  .scenario-inputs { grid-template-columns: repeat(12, minmax(0, 1fr)); }
-  .scenario-inputs > label { grid-column: span 3; }
-  .scenario-inputs > label:has(input) { grid-column: span 4; }
-}
+.compare-household-fields { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.compare-household-fields select { font-family: var(--font-body); }
 .scenario-results { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 12px; }
 .scenario-result { display: grid; align-content: start; gap: 6px; border-top: 1px solid var(--rule); padding-top: 10px; min-width: 0; }
 .scenario-result h3 { font-size: var(--step-0); }
-.scenario-value { font: 600 var(--step-2)/1.15 var(--font-display); }
+.scenario-result .scenario-value { color: var(--ink); font: 600 var(--step-2)/1.15 var(--font-display); }
 .scenario-result summary { width: fit-content; cursor: pointer; }
 .scenario-result details p { margin-top: 5px; }
 .compare-key, .compare-range-point { display: inline-block; width: 9px; height: 9px; border: 1px solid var(--compare); background: var(--surface); transform: rotate(45deg); flex: none; }
@@ -516,7 +508,6 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
 #income-comparison { display: grid; gap: 10px; }
 #income-ranges { --range-value-width: 106px; }
 @media (max-width: 640px) { .compare-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 380px) { .scenario-inputs { grid-template-columns: minmax(0, 1fr); } }
 </style>
 
 </head>
@@ -536,7 +527,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       <span class="eyebrow" id="toc-h">Contents</span>
       <ol>
         <li><a href="#h-summary"><span class="tn">—</span><span>The short version</span></a></li>
-        <li><a href="#household-estimator"><span class="tn">—</span><span>Estimate spending and home values</span></a></li>
+        <li><a href="#household-comparison"><span class="tn">—</span><span>Compare your household and see estimates</span></a></li>
         <li><a href="#h-dist"><span class="tn">01</span><span>Who posts their numbers</span></a></li>
         <li><a href="#h-scatter"><span class="tn">02</span><span>How spending scales with net worth</span></a></li>
         <li><a href="#h-income"><span class="tn">03</span><span>The income effect</span></a></li>
@@ -606,10 +597,10 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
   </div>
 </div>
 <p class="fnote"><span data-stat-live="filtered-pairs"><span id="f-paired"></span></span> Hover or tap a dot for sample details. <span id="verification-note"><span data-stat-fixed="The flair count is for the full r/fatFIRE snapshot.">Archived r/fatFIRE moderator flair is available for {{COUNT_VERIFIED}} households.</span> Their survey figures are self-reported.</span></p>
-<details class="compare" id="household-comparison">
+<details class="compare" id="household-comparison" open>
   <summary>Compare your household</summary>
   <form class="compare-form" id="compare-form" autocomplete="off" novalidate>
-    <p class="small muted" id="compare-hint">Enter net worth to see spending and home-value ranges at that amount. Add other figures to compare your household on the charts. Use US dollars in 2026 terms. K and M shorthand works. Save a profile to switch between households in this browser.</p>
+    <p class="small muted" id="compare-hint">Enter the figures you want to compare. Positive net worth also gives spending and home-value estimates. Use 2026 US dollars with optional K or M shorthand.</p>
     <div class="compare-profiles">
       <label for="compare-profile">Saved profile<select id="compare-profile"></select></label>
       <label for="compare-profile-name">Profile name<input id="compare-profile-name" type="text" maxlength="60" placeholder="My figures"></label>
@@ -619,12 +610,19 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       <label for="compare-nw">Total net worth<input id="compare-nw" data-compare="nw" type="text" inputmode="decimal" placeholder="$5M"></label>
       <label for="compare-sp">Annual household spending<input id="compare-sp" data-compare="sp" type="text" inputmode="decimal" placeholder="$200K"></label>
       <label for="compare-inc">Annual household income before tax<input id="compare-inc" data-compare="inc" type="text" inputmode="decimal" placeholder="$600K"></label>
-      <label for="compare-age">Your age<input id="compare-age" data-compare="age" type="text" inputmode="numeric" placeholder="45"></label>
+      <label for="compare-age">Age<input id="compare-age" data-compare="age" type="text" inputmode="numeric" placeholder="45"></label>
       <label for="compare-home">Primary-home market value<input id="compare-home" data-compare="home" type="text" inputmode="decimal" placeholder="$2M"></label>
       <label for="compare-investable">Investable assets<input id="compare-investable" data-compare="investable" type="text" inputmode="decimal" placeholder="$4M"></label>
     </div>
+    <div class="compare-fields compare-household-fields" role="group" aria-label="Household details">
+      <label>Household type<select id="compare-rel" data-household="rel"><option value="">Unspecified</option><option value="single">Single</option><option value="couple">Partnered</option></select></label>
+      <label>Children<select id="compare-kids" data-household="kids"><option value="">Unspecified</option><option value="yes">With children</option><option value="no">No children</option></select></label>
+      <label>Work status<select id="compare-work" data-household="work"><option value="">Unspecified</option><option value="working">Working</option><option value="retired">Retired</option></select></label>
+      <label>Cost of living<select id="compare-col" data-household="col"><option value="">Unspecified</option><option value="LCOL">Low</option><option value="MCOL">Medium</option><option value="HCOL">High</option><option value="VHCOL">Very high</option></select></label>
+    </div>
     <div class="compare-actions">
-      <button type="submit" class="compare-submit">Save and plot</button>
+      <button type="submit" class="compare-submit">Save and compare</button>
+      <button type="submit" class="compare-clear" id="compare-preview" value="preview">Preview estimates</button>
       <button type="button" class="compare-clear" id="compare-clear" hidden>Clear comparison</button>
       <button type="button" class="compare-clear" id="compare-profile-delete" hidden>Delete profile</button>
     </div>
@@ -636,6 +634,12 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     </div>
     <p class="small muted" id="compare-storage-status" role="status" hidden></p>
     <nav class="compare-links small" id="compare-links" aria-label="Your comparisons" hidden></nav>
+    <section class="wealth-lookup" id="household-estimator" aria-labelledby="scenario-title" tabindex="-1">
+      <h3 id="scenario-title">Estimate spending and home values</h3>
+      <p class="small muted">These estimates use the full survey independently of the report filters. Property estimates apply to owners who reported market values.</p>
+      <p class="small" id="scenario-status" role="status" hidden></p>
+      <div class="scenario-results" id="scenario-results" aria-label="Scenario estimates" hidden></div>
+    </section>
     <div class="wealth-lookup" id="wealth-lookup" aria-labelledby="wealth-lookup-title" hidden>
       <h3 id="wealth-lookup-title">At selected net worth</h3>
       <p class="small" id="wealth-lookup-note"></p>
@@ -644,31 +648,6 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     </div>
   </form>
 </details>
-
-<section class="exhibit scenario-estimator" id="household-estimator" aria-labelledby="scenario-title" tabindex="-1">
-  <div class="sec-head">
-    <h2 id="scenario-title">Estimate spending and home values</h2>
-  </div>
-  <p class="small muted" id="scenario-hint">Enter total net worth and any other details. Use 2026 US dollars with optional K or M shorthand. Estimates use the full survey independently of the report filters. Property estimates apply to owners who reported market values.</p>
-  <form class="compare-form scenario-form" id="scenario-form" autocomplete="off" novalidate>
-    <div class="compare-fields scenario-inputs" role="group" aria-label="Scenario inputs" aria-describedby="scenario-hint">
-      <label>Total net worth<input data-scenario="nw" type="text" inputmode="decimal" placeholder="$5M" required></label>
-      <label>Annual income before tax<input data-scenario="inc" type="text" inputmode="decimal" placeholder="Optional"></label>
-      <label>Age<input data-scenario="age" type="text" inputmode="numeric" placeholder="Optional"></label>
-      <label>Household type<select data-scenario="rel"><option value="">Any</option><option value="single">Single</option><option value="couple">Partnered</option></select></label>
-      <label>Children<select data-scenario="kids"><option value="">Any</option><option value="yes">With children</option><option value="no">No children</option></select></label>
-      <label>Work status<select data-scenario="work"><option value="">Any</option><option value="working">Working</option><option value="retired">Retired</option></select></label>
-      <label>Cost of living<select data-scenario="col"><option value="">Any</option><option value="LCOL">Low</option><option value="MCOL">Medium</option><option value="HCOL">High</option><option value="VHCOL">Very high</option></select></label>
-    </div>
-    <div class="compare-actions">
-      <button type="submit" class="compare-submit">Estimate</button>
-      <button type="button" class="compare-clear" id="scenario-use-profile" hidden>Use saved figures</button>
-    </div>
-    <p class="small compare-error" id="scenario-error" role="alert" hidden></p>
-  </form>
-  <p class="small muted" id="scenario-status" role="status" hidden></p>
-  <div class="scenario-results" id="scenario-results" aria-label="Scenario estimates" hidden></div>
-</section>
 
 <div class="wrap">
   <section id="h-summary" aria-labelledby="title-summary" tabindex="-1">
@@ -4326,6 +4305,8 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
   // ---------- household comparison form ----------
   const compareForm = document.getElementById("compare-form");
   const compareInputs = [...compareForm.querySelectorAll("[data-compare]")];
+  const householdSelects = [...compareForm.querySelectorAll("[data-household]")];
+  const hasComparisonDraft = () => [...compareInputs, ...householdSelects].some((input) => input.value.trim());
   const compareError = document.getElementById("compare-error");
   const compareStatus = document.getElementById("compare-status");
   const compareLinks = document.getElementById("compare-links");
@@ -4396,6 +4377,16 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     return figures;
   }
 
+  function validHousehold(data) {
+    const household = {};
+    for (const select of householdSelects) {
+      const field = select.dataset.household;
+      const value = data?.[field];
+      if (value && [...select.options].some((option) => option.value === value)) household[field] = value;
+    }
+    return household;
+  }
+
   function readProfiles() {
     let stored = null;
     try { stored = JSON.parse(profileStorage().getItem(profilesKey)); } catch {}
@@ -4404,7 +4395,10 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     for (const item of stored.profiles) {
       if (typeof item?.id !== "string" || !item.id || typeof item.name !== "string" || !item.name.trim()) continue;
       const figures = validFigures(item.figures);
-      if (Object.keys(figures).length) profiles.push({ id: item.id, name: item.name.slice(0, 60), figures });
+      const household = validHousehold(item.household);
+      if (Object.keys(figures).length || Object.keys(household).length) {
+        profiles.push({ id: item.id, name: item.name.slice(0, 60), figures, household });
+      }
     }
     return { active: stored.active, profiles, showAll: stored.showAll === true };
   }
@@ -4413,7 +4407,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
   if (!savedProfiles) {
     const legacy = validFigures(savedComparisonFigures());
     savedProfiles = Object.keys(legacy).length
-      ? { active: "original", profiles: [{ id: "original", name: "My figures", figures: legacy }], showAll: false }
+      ? { active: "original", profiles: [{ id: "original", name: "My figures", figures: legacy, household: {} }], showAll: false }
       : { active: "", profiles: [], showAll: false };
   }
 
@@ -4430,6 +4424,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
   function applyProfile() {
     syncPlottedProfiles();
     const figures = selectedProfile?.figures ?? {};
+    const household = selectedProfile?.household ?? {};
     profileSelect.replaceChildren(new Option("New profile", ""));
     for (const { id, name } of savedProfiles.profiles) profileSelect.add(new Option(name, id));
     profileSelect.value = selectedProfile?.id ?? "";
@@ -4439,8 +4434,9 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       const value = figures[input.dataset.compare];
       input.value = value == null ? "" : comparisonInputFormat.format(value);
     }
+    for (const select of householdSelects) select.value = household[select.dataset.household] ?? "";
     clearComparisonError();
-    scenarioUseProfile.hidden = !scenarioInputs.some(({ dataset }) => figures[dataset.scenario] != null);
+    renderScenario(comparison, household, selectedProfile?.name);
     return figures;
   }
 
@@ -4458,11 +4454,15 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     if (stored) savedProfiles.profiles = stored.profiles;
   }
 
+  function comparisonValues(figures) {
+    return Object.fromEntries(Object.entries(figures).map(([field, value]) => [field, value / (moneyUnits[field] ?? 1)]));
+  }
+
   function syncPlottedProfiles() {
     const profiles = savedProfiles.profiles.map((profile) => ({
       ...profile,
       selected: profile.id === savedProfiles.active,
-      values: Object.fromEntries(Object.entries(profile.figures).map(([field, value]) => [field, value / (moneyUnits[field] ?? 1)])),
+      values: comparisonValues(profile.figures),
     }));
     selectedProfile = profiles.find((profile) => profile.selected) ?? null;
     comparison = selectedProfile?.values ?? {};
@@ -4522,15 +4522,18 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     const showing = savedProfiles.showAll && plottedProfiles.length
       ? `Showing ${fmtN(plottedProfiles.length)} saved ${plottedProfiles.length === 1 ? "profile" : "profiles"}.` : "";
     compareStatus.textContent = [selection, showing, guidance].filter(Boolean).join(" ");
-    compareClear.hidden = compareStatus.hidden && compareInputs.every((input) => !input.value.trim());
+    compareClear.hidden = compareStatus.hidden && !hasComparisonDraft();
   }
 
   compareForm.addEventListener("submit", (event) => {
     event.preventDefault();
     clearComparisonError();
+    const preview = event.submitter?.value === "preview";
+    if (preview) clearScenario();
     const figures = {};
     for (const input of compareInputs) {
       const field = input.dataset.compare;
+      if (preview && !scenarioTerms.some((term) => term.key === field)) continue;
       const text = input.value.trim();
       if (!text) continue;
       let value = submittedAmount(text);
@@ -4539,8 +4542,16 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       if (error) return showComparisonError(error, input);
       figures[field] = value;
     }
-    if (!Object.keys(figures).length) {
-      return showComparisonError("Enter at least one figure to compare.", compareInputs[0]);
+    const household = Object.fromEntries(householdSelects.filter((select) => select.value)
+      .map((select) => [select.dataset.household, select.value]));
+    if (preview) {
+      if (!(figures.nw > 0)) return showComparisonError("Enter a positive total net worth such as $5M.", compareInputs[0]);
+      renderScenario(comparisonValues(figures), household, "Preview");
+      document.getElementById("household-estimator").focus();
+      return;
+    }
+    if (!Object.keys(figures).length && !Object.keys(household).length) {
+      return showComparisonError("Enter a figure or household detail to save a profile.", compareInputs[0]);
     }
     updateProfileList();
     const index = savedProfiles.profiles.findIndex(({ id }) => id === profileSelect.value);
@@ -4548,15 +4559,17 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     const id = existing?.id ?? (crypto.randomUUID?.() ?? crypto.getRandomValues(new Uint32Array(4)).join("-"));
     const name = profileName.value.trim() || existing?.name ||
       (savedProfiles.profiles.length ? `Profile ${savedProfiles.profiles.length + 1}` : "My figures");
-    const profile = { id, name, figures };
+    const profile = { id, name, figures, household };
     if (existing) savedProfiles.profiles[index] = profile;
     else savedProfiles.profiles.push(profile);
     savedProfiles.active = id;
     changeProfile();
   });
-  compareForm.addEventListener("input", () => {
+  compareForm.addEventListener("input", (event) => {
     clearComparisonError();
-    compareClear.hidden = !plottedProfiles.length && compareInputs.every((input) => !input.value.trim());
+    compareClear.hidden = !plottedProfiles.length && !hasComparisonDraft();
+    const { compare, household } = event.target.dataset;
+    if (household || scenarioTerms.some(({ key }) => key === compare)) clearScenario();
   });
   compareClear.addEventListener("click", () => {
     updateProfileList();
@@ -4587,10 +4600,6 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
   });
 
   // ---------- household estimator ----------
-  const scenarioForm = document.getElementById("scenario-form");
-  const scenarioInputs = [...scenarioForm.querySelectorAll("[data-scenario]")];
-  const scenarioUseProfile = document.getElementById("scenario-use-profile");
-  const scenarioError = document.getElementById("scenario-error");
   const scenarioStatus = document.getElementById("scenario-status");
   const scenarioResults = document.getElementById("scenario-results");
   const scenarioMinimum = 25;
@@ -4732,55 +4741,21 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
   }
 
   function clearScenario() {
-    scenarioError.hidden = true;
+    closeStatTip();
     scenarioStatus.hidden = true;
     scenarioResults.hidden = true;
-    for (const input of scenarioInputs) {
-      input.removeAttribute("aria-invalid");
-      input.removeAttribute("aria-describedby");
-    }
+    scenarioResults.replaceChildren();
   }
 
-  scenarioForm.addEventListener("input", clearScenario);
-  scenarioForm.addEventListener("submit", (event) => {
-    event.preventDefault();
+  function renderScenario(figures, household, name) {
     clearScenario();
-    const inputs = {};
-    for (const input of scenarioInputs) {
-      const key = input.dataset.scenario, text = input.value.trim();
-      if (!text && key !== "nw") continue;
-      if (input.tagName === "SELECT") {
-        inputs[key] = key === "kids" ? text === "yes" : text;
-        continue;
-      }
-      const value = key === "age" ? (/^\d{1,3}$/.test(text) ? Number(text) : NaN) : submittedAmount(text);
-      const error = key === "nw" && !(value > 0) ? "Enter a positive total net worth such as $5M." :
-        invalidComparisonValue(key, value);
-      if (error) {
-        scenarioError.textContent = error;
-        scenarioError.hidden = false;
-        input.setAttribute("aria-invalid", "true");
-        input.setAttribute("aria-describedby", scenarioError.id);
-        input.focus();
-        return;
-      }
-      inputs[key] = value / (moneyUnits[key] ?? 1);
-    }
-    closeStatTip();
-    scenarioResults.replaceChildren();
+    if (!(figures.nw > 0)) return;
+    const inputs = { ...figures, ...household, kids: household.kids == null ? null : household.kids === "yes" };
     for (const outcome of scenarioOutcomes) showScenarioOutcome(outcome, inputs);
     scenarioResults.hidden = false;
-    scenarioStatus.textContent = `Scenario at ${formatWealth(inputs.nw)} total net worth.`;
+    scenarioStatus.textContent = `${name} · ${formatWealth(inputs.nw)} total net worth.`;
     scenarioStatus.hidden = false;
-  });
-  scenarioUseProfile.addEventListener("click", () => {
-    for (const input of scenarioInputs.filter((node) => node.type === "text")) {
-      const key = input.dataset.scenario;
-      const value = comparison[key];
-      input.value = value == null ? "" : comparisonInputFormat.format(value * (moneyUnits[key] ?? 1));
-    }
-    scenarioForm.requestSubmit();
-  });
+  }
 
   const filterButtons = document.querySelectorAll(".fbtn");
   const syncButtons = () => filterButtons.forEach((x) => x.setAttribute("aria-pressed", String(state[x.dataset.f] === x.dataset.v)));
@@ -4881,6 +4856,9 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const link = event.target instanceof Element && event.target.closest('a[href^="#"]');
     if (!link?.hash || link.target || !document.getElementById(link.hash.slice(1))) return;
+    if (link.hash === "#household-comparison" || link.hash === "#household-estimator") {
+      document.getElementById("household-comparison").open = true;
+    }
     history.replaceState({ ...history.state, reportScroll: [scrollX, scrollY] }, "");
   }, { capture: true });
   window.addEventListener("popstate", ({ state }) => {
