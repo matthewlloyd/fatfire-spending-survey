@@ -448,7 +448,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
 .compare { max-width: 1040px; margin: 0 auto 40px; border-block: 1px solid var(--rule); background: var(--surface); }
 .compare > summary { cursor: pointer; padding: 13px 16px; color: var(--ink); font-weight: 600; }
 .compare > summary:hover { background: var(--row-hover); }
-.compare > summary:focus-visible, .compare :is(input, select):focus-visible { outline: 2px solid var(--compare); outline-offset: 2px; }
+.compare > summary:focus-visible, .compare-form :is(input, select):focus-visible { outline: 2px solid var(--compare); outline-offset: 2px; }
 .compare-form { padding: 0 16px 16px; display: grid; gap: 14px; }
 .compare-profiles { display: grid; grid-template-columns: repeat(2, minmax(0, min(50%, 250px))); gap: 8px 12px; }
 .compare-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 16px; }
@@ -472,6 +472,22 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
 .wealth-lookup-card dt { color: var(--ink-2); }
 .wealth-lookup-card dd { margin: 0; padding-inline-end: 24px; font-family: var(--font-data); text-align: right; }
 .wealth-lookup-card dd > .stat-scope { margin-inline-end: -24px; }
+.scenario-estimator { max-width: 1040px; margin: 0 auto 40px; gap: 12px; }
+.scenario-estimator > .sec-head { border: 0; padding: 0; }
+.scenario-form { padding: 0; }
+.scenario-form :is(select, button) { font-family: var(--font-body); }
+.scenario-inputs { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
+@media (min-width: 740px) {
+  .scenario-inputs { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .scenario-inputs > label { grid-column: span 3; }
+  .scenario-inputs > label:has(input) { grid-column: span 4; }
+}
+.scenario-results { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 12px; }
+.scenario-result { display: grid; align-content: start; gap: 6px; border-top: 1px solid var(--rule); padding-top: 10px; min-width: 0; }
+.scenario-result h3 { font-size: var(--step-0); }
+.scenario-value { font: 600 var(--step-2)/1.15 var(--font-display); }
+.scenario-result summary { width: fit-content; cursor: pointer; }
+.scenario-result details p { margin-top: 5px; }
 .compare-key, .compare-range-point { display: inline-block; width: 9px; height: 9px; background: var(--compare); transform: rotate(45deg); flex: none; }
 .compare-range-point { position: absolute; top: 50%; transform: translate(-50%, -50%) rotate(45deg); outline: 1px solid var(--surface); }
 .compare-plot-label { fill: var(--compare); stroke: var(--surface); stroke-width: 3px; paint-order: stroke; font: 500 12px var(--font-data); }
@@ -488,6 +504,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
 #income-comparison { display: grid; gap: 10px; }
 #income-ranges { --range-value-width: 106px; }
 @media (max-width: 640px) { .compare-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 380px) { .scenario-inputs { grid-template-columns: minmax(0, 1fr); } }
 </style>
 
 </head>
@@ -507,6 +524,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       <span class="eyebrow" id="toc-h">Contents</span>
       <ol>
         <li><a href="#h-summary"><span class="tn">—</span><span>The short version</span></a></li>
+        <li><a href="#household-estimator"><span class="tn">—</span><span>Estimate spending and home values</span></a></li>
         <li><a href="#h-dist"><span class="tn">01</span><span>Who posts their numbers</span></a></li>
         <li><a href="#h-scatter"><span class="tn">02</span><span>How spending scales with net worth</span></a></li>
         <li><a href="#h-income"><span class="tn">03</span><span>The income effect</span></a></li>
@@ -609,6 +627,31 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     </div>
   </form>
 </details>
+
+<section class="exhibit scenario-estimator" id="household-estimator" aria-labelledby="scenario-title" tabindex="-1">
+  <div class="sec-head">
+    <h2 id="scenario-title">Estimate spending and home values</h2>
+  </div>
+  <p class="small muted" id="scenario-hint">Enter total net worth and any other details. Use 2026 US dollars with optional K or M shorthand. Estimates use the full survey independently of the report filters. Property estimates apply to owners who reported market values.</p>
+  <form class="compare-form scenario-form" id="scenario-form" autocomplete="off" novalidate>
+    <div class="compare-fields scenario-inputs" role="group" aria-label="Scenario inputs" aria-describedby="scenario-hint">
+      <label>Total net worth<input data-scenario="nw" type="text" inputmode="decimal" placeholder="$5M" required></label>
+      <label>Annual income before tax<input data-scenario="inc" type="text" inputmode="decimal" placeholder="Optional"></label>
+      <label>Age<input data-scenario="age" type="text" inputmode="numeric" placeholder="Optional"></label>
+      <label>Household type<select data-scenario="rel"><option value="">Any</option><option value="single">Single</option><option value="couple">Partnered</option></select></label>
+      <label>Children<select data-scenario="kids"><option value="">Any</option><option value="yes">With children</option><option value="no">No children</option></select></label>
+      <label>Work status<select data-scenario="work"><option value="">Any</option><option value="working">Working</option><option value="retired">Retired</option></select></label>
+      <label>Cost of living<select data-scenario="col"><option value="">Any</option><option value="LCOL">Low</option><option value="MCOL">Medium</option><option value="HCOL">High</option><option value="VHCOL">Very high</option></select></label>
+    </div>
+    <div class="compare-actions">
+      <button type="submit" class="compare-submit">Estimate</button>
+      <button type="button" class="compare-clear" id="scenario-use-profile" hidden>Use saved figures</button>
+    </div>
+    <p class="small compare-error" id="scenario-error" role="alert" hidden></p>
+  </form>
+  <p class="small muted" id="scenario-status" role="status" hidden></p>
+  <div class="scenario-results" id="scenario-results" aria-label="Scenario estimates" hidden></div>
+</section>
 
 <div class="wrap">
   <section id="h-summary" aria-labelledby="title-summary" tabindex="-1">
@@ -1807,6 +1850,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       <li><strong>Source review.</strong> A follow-up review removed duplicate household stories and several disputed sources, including one trajectory and household budget after moderators flagged fabrication. It also cleared two household income values that had been taken from business profit figures.</li>
       <li><strong>Income follow-up.</strong> For survey households with net worth and spending but no income, we searched archived replies and nearby posts by the same author. We kept current household income where the source and dates matched the survey record. On income plots, a point opens the additional income disclosure when one was used.</li>
       <li><strong>Definitions.</strong> Net worth is total net worth where given; some points give only liquid or investable assets. Spending definitions vary: some include income tax or mortgage principal, most don't say. Some points are planned retirement budgets rather than current spending; they look much like the rest.</li>
+      <li><strong>Household estimator.</strong> Separate regressions relate log spending or property value to log total net worth, log income, age, and household categories. The age is the poster’s, children are recorded as present or absent, and retired includes semi-retired. Spending excludes flagged plans and liquid-only wealth. Property estimates apply to owners who reported market values. Each fit starts with net worth and adds supplied inputs in form order as the data permits. Adding an input requires complete cases, at least eight records per retained category level and a combination supported by the recorded categories and numeric ranges. The middle 50% ranges scale each estimate by the middle half of reported-to-fitted ratios from five-fold validation within the survey. The estimates describe associations in this sample.</li>
       <li><strong>Primary-home value.</strong> Exhibit 10 uses one current balance sheet per household. We reviewed the strongest matches for a current home value and searched additional high-net-worth records to fill out the top band. We used the reported market value or added explicitly stated home equity and the mortgage balance for the same property. Where net worth was reported without the home, we added the net equity when it was known. We excluded rentals, second homes, purchase budgets and historical prices without a current estimate. We used the midpoint for stated ranges and the same inflation basis as the investable-assets exhibit.</li>
       <li><strong>Housing tenure.</strong> We screened 2,185 available survey source texts and reviewed likely references to owning or renting the residence the household lives in. The follow-up screened 100 randomly selected unknowns plus all 170 households with reported total net worth of at least $20M. We checked the survey source and looked for posts and comments from the same author within six months, then kept direct, consistent disclosures that were readable on Reddit. Evidence includes a stated current tenure, housing rent paid, or mortgage or equity on the main home. A household renting its own residence can also own rental or vacation property.</li>
       <li><strong>Total residential real estate.</strong> We screened 2,185 available survey sources for property disclosures and reviewed ranked matches for current ownership. We used the smallest number of directly owned residential properties the source establishes. “2+ personal homes” requires evidence of a second property used by the household. We kept gross values and debt when they covered the relevant properties, and scaled partial ownership to the household's share when it was stated. Plans, reported sales, vacant land, commercial property and indirect investments were excluded. Dollar amounts follow the same inflation basis as the investable-assets exhibit. A lack of disclosure gives no evidence about ownership.</li>
@@ -2672,12 +2716,14 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     return [...chain(sorted), ...chain([...sorted].reverse())];
   }
 
-  function jointSpendingEstimate(model, nw, income) {
-    const hull = model?.hull;
-    if (!hull || hull.length < 3 || !comparisonAxes(nw, income)) return null;
+  function withinIncomeWealthHull(hull, nw, income) {
+    if (!hull || hull.length < 3 || !comparisonAxes(nw, income)) return false;
     const at = [Math.log(nw), Math.log(income)];
-    const supported = hull.every((point, i) => signedTurn(point, hull[(i + 1) % hull.length], at) >= -1e-9);
-    return supported ? Math.exp(model.logPrediction(nw, income)) : null;
+    return hull.every((point, i) => signedTurn(point, hull[(i + 1) % hull.length], at) >= -1e-9);
+  }
+
+  function jointSpendingEstimate(model, nw, income) {
+    return withinIncomeWealthHull(model?.hull, nw, income) ? Math.exp(model.logPrediction(nw, income)) : null;
   }
 
   function spendingMap(peers, model) {
@@ -4310,6 +4356,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     }
     clearComparisonError();
     setComparisonFigures(figures);
+    scenarioUseProfile.hidden = !scenarioInputs.some(({ dataset }) => figures[dataset.scenario] != null);
     return figures;
   }
 
@@ -4429,6 +4476,202 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     savedProfiles.active = "";
     changeProfile();
     profileSelect.focus();
+  });
+
+  // ---------- household estimator ----------
+  const scenarioForm = document.getElementById("scenario-form");
+  const scenarioInputs = [...scenarioForm.querySelectorAll("[data-scenario]")];
+  const scenarioUseProfile = document.getElementById("scenario-use-profile");
+  const scenarioError = document.getElementById("scenario-error");
+  const scenarioStatus = document.getElementById("scenario-status");
+  const scenarioResults = document.getElementById("scenario-results");
+  const scenarioMinimum = 25;
+  const scenarioLevelMinimum = 8;
+  const scenarioFolds = 5;
+  const scenarioList = new Intl.ListFormat("en-US");
+  const scenarioTerms = [
+    { key: "nw", label: "net worth", transform: Math.log },
+    { key: "inc", label: "income", transform: Math.log },
+    { key: "age", label: "age", transform: (age) => (age - 50) / 10 },
+    { key: "rel", label: "household type" },
+    { key: "kids", label: "children" },
+    { key: "work", label: "work status" },
+    { key: "col", label: "cost of living" },
+  ];
+  const scenarioOutcomes = [
+    { title: "Annual spending", format: spendLabel,
+      read: (r) => !r.plan && !r.liq ? { total: r.nw, value: r.sp } : null },
+    { title: "Primary-home market value", format: dollarLabel, read: (r) => r.primaryHome },
+    { title: "Total residential property value", format: dollarLabel, read: (r) => r.realEstate },
+  ].map(({ read, ...outcome }) => ({ ...outcome, rows: ALL.flatMap((r) => {
+    const figures = read(r);
+    if (!(figures?.total > 0 && figures.value > 0)) return [];
+    return [{ nw: figures.total, inc: r.inc, age: r.age, rel: r.rel, kids: r.kids,
+      work: r.work, col: r.col, logValue: Math.log(figures.value) }];
+  }).sort((a, b) => a.nw - b.nw) }));
+
+  function fitScenario(rows, predictors) {
+    const matrix = (row) => [1, ...predictors.map((predictor) => predictor(row))];
+    const [beta] = ols(rows.map(matrix), rows.map((row) => row.logValue));
+    return beta?.every(Number.isFinite)
+      ? (row) => matrix(row).reduce((sum, x, i) => sum + x * beta[i], 0)
+      : null;
+  }
+
+  function scenarioCandidate(base, terms, inputs) {
+    const numeric = terms.filter(({ transform }) => transform);
+    const groups = terms.filter(({ transform }) => !transform);
+    let rows = base.filter((r) => numeric.every(({ key }) => r[key] > 0) &&
+      groups.every(({ key }) => r[key] != null));
+    const predictors = numeric.map(({ key, transform }) => (r) => transform(r[key]));
+    const retained = new Map();
+    for (const { key } of groups) {
+      const counts = new Map();
+      for (const row of rows) counts.set(row[key], (counts.get(row[key]) ?? 0) + 1);
+      const levels = [...counts.keys()].filter((level) => counts.get(level) >= scenarioLevelMinimum);
+      if (levels.length < 2 || !levels.includes(inputs[key])) return null;
+      retained.set(key, levels);
+      rows = rows.filter((row) => levels.includes(row[key]));
+      predictors.push(...levels.slice(1).map((level) => (row) => Number(row[key] === level)));
+    }
+    if (rows.length < Math.max(scenarioMinimum, 8 * (predictors.length + 1))) return null;
+    for (const [key, levels] of retained) {
+      if (levels.some((level) => rows.filter((row) => row[key] === level).length < scenarioLevelMinimum)) return null;
+    }
+    const similar = rows.filter((r) => groups.every(({ key }) => r[key] === inputs[key]));
+    if (similar.length < 5 || numeric.some(({ key }) =>
+      !similar.some((r) => r[key] <= inputs[key]) || !similar.some((r) => r[key] >= inputs[key]))) return null;
+    if (terms.some(({ key }) => key === "inc") &&
+      !withinIncomeWealthHull(incomeWealthHull(similar), inputs.nw, inputs.inc)) return null;
+    const predict = fitScenario(rows, predictors);
+    return predict ? { rows, predictors, predict } : null;
+  }
+
+  function scenarioValidation({ rows, predictors }) {
+    const ratios = [], baseline = [];
+    for (let fold = 0; fold < scenarioFolds; fold++) {
+      const train = rows.filter((_, i) => i % scenarioFolds !== fold);
+      const model = fitScenario(train, predictors);
+      const wealth = predictors.length === 1 ? model : fitScenario(train, [(r) => Math.log(r.nw)]);
+      if (!model || !wealth) return null;
+      for (let i = fold; i < rows.length; i += scenarioFolds) {
+        const row = rows[i];
+        ratios.push(Math.exp(row.logValue - model(row)));
+        baseline.push(Math.exp(wealth(row) - row.logValue));
+      }
+    }
+    if (!ratios.every((ratio) => Number.isFinite(ratio) && ratio > 0) || !baseline.every(Number.isFinite)) return null;
+    return {
+      lower: quant(ratios, .25), upper: quant(ratios, .75),
+      error: med(ratios.map((ratio) => Math.abs(1 / ratio - 1))),
+      wealthError: med(baseline.map((ratio) => Math.abs(ratio - 1))),
+    };
+  }
+
+  function showScenarioOutcome(outcome, inputs) {
+    const { title, format, rows } = outcome;
+    const card = h("article", "scenario-result", null, scenarioResults);
+    h("h3", null, title, card);
+    if (rows.length < scenarioMinimum) {
+      h("p", "small muted", `Only ${fmtN(rows.length)} households reported both figures. The estimator needs at least ${scenarioMinimum}.`, card);
+      return;
+    }
+    const low = rows[0].nw, high = rows.at(-1).nw;
+    if (inputs.nw < low || inputs.nw > high) {
+      h("p", "small muted", `Try a net worth between ${formatWealth(low)} and ${formatWealth(high)}. This outcome has ${fmtN(rows.length)} households with both figures.`, card);
+      return;
+    }
+    const used = [], leftOut = [];
+    let model, validation;
+    for (const term of scenarioTerms) {
+      if (inputs[term.key] == null) continue;
+      const candidate = scenarioCandidate(rows, [...used, term], inputs);
+      const checked = candidate && scenarioValidation(candidate);
+      if (!checked) {
+        leftOut.push(term.label);
+        if (term.key === "nw") break;
+        continue;
+      }
+      model = candidate;
+      validation = checked;
+      used.push(term);
+    }
+    const estimate = model ? Math.exp(model.predict(inputs)) : null;
+    if (!(estimate > 0 && Number.isFinite(estimate))) {
+      h("p", "small muted", `The ${fmtN(rows.length)} available records could not support a validated fit.`, card);
+      return;
+    }
+    const value = h("p", "scenario-value", format(estimate), card);
+    const labels = scenarioList.format(used.map(({ label }) => label));
+    const sample = `Fit on ${fmtN(model.rows.length)} households using ${labels}.`;
+    value.append(statBadge("fixed", sample + " The scenario inputs control the estimate."));
+    h("p", "small", `Middle 50% range ${format(estimate * validation.lower)}–${format(estimate * validation.upper)}`, card);
+    h("p", "small muted", sample, card);
+    if (leftOut.length) {
+      const omitted = scenarioList.format(leftOut);
+      h("p", "small muted", `Limited data for this scenario. Fit omits ${omitted}.`, card);
+    }
+    const details = h("details", "small", null, card);
+    h("summary", null, "Model accuracy", details);
+    const error = pct(100 * validation.error, 0);
+    const baseline = used.length > 1
+      ? ` With net worth alone it was ${pct(100 * validation.wealthError, 0)} on the same households.` : "";
+    h("p", "muted", `The median absolute error was ${error} of the reported amount when each household was held out of its own prediction.${baseline} The range uses the middle half of the held-out reported-to-fitted ratios.`, details);
+  }
+
+  function formatWealth(value) {
+    return comparisonMoney.format(Math.round(value * 1e6));
+  }
+
+  function clearScenario() {
+    scenarioError.hidden = true;
+    scenarioStatus.hidden = true;
+    scenarioResults.hidden = true;
+    for (const input of scenarioInputs) {
+      input.removeAttribute("aria-invalid");
+      input.removeAttribute("aria-describedby");
+    }
+  }
+
+  scenarioForm.addEventListener("input", clearScenario);
+  scenarioForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    clearScenario();
+    const inputs = {};
+    for (const input of scenarioInputs) {
+      const key = input.dataset.scenario, text = input.value.trim();
+      if (!text && key !== "nw") continue;
+      if (input.tagName === "SELECT") {
+        inputs[key] = key === "kids" ? text === "yes" : text;
+        continue;
+      }
+      const value = key === "age" ? (/^\d{1,3}$/.test(text) ? Number(text) : NaN) : submittedAmount(text);
+      const error = key === "nw" && !(value > 0) ? "Enter a positive total net worth such as $5M." :
+        invalidComparisonValue(key, value);
+      if (error) {
+        scenarioError.textContent = error;
+        scenarioError.hidden = false;
+        input.setAttribute("aria-invalid", "true");
+        input.setAttribute("aria-describedby", scenarioError.id);
+        input.focus();
+        return;
+      }
+      inputs[key] = value / (moneyUnits[key] ?? 1);
+    }
+    closeStatTip();
+    scenarioResults.replaceChildren();
+    for (const outcome of scenarioOutcomes) showScenarioOutcome(outcome, inputs);
+    scenarioResults.hidden = false;
+    scenarioStatus.textContent = `Scenario at ${formatWealth(inputs.nw)} total net worth.`;
+    scenarioStatus.hidden = false;
+  });
+  scenarioUseProfile.addEventListener("click", () => {
+    for (const input of scenarioInputs.filter((node) => node.type === "text")) {
+      const key = input.dataset.scenario;
+      const value = comparison[key];
+      input.value = value == null ? "" : comparisonInputFormat.format(value * (moneyUnits[key] ?? 1));
+    }
+    scenarioForm.requestSubmit();
   });
 
   const filterButtons = document.querySelectorAll(".fbtn");

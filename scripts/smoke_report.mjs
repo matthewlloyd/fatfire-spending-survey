@@ -483,6 +483,56 @@ function testPage() {
   const saved = JSON.parse(decodeURIComponent(sessionStorage.getItem('ff-comparison')));
   verify(saved.nw === 14_000_000 && saved.age === 47 && saved.investable === 10_000_000,
     'The locally opened report saves the accepted amounts in tab storage');
+
+  const scenario = select('#scenario-form');
+  const scenarioInput = (field) => scenario.querySelector(`[data-scenario="${field}"]`);
+  const scenarioCards = () => [...document.querySelectorAll('#scenario-results article')];
+  const scenarioSpend = () => scenarioCards()[0].querySelector('.scenario-value')?.firstChild.textContent;
+  select('#scenario-use-profile').click();
+  verify(scenarioInput('nw').value === input('nw').value && scenarioInput('inc').value === input('inc').value &&
+    scenarioInput('age').value === input('age').value && scenarioCards().length === 3,
+    'The estimator can start from the active saved profile');
+  scenarioInput('nw').value = '0';
+  scenario.requestSubmit();
+  verify(!select('#scenario-error').hidden && document.activeElement === scenarioInput('nw') &&
+    select('#scenario-results').hidden, 'The estimator needs positive total net worth and clears stale results');
+  scenarioInput('nw').value = '5M';
+  scenarioInput('inc').value = scenarioInput('age').value = '';
+  scenario.requestSubmit();
+  const actualBudgets = records.filter((r) => r.nw > 0 && r.sp > 0 && !r.plan && !r.liq);
+  const scenarioLogWealth = actualBudgets.map((r) => Math.log(r.nw));
+  const wealthCenter = mean(scenarioLogWealth);
+  const centered = scenarioLogWealth.map((value) => value - wealthCenter);
+  const logSpending = actualBudgets.map((r) => Math.log(r.sp));
+  const spendingSlope = mean(centered.map((x, i) => x * logSpending[i])) / mean(centered.map((x) => x * x));
+  const expected = Math.exp(mean(logSpending) + spendingSlope * (Math.log(5) - wealthCenter));
+  verify(scenarioSpend() === `$${Math.round(expected)}K` && scenarioCards().every((card) =>
+    card.textContent.includes('Middle 50% range') && card.textContent.includes('held out of its own prediction') &&
+    card.querySelector('[data-stat-kind="fixed"]')), 'Net worth alone gives three independently validated estimates with ranges');
+  for (const [field, value] of Object.entries({inc: '600K', age: '50', rel: 'couple', kids: 'yes', work: 'working', col: 'VHCOL'})) {
+    scenarioInput(field).value = value;
+  }
+  scenario.requestSubmit();
+  verify(scenarioCards()[0].textContent.includes('net worth, income, age, household type, children, work status, and cost of living') &&
+    scenarioCards()[0].textContent.includes('on the same households') &&
+    scenarioCards()[1].textContent.includes('Fit omits household type'),
+    'Models use supported household details, disclose sparse inputs by outcome, and compare errors on the same sample');
+  const withChildren = scenarioSpend();
+  scenarioInput('kids').value = 'no';
+  scenarioInput('kids').dispatchEvent(new Event('input', { bubbles: true }));
+  verify(select('#scenario-results').hidden, 'Editing a scenario hides the previous results');
+  scenario.requestSubmit();
+  verify(scenarioSpend() !== withChildren, 'Changing children updates the spending estimate');
+  const scenarioText = select('#scenario-results').textContent;
+  options('verification').find((button) => button.dataset.v === 'verified').click();
+  verify(select('#scenario-results').textContent === scenarioText, 'The estimator uses the full survey regardless of report filters');
+  reset.click();
+  scenarioInput('nw').value = '1000B';
+  scenario.requestSubmit();
+  verify(scenarioCards().every((card) => !card.querySelector('.scenario-value') && card.textContent.includes('Try a net worth between')) &&
+    JSON.parse(decodeURIComponent(sessionStorage.getItem('ff-comparison'))).nw === saved.nw,
+    'Unsupported net worth gives sample ranges without changing saved chart figures');
+
   verify(select('#compare-links').childElementCount === 10 && select('#compare-links [href="#portfolio-break-even"]'),
     'Links target the available comparisons');
   verify(select('#break-even-comparison').textContent.includes('2.50% real return') &&
@@ -719,7 +769,7 @@ try {
   assert.equal(result.status, 0, result.stderr.slice(-2000));
   const outcome = result.stdout.match(/<body[^>]+data-smoke="([^"]+)"/)?.[1];
   assert.equal(outcome, 'passed', 'The page or a filter did not render as expected.');
-  console.log('Report rendered. All 270 filter combinations, ten exhibit view switches, regression fits, household comparisons, and sticky header checks passed.');
+  console.log('Report rendered. All 270 filter combinations, ten exhibit view switches, regression fits, the household estimator, household comparisons, and sticky header checks passed.');
 } finally {
   rmSync(working, { recursive: true, force: true });
 }
