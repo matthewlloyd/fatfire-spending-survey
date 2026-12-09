@@ -452,8 +452,8 @@ function testPage() {
   const form = select('#compare-form');
   const clear = select('#compare-clear');
   const input = (field) => select('#compare-' + field);
-  const marker = (chart) => select('#' + chart + ' [data-comparison-marker]');
-  const tableMarker = (table) => select('#' + table + ' th .you-badge');
+  const marker = (chart) => select('#' + chart + ' .compare-range-point') ?? select('#' + chart + ' [data-comparison-marker]');
+  const tableMarker = (table) => select('#' + table + ' th .profile-badge');
   const charts = ['nw-hist', 'spend-hist', 'scatter', 'income-ranges', 'age-chart', 'asset-ranges', 'home-chart', 'chubby-chart',
     'spending-map', 'asset-spending-total', 'asset-spending-investable', 'estate-chart'];
   const medianFigures = () => [...document.querySelectorAll('.ledger .fig')].map((node) => node.textContent).join('|');
@@ -472,7 +472,7 @@ function testPage() {
   form.requestSubmit();
   verify(charts.every((chart) => marker(chart)), 'Your household is shown on every matching chart');
   const ownContour = () => select('#spending-map .personal-contour');
-  verify(ownContour()?.dataset.spendingContour === '250' && select('#spending-map-legend').textContent.includes('Your actual spend ($250K)'),
+  verify(ownContour()?.dataset.spendingContour === '250' && select('#spending-map-legend').textContent.includes('My figures · actual spend ($250K)'),
     'Your entered spending appears as a labeled contour');
   verify(getComputedStyle(ownContour()).stroke === getComputedStyle(marker('spending-map').querySelector('path')).fill,
     'The personal contour and marker use the same color');
@@ -536,7 +536,7 @@ function testPage() {
   verify(select('#compare-links').childElementCount === 10 && select('#compare-links [href="#portfolio-break-even"]'),
     'Links target the available comparisons');
   verify(select('#break-even-comparison').textContent.includes('2.50% real return') &&
-    select('#break-even-table .you-badge')?.closest('th').textContent.startsWith('3%') &&
+    tableMarker('break-even-table')?.closest('th').textContent.startsWith('3%') &&
     select('#break-even-table tbody tr:first-child td').textContent === '$12.5M',
   'Break-even comparison shows the exact personal rate, nearest covering scenario and asset target');
   verify(select('#scatter-comparison').textContent.includes('1.8%'), 'Own spending percentage uses the submitted net worth');
@@ -549,7 +549,7 @@ function testPage() {
     Object.fromEntries([...card.querySelectorAll('dt')].map((term) => [term.textContent, term.nextElementSibling.innerText])));
   verify(!select('#wealth-lookup').hidden && lookupValues().length === 2 &&
     lookupValues().every((card) => card[wealthEstimateLabel]?.startsWith('$') &&
-      card['Middle half of peers'].includes('–') && card['Peers below you'].endsWith('%')),
+      card['Middle half of peers'].includes('–') && card['Peers below this profile'].endsWith('%')),
     'Exact net worth shows fitted values, peer ranges and personal ranks');
   verify(lookupValues()[0][jointEstimateLabel] === fittedLabel.split(' ')[0] && !lookupValues()[1][jointEstimateLabel],
     'The labeled joint spending estimate matches the chart annotation and applies to spending');
@@ -575,7 +575,8 @@ function testPage() {
   for (const [table, label] of Object.entries(comparisonBands)) {
     const badge = tableMarker(table);
     const heading = badge?.closest('th');
-    verify(badge?.textContent === 'You' && heading.firstChild.textContent.trim() === label, `Your band is marked in ${table}`);
+    verify(badge?.textContent === 'My figures' && badge.hasAttribute('data-profile-selected') &&
+      heading.firstChild.textContent.trim() === label, `The selected profile’s band is marked in ${table}`);
     verify(heading.scope === (table === 'cat-amounts' ? 'col' : 'row'), `Your band is a table header in ${table}`);
   }
   for (const table of ['panel-table', 'decomp-table', 'age-panel-table', 'asset-components']) {
@@ -628,10 +629,10 @@ function testPage() {
   verify(count.textContent === initial && charts.every((chart) => marker(chart)), 'Clearing filters leaves the comparison visible');
   pickView('home', 'bands');
   setPropertyUnits('estate', 'share');
-  verify(marker('home-ranges')?.title === 'You · 19%' && marker('estate-chart')?.dataset.comparisonGuide === 'net-worth',
+  verify(marker('home-ranges')?.title === 'My figures · 19%' && marker('estate-chart')?.dataset.comparisonGuide === 'net-worth',
     'Personal comparison uses the entered primary-home share and the estate guide uses net worth alone');
   options('col').find((button) => button.dataset.v === 'VHCOL').click();
-  verify(!select('#view-home-bands').hidden && marker('home-ranges')?.title === 'You · 19%' && propertyUnits() === 'share|share',
+  verify(!select('#view-home-bands').hidden && marker('home-ranges')?.title === 'My figures · 19%' && propertyUnits() === 'share|share',
     'Filtering preserves the selected units, view and comparison');
   reset.click();
   setPropertyUnits('home', 'dollars');
@@ -648,17 +649,18 @@ function testPage() {
   }
 
   clear.click();
-  verify(!select('[data-comparison-marker], .you-badge') && select('#compare-links').hidden &&
+  verify(!select('[data-comparison-marker]') && select('#compare-links').hidden &&
     select('#wealth-lookup').hidden && !sessionStorage.getItem('ff-comparison') && medianFigures() === unplotted,
     'Clearing figures removes comparisons from every view and preserves survey metrics');
   input('inc').value = '0';
   form.requestSubmit();
   verify(!select('#income-comparison').hidden && select('#income-comparison-note').textContent.includes('$0'), 'Income alone shows a comparison, including zero income');
-  verify(charts.every((chart) => !marker(chart)), 'Missing inputs do not create incomplete chart points');
+  verify(charts.filter((chart) => chart !== 'income-ranges').every((chart) => !marker(chart)) &&
+    marker('income-ranges').matches('.profile-badge'), 'Income alone marks the band without plotting a spending point');
   clear.click();
   input('inc').value = '800K';
   form.requestSubmit();
-  verify(select('#wealth-lookup-title').textContent === 'At my income' && lookupValues().length === 1 &&
+  verify(select('#wealth-lookup-title').textContent === 'At selected income' && lookupValues().length === 1 &&
     lookupValues()[0][incomeEstimateLabel]?.startsWith('$') && !lookupValues()[0][wealthEstimateLabel] &&
     !select('.wealth-lookup-card h5'), 'Income-only inputs show the income estimate without a wealth-based peer comparison');
   clear.click();
@@ -667,13 +669,13 @@ function testPage() {
   form.requestSubmit();
   verify(marker('nw-hist') && marker('spend-hist') && !marker('scatter'), 'Negative net worth appears in a band while log plots use positive figures');
   verify(select('#break-even-table tbody tr:first-child td').textContent === '$500K' &&
-    !select('#break-even-table .you-badge'), 'Spending alone gives asset targets without a personal return marker');
+    !tableMarker('break-even-table'), 'Spending alone gives asset targets without a personal return marker');
   clear.click();
 
   input('nw').value = '14M';
   form.requestSubmit();
   verify(lookupValues().every((card) => card[wealthEstimateLabel]?.startsWith('$') &&
-    card['Peers below you'] === '–' && !card[jointEstimateLabel] && !card[incomeEstimateLabel]),
+    card['Peers below this profile'] === '–' && !card[jointEstimateLabel] && !card[incomeEstimateLabel]),
     'Net worth alone shows the wealth-only estimates');
   const guide = marker('home-chart');
   const line = guide?.querySelector('line');
@@ -684,7 +686,7 @@ function testPage() {
   verify(tableMarker('home-table') && select('#compare-links a[href="#h-primary-home"]') && tableCount('home-table') === samples.home,
     'Net worth alone marks the home table and enables its shortcut without adding an observation');
   pickView('home', 'bands');
-  verify(marker('home-ranges')?.matches('.hb-label .you-badge'), 'Net worth alone marks the wealth band without plotting a home value');
+  verify(marker('home-ranges')?.matches('.hb-label .profile-badge'), 'Net worth alone marks the wealth band without plotting a home value');
   pickView('home', 'points');
   input('home').value = '0';
   form.requestSubmit();
@@ -692,7 +694,7 @@ function testPage() {
   verify(!select('#home-chart [data-comparison-guide]') && pointX === xGuide, 'Explicitly entering zero home value plots a point at the same net worth');
   verify(marker('estate-chart')?.dataset.comparisonGuide === 'net-worth', 'Primary-home value leaves the total property value guide at net worth alone');
   pickView('estate', 'bands');
-  verify(marker('estate-ranges')?.matches('.hb-label .you-badge'), 'The property band chart marks net worth without treating home value as total property');
+  verify(marker('estate-ranges')?.matches('.hb-label .profile-badge'), 'The property band chart marks net worth without treating home value as total property');
   pickView('estate', 'points');
   clear.click();
 
@@ -708,7 +710,7 @@ function testPage() {
   verify(tableMarker('highest-spending-counts')?.closest('th').textContent.startsWith('$1M') &&
     select('#compare-links a[href="#highest-spending"]'), 'Personal spending marks the highest threshold reached and links to it');
   clear.click();
-  verify(!ownContour() && !select('#spending-map-legend').textContent.includes('Your actual spend'), 'Clearing figures removes the personal contour and legend');
+  verify(!ownContour() && !select('#spending-map-legend').textContent.includes('actual spend ('), 'Clearing figures removes the personal contour and legend');
 
   input('nw').value = '14M';
   input('inc').value = '1B';
@@ -718,6 +720,61 @@ function testPage() {
     select('#wealth-lookup-status').textContent.includes('selected sample’s observed range'),
     'Both estimates respect the observed combinations when income is far outside the sample');
   clear.click();
+
+  const picker = select('#compare-profile');
+  const showAllProfiles = select('#compare-all');
+  const saveNamed = (name, figures) => {
+    picker.value = '';
+    picker.dispatchEvent(new Event('change'));
+    select('#compare-profile-name').value = name;
+    for (const [field, value] of Object.entries(figures)) input(field).value = value;
+    form.requestSubmit();
+    return picker.value;
+  };
+  const before = saveNamed('Before', {nw: '7.25M', sp: '240K', inc: '700K', age: '45', home: '2M', investable: '5M'});
+  const after = saveNamed('After', {nw: '25M', sp: '400K', inc: '1.5M', age: '55', investable: '16M'});
+  const named = (id, profile) => select(`#${id} [data-profile-id="${profile}"]`);
+  const selected = (node) => node?.hasAttribute('data-profile-selected') === true;
+  verify(!showAllProfiles.checked && !named('scatter', before) && selected(named('scatter', after)),
+    'Only the named selected profile appears by default');
+  showAllProfiles.click();
+  verify(named('scatter', before)?.querySelector('text').textContent === 'Before' &&
+    named('scatter', after)?.querySelector('text').textContent === 'After' &&
+    !selected(named('scatter', before)) && selected(named('scatter', after)) &&
+    !select('#compare-legend').hidden,
+    'Show all overlays named points and identifies the selected profile');
+  verify(named('home-chart', before)?.querySelector('path') &&
+    named('home-chart', after)?.dataset.comparisonGuide === 'net-worth' &&
+    named('estate-chart', before)?.dataset.comparisonGuide === 'net-worth' &&
+    named('estate-chart', after)?.dataset.comparisonGuide === 'net-worth',
+    'Profiles without home values get independent net-worth guides');
+  for (const chartId of ['spending-map', 'age-chart', 'asset-spending-total', 'asset-spending-investable', 'nw-hist', 'spend-hist']) {
+    verify(named(chartId, before) && named(chartId, after), `Both profiles appear in ${chartId}`);
+  }
+  pickView('spending', 'bands');
+  verify(select(`#spending-ranges .compare-range-point[data-profile-id="${before}"]`)?.title === 'Before · $240K' &&
+    selected(select(`#spending-ranges .compare-range-point[data-profile-id="${after}"]`)),
+    'Both profile values remain visible in Bands');
+  pickView('spending', 'table');
+  verify(named('band-table', before)?.closest('th').firstChild.textContent === '$5–10M' &&
+    named('band-table', after)?.closest('th').firstChild.textContent === '$20–50M',
+    'Both names appear in their own Table rows');
+  verify(count.textContent === initial && medianFigures() === unplotted, 'Showing all profiles preserves survey statistics');
+  pickView('spending', 'points');
+  picker.value = before;
+  picker.dispatchEvent(new Event('change'));
+  verify(selected(named('scatter', before)) && !selected(named('scatter', after)) &&
+    select('#wealth-lookup-note').textContent.startsWith('Before ·'),
+    'Switching profiles moves the selection and updates the personalized estimates');
+  const storageKey = [...Array(sessionStorage.length)].map((_, i) => sessionStorage.key(i))
+    .find((key) => key.startsWith('ff-comparison-profiles:'));
+  verify(JSON.parse(sessionStorage.getItem(storageKey)).showAll === true, 'Show all is saved with the profiles');
+  showAllProfiles.click();
+  verify(named('scatter', before) && !named('scatter', after), 'Turning off Show all keeps only the selected profile');
+  clear.click();
+  verify(!select('[data-comparison-marker]') &&
+    JSON.parse(sessionStorage.getItem(storageKey)).profiles.some(({ id }) => id === after),
+    'Clear comparison hides markers while retaining the saved profiles');
 
   const toolbar = select('#report-toolbar');
   verify(count.closest('.filter-controls')?.closest('#report-toolbar') === toolbar &&

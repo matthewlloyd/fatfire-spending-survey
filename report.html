@@ -222,6 +222,7 @@ section > .exhibit-heading {
 .regression-line { fill: none; stroke-width: 2.8; stroke-dasharray: 7 5; stroke-linecap: round; pointer-events: none; }
 .contour-label { fill: var(--regression); font-weight: 600; }
 .personal-contour { stroke: var(--compare); stroke-width: 3.5; }
+.personal-contour:not([data-profile-selected]) { stroke-width: 2; stroke-dasharray: 3 4; }
 
 /* tables */
 .table-wrap {
@@ -461,7 +462,13 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
 .compare-submit { padding: 6px 12px; border: 1px solid var(--compare); border-radius: 4px; background: var(--compare-wash); color: var(--compare); font-weight: 600; }
 .compare-clear { padding: 4px 0; border: 0; background: none; color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
 .compare-error { color: var(--orangered); }
-.compare-note { display: flex; align-items: baseline; gap: 8px; color: var(--ink-2); font-size: var(--step--1); }
+.compare-note { display: grid; gap: 4px; color: var(--ink-2); font-size: var(--step--1); }
+.compare-note-line, .compare-legend > span { display: flex; align-items: baseline; gap: 8px; }
+.compare-note-line > :last-child, #compare-status, #wealth-lookup-note { overflow-wrap: anywhere; }
+.compare-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--ink-2); }
+.compare-legend .compare-key { margin-inline: 4px; }
+.compare-form .compare-all { display: flex; align-items: center; gap: 8px; width: fit-content; }
+.compare-form .compare-all input { width: auto; min-height: 0; accent-color: var(--compare); }
 .wealth-lookup { display: grid; gap: 8px; border-top: 1px solid var(--rule); padding-top: 12px; }
 .wealth-lookup p { color: var(--ink-2); }
 .wealth-lookup-results { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 8px; }
@@ -488,12 +495,17 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
 .scenario-value { font: 600 var(--step-2)/1.15 var(--font-display); }
 .scenario-result summary { width: fit-content; cursor: pointer; }
 .scenario-result details p { margin-top: 5px; }
-.compare-key, .compare-range-point { display: inline-block; width: 9px; height: 9px; background: var(--compare); transform: rotate(45deg); flex: none; }
-.compare-range-point { position: absolute; top: 50%; transform: translate(-50%, -50%) rotate(45deg); outline: 1px solid var(--surface); }
+.compare-key, .compare-range-point { display: inline-block; width: 9px; height: 9px; border: 1px solid var(--compare); background: var(--surface); transform: rotate(45deg); flex: none; }
+:is(.compare-key, .compare-range-point)[data-profile-selected] { background: var(--compare); }
+.compare-range-point { position: absolute; top: 50%; transform: translate(-50%, -50%) rotate(45deg); }
+.compare-range-point:not([data-profile-selected]) { width: 11px; height: 11px; background: transparent; }
+.compare-range-point[data-profile-selected] { outline: 1px solid var(--surface); }
 .compare-plot-label { fill: var(--compare); stroke: var(--surface); stroke-width: 3px; paint-order: stroke; font: 500 12px var(--font-data); }
 .compare-plot-annotation { font-size: 11px; }
-.compare-band { color: var(--compare); background: var(--compare-wash); border-radius: 3px; }
-.you-badge { display: inline-block; padding: 0 5px; border-radius: 3px; background: var(--compare-wash); color: var(--compare); font: 500 11px/1.6 var(--font-data); }
+.profile-badge { display: inline-block; max-width: 100%; padding: 0 5px; border: 1px solid var(--compare); border-radius: 3px; color: var(--compare); font: 500 11px/1.6 var(--font-data); overflow-wrap: anywhere; }
+.profile-badge[data-profile-selected] { background: var(--compare-wash); font-weight: 600; }
+.profile-badge::before { content: ""; display: inline-block; width: 6px; height: 6px; border: 1px solid currentColor; transform: rotate(45deg); margin-inline: 1px 6px; }
+.profile-badge[data-profile-selected]::before { background: currentColor; }
 .age-income-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .age-band-button { display: inline-flex; align-items: center; gap: 5px; min-height: 32px; padding: 4px 9px; border: 1px solid var(--rule); border-radius: 4px; background: var(--surface); color: var(--muted); font: inherit; font-size: var(--step--1); cursor: pointer; }
 .age-band-button[aria-pressed="true"] { border-color: var(--axis); background: var(--pill); color: var(--ink); }
@@ -602,6 +614,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       <label for="compare-profile">Saved profile<select id="compare-profile"></select></label>
       <label for="compare-profile-name">Profile name<input id="compare-profile-name" type="text" maxlength="60" placeholder="My figures"></label>
     </div>
+    <label class="compare-all" id="compare-all-control" hidden><input id="compare-all" type="checkbox"> Show all saved profiles</label>
     <div class="compare-fields" role="group" aria-label="Household figures" aria-describedby="compare-hint">
       <label for="compare-nw">Total net worth<input id="compare-nw" data-compare="nw" type="text" inputmode="decimal" placeholder="$5M"></label>
       <label for="compare-sp">Annual household spending<input id="compare-sp" data-compare="sp" type="text" inputmode="decimal" placeholder="$200K"></label>
@@ -617,10 +630,14 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     </div>
     <p class="small compare-error" id="compare-error" role="alert" hidden></p>
     <p class="small" id="compare-status" role="status" hidden></p>
+    <div class="compare-legend small" id="compare-legend" hidden>
+      <span><i class="compare-key" data-profile-selected aria-hidden="true"></i>Selected profile</span>
+      <span><i class="compare-key" aria-hidden="true"></i>Other saved profiles</span>
+    </div>
     <p class="small muted" id="compare-storage-status" role="status" hidden></p>
     <nav class="compare-links small" id="compare-links" aria-label="Your comparisons" hidden></nav>
     <div class="wealth-lookup" id="wealth-lookup" aria-labelledby="wealth-lookup-title" hidden>
-      <h3 id="wealth-lookup-title">At my net worth</h3>
+      <h3 id="wealth-lookup-title">At selected net worth</h3>
       <p class="small" id="wealth-lookup-note"></p>
       <div class="wealth-lookup-results" id="wealth-lookup-results"></div>
       <p class="small muted" id="wealth-lookup-status" hidden></p>
@@ -1981,7 +1998,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     (state.col === "all" || r.col === state.col) && (!verifiedOnly() || r.verified === true);
 
   // Keep the comparison separate from the survey records and saved filters.
-  let comparison = {};
+  let comparison = {}, selectedProfile = null, plottedProfiles = [];
   const comparisonBand = (value, bands) => value == null ? null : bandOf(Math.max(0, value), bands);
   const comparisonAxes = (x, y) => x > 0 && y > 0;
   const comparisonMoney = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 0, maximumFractionDigits: 2 });
@@ -1991,53 +2008,108 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     return unit === 1e3 || dollars < 100000 ? fmtK(dollars / 1000) : fmtM(dollars / 1000000);
   }
 
-  function comparisonNote(id, text) {
+  const profileMarks = (make) => plottedProfiles.flatMap((profile) => {
+    const mark = make(profile.values);
+    return mark ? [{ ...mark, profile }] : [];
+  });
+  const profileBands = (field, bands) => profileMarks((r) => ({ label: comparisonBand(r[field], bands) }));
+  const marksInBand = (marks, label) => marks.filter((mark) => mark.label === label);
+  const hasProfileBand = (marks, label) => marks.some((mark) => mark.label === label);
+  const profileDescription = (profile) => profile.name + (profile.selected ? " (selected profile)" : "");
+
+  function markProfile(node, profile) {
+    node.setAttribute("data-comparison-marker", "");
+    node.setAttribute("data-profile-id", profile.id);
+    node.toggleAttribute("data-profile-selected", profile.selected);
+    return node;
+  }
+
+  function comparisonNote(id, marks) {
     const node = document.getElementById(id);
     node.replaceChildren();
-    node.hidden = !text;
-    if (!text) return;
-    h("span", "compare-key", null, node).setAttribute("aria-hidden", "true");
-    h("span", null, text, node);
+    node.hidden = !marks.length;
+    for (const { profile, text, detail } of marks) {
+      const line = h("span", "compare-note-line", null, node);
+      const key = h("span", "compare-key", null, line);
+      key.toggleAttribute("data-profile-selected", profile.selected);
+      key.setAttribute("aria-hidden", "true");
+      const summary = h("span", null, `${profile.name} · ${text}`, line);
+      if (detail) summary.append(statBadge("live", detail));
+    }
   }
 
-  function youBadge(label) {
-    label.append(" ");
-    return h("span", "you-badge", "You", label);
+  function profileBadges(heading, marks) {
+    for (const { profile } of marks) {
+      heading.append(" ");
+      const badge = markProfile(h("span", "profile-badge", profile.name, heading), profile);
+      badge.title = profileDescription(profile);
+    }
   }
 
-  function tableBandHeader(row, label, ownBand, scope = "row") {
+  function tableBandHeader(row, label, marks, scope = "row") {
     const heading = h("th", scope === "col" ? "num" : null, label, row);
     heading.scope = scope;
-    if (label === ownBand) youBadge(heading);
+    profileBadges(heading, marksInBand(marks, label));
     return heading;
   }
 
-  function includeOwnBand(rows, bands, ownBand) {
-    if (!ownBand || rows.some((row) => row.band === ownBand)) return rows;
+  function includeProfileBands(rows, bands, marks) {
     return bands.flatMap(([, , band]) => rows.find((row) => row.band === band) ??
-      (band === ownBand ? { band, n: 0 } : []));
+      (hasProfileBand(marks, band) ? { band, n: 0 } : []));
   }
 
-  function comparisonPoint(svg, x, y, width, text, annotation) {
-    const point = el("g", { "data-comparison-marker": "", "aria-label": text, role: "img" }, svg);
-    el("title", {}, point).textContent = text;
-    el("path", {
-      d: `M ${x} ${y - 9} l 9 9 -9 9 -9 -9 Z`,
-      fill: css("--compare"), stroke: css("--surface"), "stroke-width": 2.5,
-    }, point);
-    const yLabel = annotation && y > svg.viewBox.baseVal.height - 62 ? y - 13 : y + 4;
-    const label = el("text", { y: yLabel, class: "compare-plot-label" }, point);
-    label.textContent = "You";
-    let detail;
+  function comparisonGroup(svg, profile, text) {
+    const description = `${profileDescription(profile)} · ${text}`;
+    const group = markProfile(el("g", { "aria-label": description, role: "img" }, svg), profile);
+    el("title", {}, group).textContent = description;
+    return group;
+  }
+
+  function comparisonLabel(group, x, y, width, name, annotation, occupied, guide = false) {
+    const label = el("text", { class: "compare-plot-label" }, group);
+    label.textContent = name;
+    const nameNode = label.firstChild;
+    const maxWidth = Math.min(220, Math.max(36, width / 2 - 18));
+    while (name.length > 1 && label.getComputedTextLength() > maxWidth) {
+      name = name.slice(0, -1);
+      nameNode.textContent = name + "…";
+    }
+    const nameWidth = label.getComputedTextLength();
+    let detail = null;
     if (annotation) {
       detail = el("tspan", { dy: 14, class: "compare-plot-annotation" }, label);
       detail.textContent = annotation;
     }
-    const onRight = x > width - (detail ? detail.getComputedTextLength() + 18 : 62);
-    const labelX = x + (onRight ? -14 : 14);
+    const textWidth = Math.max(nameWidth, detail?.getComputedTextLength() ?? 0);
+    const inset = guide ? 6 : 14;
+    const onRight = x + textWidth + inset > width - 3;
+    const labelX = onRight ? Math.max(textWidth + 3, x - inset) : x + inset;
     label.setAttribute("x", labelX);
     label.setAttribute("text-anchor", onRight ? "end" : "start");
     detail?.setAttribute("x", labelX);
+    const height = detail ? 28 : 14;
+    const bottom = group.ownerSVGElement.viewBox.baseVal.height - 36;
+    for (const shift of [0, -18, 18, -36, 36, -54, 54]) {
+      const top = Math.max(1, Math.min(bottom - height, y + shift - 10));
+      const left = onRight ? labelX - textWidth : labelX;
+      if (occupied.some((b) => left < b.right + 3 && left + textWidth + 3 > b.left &&
+        top < b.bottom + 2 && top + height + 2 > b.top)) continue;
+      label.setAttribute("y", top + 11);
+      occupied.push({ left, right: left + textWidth, top, bottom: top + height });
+      return;
+    }
+    label.remove();
+  }
+
+  function comparisonPoint(svg, x, y, width, { profile, text, annotation }, occupied) {
+    const point = comparisonGroup(svg, profile, text);
+    const size = profile.selected ? 8 : 10;
+    el("path", {
+      d: `M ${x} ${y - size} l ${size} ${size} -${size} ${size} -${size} -${size} Z`,
+      fill: profile.selected ? "var(--compare)" : "none",
+      stroke: profile.selected ? "var(--surface)" : "var(--compare)", "stroke-width": 2,
+    }, point);
+    comparisonLabel(point, x, y + 4, width, profile.name, annotation, occupied);
   }
 
   const chartCounts = new Map();
@@ -2197,14 +2269,16 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     });
   }
 
-  function pointPlot(id, points, { x, y, own, xGuide, bands = [], reference, referenceOverPoints = false, fits = [] }) {
+  function pointPlot(id, points, { x, y, overlays = [], bands = [], reference, referenceOverPoints = false, fits = [] }) {
     const root = document.getElementById(id);
     root.replaceChildren();
     if (root.closest("[hidden]")) return;
-    if (!points.length && !own && !xGuide) return empty(root, "No paired observations match these filters.");
-    const included = own ? [...points, own] : points;
-    const xValues = included.map((r) => r.x);
-    if (xGuide) xValues.push(xGuide.value);
+    const profilePoints = overlays.filter((r) => !r.guide && Number.isFinite(r.x) && Number.isFinite(r.y) &&
+      (!x.log || r.x > 0) && (!y.log || r.y > 0));
+    const guides = overlays.filter((r) => r.guide && r.x > 0);
+    if (!points.length && !profilePoints.length && !guides.length) return empty(root, "No paired observations match these filters.");
+    const included = [...points, ...profilePoints];
+    const xValues = [...included, ...guides].map((r) => r.x);
     const xs = pointScale(xValues, x);
     const ys = pointScale(included.map((r) => r.y), y);
     const W = Math.max(160, root.clientWidth), H = Math.min(510, Math.max(300, W * 0.57));
@@ -2213,7 +2287,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     const Y = (value) => H - m.b - ys.at(value) * (H - m.t - m.b);
     const grid = css("--grid"), ink = css("--ink"), surface = css("--surface");
     const caption = (axis) => axis.title + (axis.log ? " (log scale)" : "");
-    const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img",
+    const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: overlays.length ? "group" : "img",
       "aria-label": `${caption(y)} vs ${caption(x)}. ${fmtN(points.length)} observations.` }, root);
     let previous = -Infinity;
     for (const tick of xs.ticks) {
@@ -2293,16 +2367,15 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       else hover(event);
     });
     enablePointNavigation(svg);
-    if (own) comparisonPoint(svg, X(own.x), Y(own.y), W, own.text, own.annotation);
-    if (xGuide) {
-      const at = X(xGuide.value);
-      const guide = el("g", { "data-comparison-marker": "", "data-comparison-guide": "net-worth",
-        "aria-label": xGuide.text, role: "img", "pointer-events": "none" }, svg);
-      el("line", { x1: at, x2: at, y1: m.t, y2: H - m.b, stroke: css("--compare"),
-        "stroke-width": 2, "stroke-dasharray": "5 4" }, guide);
-      const onRight = at > W - 62;
-      el("text", { x: at + (onRight ? -8 : 8), y: m.t + 12, "text-anchor": onRight ? "end" : "start",
-        class: "compare-plot-label" }, guide).textContent = "You";
+    const occupied = [];
+    for (const mark of profilePoints) comparisonPoint(svg, X(mark.x), Y(mark.y), W, mark, occupied);
+    for (const { profile, x: nw, text } of guides) {
+      const at = X(nw);
+      const guide = comparisonGroup(svg, profile, text);
+      guide.setAttribute("data-comparison-guide", "net-worth");
+      el("line", { x1: at, x2: at, y1: m.t, y2: H - m.b, stroke: "var(--compare)", "pointer-events": "none",
+        "stroke-width": profile.selected ? 2 : 1.5, "stroke-dasharray": profile.selected ? "5 4" : "2 4" }, guide);
+      comparisonLabel(guide, at, m.t + 12, W, profile.name, null, occupied, true);
     }
   }
 
@@ -2524,15 +2597,14 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     statSample("n-priced", householdSample(S.nPriced, "with net worth and at least one spending category priced"));
   }
 
-  function hbars(id, rows, ownBand) {
+  function hbars(id, rows, marks) {
     const root = document.getElementById(id); if (!root) return;
     root.replaceChildren();
     const max = Math.max(1, ...rows.map((r) => r.n)), total = rows.reduce((a, r) => a + r.n, 0) || 1;
     rows.forEach((r) => {
       const row = h("div", "hb-row", null, root);
-      const own = r.band === ownBand;
-      const label = h("span", own ? "hb-label compare-band" : "hb-label", own ? r.band + " (you)" : r.band, row);
-      if (own) label.setAttribute("data-comparison-marker", "");
+      const label = h("span", "hb-label", r.band, row);
+      profileBadges(label, marksInBand(marks, r.band));
       const bar = h("span", "hb-bar", null, h("span", "hb-track", null, row));
       bar.style.width = (r.n / max) * 100 + "%";
       h("span", "hb-val", `${r.n} (${Math.round((r.n / total) * 100)}%)`, row);
@@ -2575,13 +2647,13 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
   function scatter(S) {
     chartSample("spending", S.both.length, undefined, householdSample(S.both.length, "with net worth and annual spending reported"));
     const groups = bandSummary(S.both, NW_BANDS, (r) => r.nw, (r) => r.sp);
-    const hasFigures = comparison.nw > 0 && comparison.sp != null;
-    const text = hasFigures ? `Your ${comparisonMoney.format(comparison.sp * 1000)} annual spending is ${pct(wr(comparison))} of your ${comparisonMoney.format(comparison.nw * 1000000)} net worth.` : "";
-    const own = comparisonAxes(comparison.nw, comparison.sp) ? { x: comparison.nw, y: comparison.sp, text } : null;
-    comparisonNote("scatter-comparison", text);
-    const marker = hasFigures ? { label: comparisonBand(comparison.nw, NW_BANDS), value: comparison.sp } : null;
+    const overlays = profileMarks((r) => r.nw > 0 && r.sp != null ? {
+      x: r.nw, y: r.sp, label: comparisonBand(r.nw, NW_BANDS), value: r.sp,
+      text: `${comparisonMoney.format(r.sp * 1000)} annual spending is ${pct(wr(r))} of ${comparisonMoney.format(r.nw * 1e6)} net worth.`,
+    } : null);
+    comparisonNote("scatter-comparison", overlays);
     const ticks = fixedRangeTicks("spending", () => ALL.filter(hasWealthAndSpending), NW_BANDS, (r) => r.nw, (r) => r.sp, 50);
-    rangeBars("spending-ranges", groups, ticks, spendLabel, marker);
+    rangeBars("spending-ranges", groups, ticks, spendLabel, overlays);
 
     const points = S.both.map((r) => ({
       x: r.nw, y: r.sp, color: workColor(r.work), url: r.url,
@@ -2590,7 +2662,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
         [null, r.sum || ""]],
     }));
     pointPlot("scatter", points, {
-      x: wealthAxis(), y: spendingAxis, own, bands: groups,
+      x: wealthAxis(), y: spendingAxis, overlays, bands: groups,
       fits: [S.spendFit && regressionCurve("Log–log regression fit", S.both, (r) => r.nw, S.spendFit.predict)],
       reference: (plot) => spendingRateGuides(plot, "NW"),
     });
@@ -2598,14 +2670,14 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
 
   function bandTable(S) {
     const tb = document.querySelector("#band-table tbody"); if (!tb) return;
-    const ownBand = comparisonBand(comparison.nw, NW_BANDS);
-    const rows = includeOwnBand(S.byNW, NW_BANDS, ownBand);
+    const marks = profileBands("nw", NW_BANDS);
+    const rows = includeProfileBands(S.byNW, NW_BANDS, marks);
     tb.replaceChildren();
     if (!rows.length) { const td = h("td", "muted", "No households match.", h("tr", null, null, tb)); td.colSpan = 7; return; }
     rows.forEach((b) => {
       const tr = h("tr", null, null, tb);
       const show = b.n >= MIN_ASSET_GROUP;
-      tableBandHeader(tr, b.band, ownBand);
+      tableBandHeader(tr, b.band, marks);
       h("td", "num", String(b.n), tr);
       h("td", "num", show ? fmtM(b.nwMed) : "–", tr);
       h("td", "num strong", show ? fmtK(b.spMed) : "–", tr);
@@ -2617,13 +2689,13 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
 
   function incomeTables(S) {
     const tb = document.querySelector("#income-table tbody");
-    const ownBand = comparisonBand(comparison.inc, INC_BANDS);
+    const marks = profileBands("inc", INC_BANDS);
     if (tb) {
-      const rows = includeOwnBand(S.byInc, INC_BANDS, ownBand);
+      const rows = includeProfileBands(S.byInc, INC_BANDS, marks);
       tb.replaceChildren();
       rows.forEach((r) => {
         const tr = h("tr", null, null, tb);
-        tableBandHeader(tr, r.band, ownBand);
+        tableBandHeader(tr, r.band, marks);
         const show = r.n >= MIN_ASSET_GROUP;
         h("td", "num", fmtN(r.n), tr);
         [fmtM(r.nwMed), fmtK(r.spMed), pct(r.wrMed), pct(r.siMed, 0)].forEach((value) => h("td", "num", show ? value : "–", tr));
@@ -2644,26 +2716,25 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     statSample("work-table", householdSample(S.both.filter((r) => r.work === "working" || r.work === "retired").length,
       "with net worth, spending and working or retired status reported") + " Small groups are suppressed.");
     const comparisonBox = document.getElementById("income-comparison");
-    comparisonBox.hidden = ownBand == null;
+    comparisonBox.hidden = !marks.some((mark) => mark.label != null);
     const groups = INC_BANDS.map(([, , label]) => {
       const row = S.byInc.find((r) => r.band === label);
       return { label, count: row?.n ?? 0, median: row?.spMed, lower: row?.sp25, upper: row?.sp75 };
     });
-    let own = null, marker = null, summary = "";
-    if (ownBand) {
-      summary = `Your ${comparisonMoney.format(comparison.inc * 1000)} annual income is in the ${ownBand} band.`;
-      if (comparison.sp != null) {
-        summary += ` You spend ${comparisonMoney.format(comparison.sp * 1000)} a year.`;
-        marker = { label: ownBand, value: comparison.sp };
-        if (comparisonAxes(comparison.inc, comparison.sp)) own = { x: comparison.inc, y: comparison.sp, text: summary };
-        const band = groups.find((r) => r.label === ownBand);
-        if (band.count < MIN_ASSET_GROUP) summary += " Fewer than five selected households reported spending in your income band.";
+    const overlays = profileMarks(({ inc, sp }) => {
+      const label = comparisonBand(inc, INC_BANDS);
+      if (!label) return null;
+      let text = `${comparisonMoney.format(inc * 1000)} annual income in the ${label} band.`;
+      if (sp != null) text += ` ${comparisonMoney.format(sp * 1000)} annual spending.`;
+      if (sp != null && groups.find((r) => r.label === label).count < MIN_ASSET_GROUP) {
+        text += " Fewer than five selected households reported spending in this band.";
       }
-    }
-    comparisonNote("income-comparison-note", summary);
+      return { x: inc, y: sp, value: sp, label, text };
+    });
+    comparisonNote("income-comparison-note", overlays);
     const ticks = fixedRangeTicks("income", () => ALL.filter((r) => hasWealthAndSpending(r) && r.inc > 0),
       INC_BANDS, (r) => r.inc, (r) => r.sp, 50);
-    rangeBars("income-ranges", groups, ticks, spendLabel, marker);
+    rangeBars("income-ranges", groups, ticks, spendLabel, overlays);
     const points = peers.map((r) => ({
       x: r.inc, y: r.sp, url: r.incomeSource ?? r.url,
       tip: [[fmtK(r.inc), "annual income"], [fmtK(r.sp), "annual spending"], [fmtM(r.nw), "net worth"]],
@@ -2673,7 +2744,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       peers, (r) => r.inc, (inc) => Math.exp(S.incFit.logPrediction(nw, inc)));
     pointPlot("income-chart", points, {
       x: { title: "Annual household income", log: true, low: 50, high: 2500, format: spendLabel },
-      y: spendingAxis, own, fits: [incomeCurve],
+      y: spendingAxis, overlays, fits: [incomeCurve],
     });
     statQuote("income-fit", S.incFit
       ? `Adjusted for net worth, twice the income goes with ${Math.round((2 ** S.incFit.bInc - 1) * 100)}% more spending; at the same income, twice the net worth goes with ${Math.round((2 ** S.incFit.bNW - 1) * 100)}% more. The regression uses ${fmtN(S.incFit.n)} households.`
@@ -2681,8 +2752,8 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     spendingMap(peers, S.incFit);
     const st = document.querySelector("#status-table tbody");
     if (st) {
-      const ownWealthBand = comparisonBand(comparison.nw, NW_BANDS);
-      const rows = includeOwnBand(S.byStatus, NW_BANDS, ownWealthBand);
+      const wealthMarks = profileBands("nw", NW_BANDS);
+      const rows = includeProfileBands(S.byStatus, NW_BANDS, wealthMarks);
       st.replaceChildren();
       const cell = (tr, c) => {
         const td = h("td", "num", null, tr);
@@ -2692,7 +2763,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       };
       rows.forEach((r) => {
         const tr = h("tr", null, null, st);
-        tableBandHeader(tr, r.band, ownWealthBand);
+        tableBandHeader(tr, r.band, wealthMarks);
         cell(tr, r.working);
         cell(tr, r.retired);
       });
@@ -2749,31 +2820,32 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
         tip: [[fmtK(r.sp), "annual spending"], [fmtM(r.nw), "net worth"], [fmtK(r.inc), "annual income"]] };
     });
     const hull = model?.hull ?? [];
-    const { nw, inc, sp } = comparison;
-    let ownText = "";
-    let annotation;
-    if (comparisonAxes(nw, inc)) {
-      ownText = `Your net worth is ${dollarLabel(nw)} and annual income is ${spendLabel(inc)}.`;
+    const overlays = profileMarks(({ nw, inc }) => {
+      if (!comparisonAxes(nw, inc)) return null;
+      let text = `${dollarLabel(nw)} net worth and ${spendLabel(inc)} annual income.`;
       const estimate = jointSpendingEstimate(model, nw, inc);
+      let annotation, detail;
       if (estimate != null) {
         const fitted = spendLabel(estimate);
         annotation = `${fitted} fitted`;
-        ownText += ` Fitted annual spending is ${fitted} at those figures.`;
+        text += ` Fitted annual spending is ${fitted} at those figures.`;
+        detail = "The fitted spending estimate uses the current peer sample. " + sample;
       }
+      return { x: nw, y: inc, text, annotation, detail };
+    });
+    comparisonNote("spending-map-comparison", overlays);
+    const personalLevels = new Map();
+    for (const { values, ...profile } of plottedProfiles) {
+      if (!(values.sp > 0)) continue;
+      if (!personalLevels.has(values.sp)) personalLevels.set(values.sp, []);
+      personalLevels.get(values.sp).push(profile);
     }
-    comparisonNote("spending-map-comparison", ownText);
-    if (annotation) {
-      const scope = statBadge("live", "The fitted spending estimate uses the current peer sample. " + sample);
-      document.getElementById("spending-map-comparison").lastElementChild.append(scope);
-    }
-    const own = ownText ? { x: nw, y: inc, text: ownText, annotation } : null;
-    let personalContourShown = false;
+    const shown = new Set();
     const reference = model ? ({ layer, X, Y }) => {
       const values = hull.map(([x, y]) => model.logPrediction(Math.exp(x), Math.exp(y)));
-      const levels = [50, 100, 200, 400, 800, 1600].filter((level) => level !== sp);
-      if (sp > 0) levels.push(sp);
+      const levels = new Set([50, 100, 200, 400, 800, 1600, ...personalLevels.keys()]);
       for (const level of levels) {
-        const personal = level === sp;
+        const personal = personalLevels.get(level);
         const target = Math.log(level);
         const crossings = [];
         for (const [i, [x0, y0]] of hull.entries()) {
@@ -2786,29 +2858,32 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
         if (crossings.length !== 2) continue;
         const [[x1, y1], [x2, y2]] = crossings.sort(([ax], [bx]) => ax - bx);
         if (Math.hypot(x1 - x2, y1 - y2) < (personal ? 1 : 20)) continue;
-        el("line", { x1, y1, x2, y2, stroke: "var(--regression)",
+        const line = el("line", { x1, y1, x2, y2, stroke: "var(--regression)",
           class: personal ? "regression-line personal-contour" : "regression-line", "data-spending-contour": level }, layer);
         if (personal) {
-          personalContourShown = true;
-        } else {
-          el("text", { x: x1 + .62 * (x2 - x1), y: y1 + .62 * (y2 - y1) - 5,
-            "text-anchor": "middle", class: "guide-label contour-label" }, layer).textContent = spendLabel(level);
+          shown.add(level);
+          line.toggleAttribute("data-profile-selected", personal.some((profile) => profile.selected));
         }
+        el("text", { x: x1 + .62 * (x2 - x1), y: y1 + .62 * (y2 - y1) - 5,
+          "text-anchor": "middle", class: "guide-label contour-label" }, layer).textContent = spendLabel(level);
       }
     } : null;
     pointPlot("spending-map", points, {
       x: wealthAxis(), y: { title: "Annual household income", log: true, low: 50, high: 2500, format: spendLabel },
-      own, reference, referenceOverPoints: true,
+      overlays, reference, referenceOverPoints: true,
     });
-    if (personalContourShown) {
+    for (const level of shown) {
+      const profiles = personalLevels.get(level);
       const key = h("span", "legend-item", null, legend);
       const line = h("span", "legend-fit", null, key);
       line.style.color = "var(--compare)";
+      if (!profiles.some((profile) => profile.selected)) line.style.borderTopStyle = "dotted";
       line.setAttribute("aria-hidden", "true");
-      h("span", null, `Your actual spend (${spendLabel(sp)})`, key);
-      fitNote += " Your dashed line shows where the model predicts your actual spend.";
-    } else if (model && sp > 0) {
-      fitNote += " Your entered spending falls outside the fitted contours for this sample.";
+      h("span", null, `${profiles.map((profile) => profile.name).join(", ")} · actual spend (${spendLabel(level)})`, key);
+    }
+    if (shown.size) fitNote += " Profile contours show where the model predicts their actual spending.";
+    if (model && personalLevels.size > shown.size) {
+      fitNote += " Some profile spending levels fall outside the fitted contours for this sample.";
     }
     statQuote("spending-map-fit", fitNote, sample);
   }
@@ -2847,9 +2922,9 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     t.replaceChildren();
     const hr = h("tr", null, null, h("thead", null, null, t));
     h("th", null, "Category", hr);
-    const ownBand = comparisonBand(comparison.nw, CAT_BANDS);
+    const marks = profileBands("nw", CAT_BANDS);
     S.cats.forEach((r) => {
-      const th = tableBandHeader(hr, r.band, ownBand, "col");
+      const th = tableBandHeader(hr, r.band, marks, "col");
       h("small", null, `n = ${r.nPriced}`, th);
     });
     const tb = h("tbody", null, null, t);
@@ -2870,13 +2945,14 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       " The last column excludes budgets flagged as planned. Spending can include taxes and one-time outlays.");
     const table = document.querySelector("#highest-spending-counts tbody");
     table.replaceChildren();
-    const ownThreshold = HIGH_SPEND_THRESHOLDS.findLast((threshold) => comparison.sp >= threshold);
+    const marks = profileMarks(({ sp }) => {
+      const threshold = HIGH_SPEND_THRESHOLDS.findLast((value) => sp >= value);
+      return threshold == null ? null : { label: fmtK(threshold) };
+    });
     for (const threshold of HIGH_SPEND_THRESHOLDS) {
       const group = recs.filter((r) => r.sp >= threshold);
       const row = h("tr", null, null, table);
-      const heading = h("th", null, fmtK(threshold), row);
-      heading.scope = "row";
-      if (threshold === ownThreshold) youBadge(heading);
+      tableBandHeader(row, fmtK(threshold), marks);
       h("td", "num", fmtN(group.length), row);
       h("td", "num", fmtN(group.filter((r) => !r.plan).length), row);
     }
@@ -3164,7 +3240,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       document.getElementById("chubby-chart").replaceChildren();
       document.getElementById("chubby-points").replaceChildren();
       document.querySelector("#chubby-table tbody").replaceChildren();
-      comparisonNote("chubby-comparison", "");
+      comparisonNote("chubby-comparison", []);
       return;
     }
     const C = active() ? CHUBBY.filter(match) : CHUBBY;
@@ -3193,12 +3269,12 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     });
     const tb = document.querySelector("#chubby-table tbody");
     if (tb) {
-      const ownBand = comparisonBand(comparison.nw, NW_BANDS);
+      const marks = profileBands("nw", NW_BANDS);
       tb.replaceChildren();
       stats.forEach(({ band, f, c }) => {
-        if (!f.n && !c.n && band !== ownBand) return;
+        if (!f.n && !c.n && !hasProfileBand(marks, band)) return;
         const tr = h("tr", null, null, tb);
-        tableBandHeader(tr, band, ownBand);
+        tableBandHeader(tr, band, marks);
         [f, c].forEach((s) => {
           h("td", "num", String(s.n), tr);
           h("td", "num strong", s.n >= MIN_ASSET_GROUP ? fmtK(s.med) : "–", tr);
@@ -3209,10 +3285,11 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       if (!tb.children.length) { const td = h("td", "muted", "No households match.", h("tr", null, null, tb)); td.colSpan = 8; }
     }
 
-    const text = comparison.nw > 0 && comparison.sp != null
-      ? `Your ${comparisonMoney.format(comparison.sp * 1000)} annual spending at ${comparisonMoney.format(comparison.nw * 1000000)} net worth.` : "";
-    const own = comparisonAxes(comparison.nw, comparison.sp) ? { x: comparison.nw, y: comparison.sp, text } : null;
-    comparisonNote("chubby-comparison", text);
+    const overlays = profileMarks(({ nw, sp }) => nw > 0 && sp != null ? {
+      x: nw, y: sp, label: comparisonBand(nw, NW_BANDS),
+      text: `${spendLabel(sp)} annual spending at ${dollarLabel(nw)} net worth.`,
+    } : null);
+    comparisonNote("chubby-comparison", overlays);
     const series = (rows, name, color) => rows.map((r) => ({
       x: r.nw, y: r.sp, color, url: r.url,
       tip: [[fmtM(r.nw), "net worth"], [fmtK(r.sp), "annual spending"], [null, name]],
@@ -3222,17 +3299,17 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       regressionCurve("r/ChubbyFIRE adjusted fit", C, (r) => r.nw, (nw) => g.predict(nw, 1), "var(--s3)"),
     ] : [];
     pointPlot("chubby-points", [...series(F, "r/fatFIRE", "var(--s1)"), ...series(C, "r/ChubbyFIRE", "var(--s3)")], {
-      x: wealthAxis(), y: spendingAxis, own, fits,
+      x: wealthAxis(), y: spendingAxis, overlays, fits,
     });
 
     const root = document.getElementById("chubby-chart");
     root.replaceChildren();
     if (root.closest("[hidden]")) return;
-    const ownBand = own ? comparisonBand(own.x, NW_BANDS) : null;
-    const rows = stats.filter((s) => s.f.n || s.c.n || s.band === ownBand);
+    const markers = overlays.filter(({ y }) => y > 0);
+    const rows = stats.filter((s) => s.f.n || s.c.n || hasProfileBand(markers, s.band));
     if (!rows.length) return empty(root, "No paired observations match these filters.");
     const W = Math.max(190, root.clientWidth), narrow = W < 560, labW = narrow ? 0 : 120;
-    const rowH = (narrow ? 66 : 50) + (own ? 20 : 0);
+    const rowH = (narrow ? 66 : 50) + (markers.length ? 20 : 0);
     const m = { l: labW + 12, r: 58, t: 8, b: 30 }, H = m.t + m.b + rows.length * rowH;
     const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Median annual spend and middle half by net-worth band for both forums" }, root);
     const scale = pointScale(forumSpending, spendingAxis);
@@ -3247,8 +3324,9 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       previous = at;
     }
     el("line", { x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b, stroke: axis, "stroke-width": 1 }, svg);
+    const occupied = [];
     rows.forEach(({ band, f, c }, i) => {
-      const y = m.t + i * rowH + (narrow && !own ? rowH * 0.6 : rowH / 2);
+      const y = m.t + i * rowH + (narrow && !markers.length ? rowH * 0.6 : rowH / 2);
       if (labW) el("text", { x: 0, y: y + 4, class: "row-label" }, svg).textContent = band;
       else el("text", { x: m.l, y: y - 20, class: "row-label" }, svg).textContent = band;
       const draw = (s, dy, color, square) => {
@@ -3272,7 +3350,9 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       hit.addEventListener("pointermove", show); hit.addEventListener("pointerleave", hideTip);
       hit.addEventListener("focus", () => { const b = hit.getBoundingClientRect(); show({ clientX: b.left + b.width / 2, clientY: b.top }); });
       hit.addEventListener("blur", hideTip);
-      if (band === ownBand) comparisonPoint(svg, X(Math.min(scale.high, Math.max(scale.low, own.y))), y + 24, W, own.text);
+      for (const mark of marksInBand(markers, band)) {
+        comparisonPoint(svg, X(Math.min(scale.high, Math.max(scale.low, mark.y))), y + 24, W, mark, occupied);
+      }
     });
   }
 
@@ -3346,15 +3426,15 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
 
     const tb = document.querySelector("#age-table tbody");
     if (tb) {
-      const ownBand = comparisonBand(comparison.age, AGE_BANDS);
+      const marks = profileBands("age", AGE_BANDS);
       tb.replaceChildren();
       AGE_BANDS.forEach(([lo, hi, band]) => {
         const g = A.filter((r) => r.age >= lo && r.age < hi);
-        if (!g.length && band !== ownBand) return;
+        if (!g.length && !hasProfileBand(marks, band)) return;
         const nw = g.map((r) => r.nw), w = g.filter((r) => r.work === "working" && r.inc > 0);
         const ws = g.filter((r) => r.work), sp = g.filter((r) => r.sp).map((r) => r.sp);
         const tr = h("tr", null, null, tb);
-        tableBandHeader(tr, band, ownBand);
+        tableBandHeader(tr, band, marks);
         h("td", "num", String(nw.length), tr);
         h("td", "num strong", nw.length >= MIN_ASSET_GROUP ? fmtM(med(nw)) : "–", tr);
         h("td", "num", nw.length >= 5 ? `${fmtM(quant(nw, 0.25))} – ${fmtM(quant(nw, 0.75))}` : "–", tr);
@@ -3390,15 +3470,14 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     chartSample("age", A.length, undefined, householdSample(A.length, "with age and net worth in the selected income bands") +
       " Uses the exhibit’s income-band switches as well as the report filters. The regression uses working households across all income bands.");
     const groups = bandSummary(A, AGE_BANDS, (r) => r.age, (r) => r.nw);
-    const hasFigures = comparison.age != null && comparison.nw != null;
-    const income = comparison.inc == null ? "" : ` You reported ${comparisonMoney.format(comparison.inc * 1000)} in annual household income.`;
-    const text = hasFigures ? `At age ${comparison.age}, your net worth is ${comparisonMoney.format(comparison.nw * 1000000)}.` + income : "";
-    comparisonNote("age-comparison", text);
-    const own = comparisonAxes(comparison.age, comparison.nw) ? { x: comparison.age, y: comparison.nw, text } : null;
-    const marker = own ? { label: comparisonBand(comparison.age, AGE_BANDS), value: comparison.nw } : null;
+    const overlays = profileMarks(({ age, nw, inc }) => age != null && nw != null ? {
+      x: age, y: nw, label: comparisonBand(age, AGE_BANDS), value: nw,
+      text: `${dollarLabel(nw)} net worth at age ${age}.` + (inc == null ? "" : ` ${spendLabel(inc)} annual household income.`),
+    } : null);
+    comparisonNote("age-comparison", overlays);
     const ticks = fixedRangeTicks("age", () => ALL.filter((r) => r.age >= 18 && r.age <= 90 && r.nw > 0),
       AGE_BANDS, (r) => r.age, (r) => r.nw, .5, { localGroup: (r) => ageIncomeBand(r.inc), groups: AGE_INCOME_LABELS.length });
-    rangeBars("age-ranges", groups, ticks, dollarLabel, marker);
+    rangeBars("age-ranges", groups, ticks, dollarLabel, overlays.filter(({ y }) => y > 0));
     const points = A.map((r) => ({
       x: r.age, y: r.nw, color: `var(${AGE_INCOME_COLORS[ageIncomeBand(r.inc)]})`, url: r.url,
       tip: [[fmtM(r.nw), `net worth at age ${r.age}`],
@@ -3411,7 +3490,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       (age) => Math.exp(fit.coefficients[0] + fit.coefficients[1] * age + fit.coefficients[2] * Math.log(typicalIncome)));
     pointPlot("age-chart", points, {
       x: { title: "Age at report", low: 18, high: 90, step: 10, format: fmtN },
-      y: wealthAxis(), own, bands: groups, fits: [ageCurve],
+      y: wealthAxis(), overlays, bands: groups, fits: [ageCurve],
     });
   }
 
@@ -3421,26 +3500,27 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     const sample = householdSample(rows.length, "working with age and income reported");
     chartSample("age-pay", rows.length, undefined, sample);
     const groups = bandSummary(rows, AGE_BANDS, (r) => r.age, (r) => r.inc);
-    const ownBand = comparisonBand(comparison.age, AGE_BANDS);
-    const marker = ownBand && comparison.inc != null ? { label: ownBand, value: comparison.inc } : null;
-    const own = marker && comparisonAxes(comparison.age, comparison.inc)
-      ? { x: comparison.age, y: comparison.inc, text: `You · ${spendLabel(comparison.inc)} at age ${comparison.age}` } : null;
+    const marks = profileBands("age", AGE_BANDS);
+    const overlays = profileMarks(({ age, inc }) => age != null && inc != null ? {
+      x: age, y: inc, label: comparisonBand(age, AGE_BANDS), value: inc,
+      text: `${spendLabel(inc)} at age ${age}.`,
+    } : null);
     const ticks = fixedRangeTicks("age-pay", () => ALL.filter(reportsWorkingIncomeByAge),
       AGE_BANDS, (r) => r.age, (r) => r.inc, 100);
-    rangeBars("age-pay-ranges", groups, ticks, spendLabel, marker);
+    rangeBars("age-pay-ranges", groups, ticks, spendLabel, overlays);
     const points = rows.map((r) => ({ x: r.age, y: r.inc, url: r.incomeSource ?? r.url,
       tip: [[spendLabel(r.inc), `annual income at age ${r.age}`]] }));
     pointPlot("age-pay-chart", points, {
       x: { title: "Age when posting", low: 20, high: 70, step: 10, format: (value) => value },
       y: { title: "Annual household income", log: true, low: 50, high: 2500, format: spendLabel },
-      bands: groups, own,
+      bands: groups, overlays,
     });
     const table = document.querySelector("#age-pay-table tbody");
     table.replaceChildren();
     for (const { label, count, median, lower, upper } of groups) {
       const row = h("tr", null, null, table);
       const show = count >= MIN_ASSET_GROUP;
-      tableBandHeader(row, label, ownBand);
+      tableBandHeader(row, label, marks);
       h("td", "num", fmtN(count), row);
       h("td", "num strong", show ? spendLabel(median) : "–", row);
       h("td", "num", show ? `${spendLabel(lower)}–${spendLabel(upper)}` : "–", row);
@@ -3490,7 +3570,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     return ticks;
   }
 
-  function rangeBars(id, groups, ticks, formatValue, marker) {
+  function rangeBars(id, groups, ticks, formatValue, marks = []) {
     const root = document.getElementById(id);
     root.replaceChildren();
     if (root.closest("[hidden]")) return;
@@ -3498,7 +3578,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     h("span", null, null, axis);
     const scale = h("div", "asset-scale", null, axis);
     ticks.forEach((tick) => h("span", null, formatValue(tick), scale));
-    const plotted = groups.filter((r) => r.count || r.label === marker?.label);
+    const plotted = groups.filter((r) => r.count || hasProfileBand(marks, r.label));
     if (!plotted.length) {
       h("p", "empty", "No paired observations match these filters.", root);
       return;
@@ -3515,16 +3595,16 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
         middle.style.width = 100 * (r.upper - r.lower) / span + "%";
         h("span", "asset-median", null, track).style.left = position(r.median);
       }
-      if (r.label === marker?.label) {
-        if (marker.value == null) {
-          youBadge(heading).setAttribute("data-comparison-marker", "");
-        } else {
-          const point = h("span", "compare-range-point", null, track);
-          const bounded = Math.max(ticks[0], Math.min(marker.value, ticks.at(-1)));
-          point.style.left = position(bounded);
-          point.title = `You · ${formatValue(marker.value)}${bounded !== marker.value ? " · outside the chart scale" : ""}`;
-          point.setAttribute("data-comparison-marker", "");
-        }
+      const inBand = marksInBand(marks, r.label);
+      profileBadges(heading, inBand);
+      for (const { value, profile } of inBand.toReversed()) {
+        if (value == null) continue;
+        const point = markProfile(h("span", "compare-range-point", null, track), profile);
+        const bounded = Math.max(ticks[0], Math.min(value, ticks.at(-1)));
+        point.style.left = position(bounded);
+        point.title = `${profile.name} · ${formatValue(value)}${bounded !== value ? " · outside the chart scale" : ""}`;
+        point.setAttribute("role", "img");
+        point.setAttribute("aria-label", point.title + (profile.selected ? " (selected profile)" : ""));
       }
       const label = r.count >= MIN_ASSET_GROUP ? `${formatValue(r.median)} · ` : "";
       h("span", "hb-val", label + `n=${fmtN(r.count)}`, row);
@@ -3551,22 +3631,25 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     const sample = householdSample(budgets.length, "with both asset balances and actual spending reported");
     statSample("asset-spending", sample);
     const allBalances = budgets.flatMap((r) => [r.total, r.investable]);
-    for (const amount of [comparison.nw, comparison.investable]) if (amount > 0) allBalances.push(amount);
+    for (const { values } of plottedProfiles) {
+      for (const amount of [values.nw, values.investable]) if (amount > 0) allBalances.push(amount);
+    }
     const ax = wealthAxis();
     const low = Math.min(ax.low, ...allBalances), high = Math.max(ax.high, ...allBalances);
     const scores = {};
-    for (const [field, axis, ownAssets] of [
-      ["total", "Total net worth", comparison.nw], ["investable", "Investable assets", comparison.investable],
+    for (const [field, axis, input] of [
+      ["total", "Total net worth", "nw"], ["investable", "Investable assets", "investable"],
     ]) {
       const model = logFit(budgets, (r) => r[field], (r) => r.spend, 25);
       const points = budgets.map((r) => ({
         x: r[field], y: r.spend, url: r.url,
         tip: [[fmtK(r.spend), "actual annual spending"], [fmtM(r.total), "total net worth"], [fmtM(r.investable), "investable assets"]],
       }));
-      const own = comparisonAxes(ownAssets, comparison.sp)
-        ? { x: ownAssets, y: comparison.sp, text: `You · ${spendLabel(comparison.sp)} spent at ${dollarLabel(ownAssets)} ${axis.toLowerCase()}` } : null;
+      const overlays = profileMarks((r) => comparisonAxes(r[input], r.sp) ? {
+        x: r[input], y: r.sp, text: `${spendLabel(r.sp)} spent at ${dollarLabel(r[input])} ${axis.toLowerCase()}.`,
+      } : null);
       pointPlot(`asset-spending-${field}`, points, {
-        x: { ...ax, title: axis, low, high }, y: spendingAxis, own,
+        x: { ...ax, title: axis, low, high }, y: spendingAxis, overlays,
         reference: spendingRateGuides,
         fits: [model && regressionCurve("Log–log regression fit", budgets, (r) => r[field], model.predict)],
       });
@@ -3585,23 +3668,25 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     const count = requiredRates.length;
     statSample("break-even", householdSample(count, "with investable assets and actual spending reported"));
 
-    const { sp, investable } = comparison;
-    const hasSpend = sp != null;
-    const annualSpend = (sp ?? 100) * 1e3;
-    const ownRate = hasSpend && investable > 0 ? spendShare({ spend: sp, investable }, "investable") : null;
-    const ownScenario = ownRate == null ? null : rates.find((rate) => rate >= ownRate);
-    document.getElementById("break-even-target-label").textContent = hasSpend
-      ? `Assets for your ${breakEvenMoney.format(annualSpend)} spending` : "Assets per $100K spent";
-    comparisonNote("break-even-comparison", !hasSpend ? "" : ownRate == null
-      ? "Add your investable assets to see the return your portfolio would need."
-      : `At ${breakEvenMoney.format(investable * 1e6)} in investable assets, your ${breakEvenMoney.format(annualSpend)} annual spending breaks even at a ${pct(ownRate, 2)} real return.` +
-        (ownScenario == null ? " That is above the rates shown." : " The You marker shows the lowest rate in the table that covers your spending."));
+    const annualSpend = (comparison.sp ?? 100) * 1e3;
+    document.getElementById("break-even-target-label").textContent = comparison.sp != null
+      ? `Assets for ${breakEvenMoney.format(annualSpend)} spending (${selectedProfile.name})` : "Assets per $100K spent";
+    const marks = profileMarks(({ sp, investable }) => {
+      if (sp == null) return null;
+      if (!(investable > 0)) return { text: "Add investable assets to calculate the break-even return." };
+      const needed = spendShare({ spend: sp, investable }, "investable");
+      const bracket = rates.find((rate) => rate >= needed);
+      const text = `${breakEvenMoney.format(sp * 1000)} annual spending on ${breakEvenMoney.format(investable * 1e6)} investable assets breaks even at a ${pct(needed, 2)} real return.` +
+        (bracket == null ? " That is above the rates shown." : "");
+      return { label: pct(bracket, 0), text };
+    });
+    comparisonNote("break-even-comparison", marks);
 
     const table = document.querySelector("#break-even-table tbody");
     table.replaceChildren();
     for (const rate of rates) {
       const tr = h("tr", null, null, table);
-      tableBandHeader(tr, pct(rate, 0), ownScenario === rate ? pct(rate, 0) : null);
+      tableBandHeader(tr, pct(rate, 0), marks);
       h("td", "num", breakEvenMoney.format(annualSpend / (rate / 100)), tr);
       const covered = requiredRates.filter((required) => required <= rate).length;
       const cell = h("td", "num strong", `${fmtN(covered)} of ${fmtN(count)}`, tr);
@@ -3681,33 +3766,33 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
         householdSample(near.length, "with both balances and total net worth from $8M to under $12M"));
     }
 
-    const ownLabel = comparisonBand(comparison.nw, NW_BANDS);
-    const marker = comparison.nw > 0 && comparison.investable != null
-      ? { label: ownLabel, value: 100 * comparison.investable / comparison.nw }
-      : null;
-    rangeBars("asset-ranges", allGroups, [0, 50, 100], (value) => pct(value, 0), marker);
-    const ownBand = marker ? allGroups.find((r) => r.label === marker.label) : null;
-    const text = marker
-      ? `Your ${comparisonMoney.format(comparison.investable * 1000000)} investable assets are ${pct(marker.value)} of your net worth.` +
-        (ownBand.count < MIN_ASSET_GROUP ? " Fewer than five selected households reported both balances in your net-worth band." : "")
-      : "";
-    comparisonNote("asset-comparison", text);
+    const marks = profileBands("nw", NW_BANDS);
+    const overlays = profileMarks(({ nw, investable }) => {
+      if (!(nw > 0) || investable == null) return null;
+      const label = comparisonBand(nw, NW_BANDS), value = 100 * investable / nw;
+      const text = `${dollarLabel(investable)} investable assets are ${pct(value)} of net worth.` +
+        (allGroups.find((r) => r.label === label).count < MIN_ASSET_GROUP
+          ? " Fewer than five selected households reported both balances in this band." : "");
+      return { x: nw, y: value, label, value, text };
+    });
+    rangeBars("asset-ranges", allGroups, [0, 50, 100], (value) => pct(value, 0), overlays);
+    comparisonNote("asset-comparison", overlays);
     const points = rows.map((r) => ({
       x: r.total, y: investableShare(r), url: r.url,
       tip: [[fmtM(r.total), "total net worth"], [fmtM(r.investable), "investable assets"], [pct(investableShare(r)), "investable share"]],
     }));
     pointPlot("asset-chart", points, {
       x: wealthAxis("Total net worth"), y: { title: "Investable share", low: 0, high: 100, format: shareLabel },
-      own: marker && { x: comparison.nw, y: marker.value, text },
+      overlays,
     });
 
     const table = document.querySelector("#asset-table tbody");
-    const tableRows = allGroups.filter((r) => r.count || r.label === ownLabel);
+    const tableRows = allGroups.filter((r) => r.count || hasProfileBand(marks, r.label));
     table.replaceChildren();
     tableRows.forEach((r) => {
       const enough = r.count >= MIN_ASSET_GROUP;
       const tr = h("tr", null, null, table);
-      tableBandHeader(tr, r.label, ownLabel);
+      tableBandHeader(tr, r.label, marks);
       h("td", "num", fmtN(r.count), tr);
       h("td", "num strong", enough ? fmtM(med(r.group.map((a) => a.investable))) : "–", tr);
       h("td", "num", enough ? `${pct(r.median, 0)} (${pct(r.lower, 0)}–${pct(r.upper, 0)})` : "–", tr);
@@ -3769,27 +3854,27 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
   }
 
   function propertyValueViews(chart, rows, bands, scales, {
-    valueTitle, shareTitle, ownValue, model, extraTip, tableId = `${chart}-table`,
+    valueTitle, shareTitle, valueField, model, extraTip, tableId = `${chart}-table`,
   }) {
     const { relative, format, valueOf } = scales;
     const viewSet = document.querySelector(`[data-chart="${chart}"]`);
     viewSet.querySelector("[data-property-band-title]").textContent = relative ? "Share of net worth by band" : "Value by net-worth band";
     chartSample(chart, rows.length, `${fmtN(rows.length)} with values`,
       householdSample(rows.length, `with ${valueTitle.toLowerCase()} and total net worth reported`));
-    const ownLabel = comparisonBand(comparison.nw, NW_BANDS);
-    const marker = comparison.nw > 0 ? {
-      label: ownLabel, value: ownValue == null ? null : valueOf({ value: ownValue, total: comparison.nw }),
-    } : null;
-    rangeBars(`${chart}-ranges`, bands, scales.ticks, format, marker);
-    const ownBand = bands.find((r) => r.label === ownLabel);
-    let text = "";
-    if (marker) {
-      text = ownValue == null
-        ? `Your net worth is ${comparisonMoney.format(comparison.nw * 1000000)}.`
-        : `Your ${comparisonMoney.format(ownValue * 1000000)} ${valueTitle.toLowerCase()} is ${pct(propertyValueShare({ value: ownValue, total: comparison.nw }))} of your net worth.`;
-      if (ownBand.count < MIN_ASSET_GROUP) text += " Fewer than five selected households reported a value in your net-worth band.";
-    }
-    comparisonNote(`${chart}-comparison`, text);
+    const overlays = profileMarks((r) => {
+      if (!(r.nw > 0)) return null;
+      const label = comparisonBand(r.nw, NW_BANDS);
+      const homeValue = r[valueField];
+      const value = homeValue == null ? null : valueOf({ value: homeValue, total: r.nw });
+      let text = value == null ? `${comparisonMoney.format(r.nw * 1e6)} net worth.`
+        : `${comparisonMoney.format(homeValue * 1e6)} ${valueTitle.toLowerCase()} is ${pct(propertyValueShare({ value: homeValue, total: r.nw }))} of net worth.`;
+      if (bands.find((band) => band.label === label).count < MIN_ASSET_GROUP) {
+        text += " Fewer than five selected households reported a value in this band.";
+      }
+      return { x: r.nw, y: value, label, value, text, guide: value == null };
+    });
+    rangeBars(`${chart}-ranges`, bands, scales.ticks, format, overlays);
+    comparisonNote(`${chart}-comparison`, overlays);
     const points = rows.map((r) => ({
       x: r.total, y: valueOf(r), url: r.url,
       tip: [[dollarLabel(r.value), valueTitle.toLowerCase()], [dollarLabel(r.total), "total net worth"],
@@ -3797,8 +3882,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     }));
     pointPlot(`${chart}-chart`, points, {
       x: scales.wealth, y: { title: relative ? shareTitle : valueTitle, low: 0, high: scales.maxValue, format }, bands,
-      own: marker?.value != null ? { x: comparison.nw, y: marker.value, text } : null,
-      xGuide: marker && marker.value == null ? { value: comparison.nw, text } : null,
+      overlays,
       fits: [model && regressionCurve(relative ? "Fitted value as a share of net worth" : "Log–log regression fit",
         rows, (r) => r.total, (nw) => valueOf({ value: model.predict(nw), total: nw }))],
     });
@@ -3807,12 +3891,12 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     table.querySelector("[data-property-median]").textContent = relative ? "Median share" : "Median value";
     table.querySelector("[data-property-share]").hidden = relative;
     const body = table.querySelector("tbody");
-    const tableRows = bands.filter((r) => r.count || r.label === ownLabel);
+    const tableRows = bands.filter((r) => r.count || hasProfileBand(overlays, r.label));
     body.replaceChildren();
     for (const r of tableRows) {
       const show = r.count >= MIN_ASSET_GROUP;
       const tr = h("tr", null, null, body);
-      tableBandHeader(tr, r.label, ownLabel);
+      tableBandHeader(tr, r.label, overlays);
       h("td", "num", fmtN(r.count), tr);
       h("td", "num strong", show ? format(r.median) : "–", tr);
       h("td", "num", show ? `${format(r.lower)}–${format(r.upper)}` : "–", tr);
@@ -3844,10 +3928,10 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     if (root.hidden) return;
 
     const low = nw / 1.5, high = nw * 1.5;
-    document.getElementById("wealth-lookup-title").textContent = byWealth ? "At my net worth" : "At my income";
+    document.getElementById("wealth-lookup-title").textContent = byWealth ? "At selected net worth" : "At selected income";
     document.getElementById("wealth-lookup-note").textContent = byWealth
-      ? `At ${dollarLabel(nw)} net worth. Nearby peers reported ${dollarLabel(low)} to ${dollarLabel(high)}. Their figures are adjusted to your net worth.`
-      : `At ${comparisonMoney.format(inc * 1000)} annual income. The estimate uses households that reported income, spending, and net worth.`;
+      ? `${selectedProfile.name} · ${dollarLabel(nw)} net worth. Nearby peers reported ${dollarLabel(low)} to ${dollarLabel(high)}. Their figures are adjusted to the selected net worth.`
+      : `${selectedProfile.name} · ${spendLabel(inc)} annual income. The estimate uses households that reported income, spending, and net worth.`;
     const incomeEstimate = fitWithinRange(S.incomeOnlyFit, inc);
     const jointEstimate = jointSpendingEstimate(S.incFit, nw, inc);
     const measures = [
@@ -3896,7 +3980,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       const peerFacts = lookupFacts(card, [
         ["Middle half of peers", middle],
         ["Nearby peers", fmtN(local.length)],
-        ["Peers below you", rank],
+        ["Peers below this profile", rank],
       ]);
       peerFacts.lastElementChild.append(scope);
     }
@@ -3969,14 +4053,14 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
 
     const table = document.querySelector("#estate-table tbody");
     table.replaceChildren();
-    const ownBand = comparisonBand(comparison.nw, NW_BANDS);
+    const marks = profileBands("nw", NW_BANDS);
     for (const [low, high, label] of NW_BANDS) {
       const group = cohort.filter((r) => r.nw >= low && r.nw < high);
-      if (!group.length && label !== ownBand) continue;
+      if (!group.length && !hasProfileBand(marks, label)) continue;
       const evidence = group.filter((r) => r.disclosure).map((r) => r.disclosure);
       const propertyEquity = evidence.filter((r) => r.value != null && r.mortgage != null);
       const tr = h("tr", null, null, table);
-      tableBandHeader(tr, label, ownBand);
+      tableBandHeader(tr, label, marks);
       h("td", "num", fmtN(group.length), tr);
       h("td", "num", fmtN(evidence.length), tr);
       h("td", "num", fmtN(evidence.filter((r) => r.properties >= 2).length), tr);
@@ -4003,15 +4087,15 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     const reportedWealth = allValues.map((r) => r.total);
     wealth.low = Math.min(wealth.low, ...reportedWealth);
     wealth.high = Math.max(wealth.high, ...reportedWealth);
-    const ownHome = comparison.nw > 0 ? comparison.home : null;
-    const ownValue = ownHome == null ? null : valueOf({ value: ownHome, total: comparison.nw });
+    const homeValues = plottedProfiles.flatMap(({ values: r }) =>
+      r.nw > 0 && r.home != null ? [valueOf({ value: r.home, total: r.nw })] : []);
     const allProperties = (key) => ALL.flatMap((r) => r[key]?.value != null ? [{ ...r, ...r[key] }] : []);
     const steps = ["primaryHome", "realEstate"].map((key) => fixedRangeTicks(key + ":" + propertyUnit,
       () => allProperties(key), NW_BANDS, (r) => r.total, valueOf, relative ? 5 : 1));
     const high = Math.max(...steps.map((ticks) => ticks.at(-1)));
     const scales = {
       wealth, relative, valueOf, format,
-      maxValue: Math.max(relative ? 100 : 2, ownValue ?? 0, ...allValues.map(valueOf)),
+      maxValue: Math.max(relative ? 100 : 2, ...homeValues, ...allValues.map(valueOf)),
       ticks: [0, high / 2, high],
     };
 
@@ -4035,7 +4119,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       statQuote("home-fit", `The log–log fit uses ${fmtN(homes.length)} homeowners across locations and years. It describes differences between households.`, homeSample);
     }
     propertyValueViews("home", homes, homeBands, scales, {
-      valueTitle: "Primary-home market value", shareTitle: "Primary-home value ÷ net worth", ownValue: ownHome, model: homeFit,
+      valueTitle: "Primary-home market value", shareTitle: "Primary-home value ÷ net worth", valueField: "home", model: homeFit,
     });
     const estateFit = logFit(properties, (r) => r.total, (r) => r.value, 20);
     const estateSample = householdSample(properties.length, "with total residential property value and net worth reported");
@@ -4094,12 +4178,12 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       h("span", null, label, item);
     }
 
-    const ownBand = comparison.nw > 0 ? comparisonBand(comparison.nw, NW_BANDS) : null;
+    const marks = profileMarks(({ nw }) => nw > 0 ? { label: comparisonBand(nw, NW_BANDS) } : null);
     for (const [label, counts] of bands) {
       const n = Object.values(counts).reduce((sum, count) => sum + count, 0);
-      if (!n && label !== ownBand) continue;
+      if (!n && !hasProfileBand(marks, label)) continue;
       const tr = h("tr", null, null, table);
-      tableBandHeader(tr, label, ownBand);
+      tableBandHeader(tr, label, marks);
       for (const [status] of statuses) h("td", "num", fmtN(counts[status]), tr);
       const ownOrRent = counts.own + counts.rent;
       h("td", "num", ownOrRent >= 5 ? pct(100 * counts.rent / ownOrRent, 0) : "–", tr);
@@ -4108,7 +4192,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       const row = h("div", "stack-row", null, chart);
       const heading = h("div", "stack-label", null, row);
       const title = h("strong", null, label, heading);
-      if (label === ownBand) youBadge(title);
+      profileBadges(title, marksInBand(marks, label));
       h("span", null, `n=${fmtN(n)}`, heading);
       const bar = h("div", "stack", null, row);
       for (const [status, name, color] of statuses) {
@@ -4155,18 +4239,20 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       atLeast600: group.filter((r) => r.sp >= 600).length, medianRate: med(group.map(wr)),
     }));
 
-    const { nw, sp } = comparison;
-    const ownBand = comparisonBand(nw, ULTRA_BANDS);
-    const marker = ownBand ? { label: ownBand, value: sp } : null;
-    const ownText = !marker ? "" : sp == null ? `Your net worth is ${dollarLabel(nw)}.` :
-      `Your ${spendLabel(sp)} annual spending is ${pct(wr(comparison))} of your ${dollarLabel(nw)} net worth.`;
-    comparisonNote("ultra-spending-comparison", ownText);
+    const overlays = profileMarks((r) => {
+      const label = comparisonBand(r.nw, ULTRA_BANDS);
+      if (!label) return null;
+      const text = r.sp == null ? `${dollarLabel(r.nw)} net worth.`
+        : `${spendLabel(r.sp)} annual spending is ${pct(wr(r))} of ${dollarLabel(r.nw)} net worth.`;
+      return { x: r.nw, y: r.sp, label, value: r.sp, text, guide: !(r.sp > 0) };
+    });
+    comparisonNote("ultra-spending-comparison", overlays);
     const ticks = fixedRangeTicks("ultra:" + screen, () => ALL.filter((r) => hasWealthAndSpending(r) &&
       (!screen || (!r.liq && !r.plan))), ULTRA_BANDS, (r) => r.nw, (r) => r.sp, 100);
     const otherTicks = fixedRangeTicks("ultra:" + !screen, () => ALL.filter((r) => hasWealthAndSpending(r) &&
       (screen || (!r.liq && !r.plan))), ULTRA_BANDS, (r) => r.nw, (r) => r.sp, 100);
     const high = Math.max(ticks.at(-1), otherTicks.at(-1));
-    rangeBars("ultra-spending-ranges", groups, [0, high / 2, high], spendLabel, marker);
+    rangeBars("ultra-spending-ranges", groups, [0, high / 2, high], spendLabel, overlays);
 
     const points = paired.map((r) => {
       const unavailable = unavailableUltraSources.has(r.url);
@@ -4175,10 +4261,8 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
           [null, [r.date, r.verified ? "Verified by Mods" : null, unavailable ? "Source available in the archive" : null].filter(Boolean).join(" · ")],
           [null, r.sum || ""]] };
     });
-    const own = marker && comparisonAxes(nw, sp) ? { x: nw, y: sp, text: ownText } : null;
     pointPlot("ultra-spending-points", points, {
-      x: { ...wealthAxis(), low: ULTRA_BANDS[0][0] }, y: spendingAxis, bands: groups, own,
-      xGuide: marker && !own ? { value: nw, text: ownText } : null,
+      x: { ...wealthAxis(), low: ULTRA_BANDS[0][0] }, y: spendingAxis, bands: groups, overlays,
       reference: ({ layer, X, Y, xs }) => {
         const y = Y(600), right = X(xs.high);
         el("line", { x1: X(xs.low), x2: right, y1: y, y2: y, stroke: css("--muted"), "stroke-dasharray": "5 4" }, layer);
@@ -4194,7 +4278,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       const { label, count, median, lower, upper, atLeast600, medianRate } = group;
       const row = h("tr", null, null, table);
       const show = count >= MIN_ASSET_GROUP;
-      tableBandHeader(row, label, ownBand);
+      tableBandHeader(row, label, overlays);
       h("td", "num", `${fmtN(count)} of ${fmtN(total)}`, row);
       h("td", "num strong", show ? fmtK(median) : "–", row);
       h("td", "num", show ? `${fmtK(lower)}–${fmtK(upper)}` : "–", row);
@@ -4220,8 +4304,8 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     filterToggle.textContent = active() ? "Filters on" : "Filters";
     document.body.classList.toggle("filtered", active());
     ledger(S);
-    hbars("nw-hist", S.nwHist, comparisonBand(comparison.nw, NW_BANDS));
-    hbars("spend-hist", S.spHist, comparisonBand(comparison.sp, SP_BANDS));
+    hbars("nw-hist", S.nwHist, profileBands("nw", NW_BANDS));
+    hbars("spend-hist", S.spHist, profileBands("sp", SP_BANDS));
     const [p10, p25, p50, p75, p90] = S.spPercentiles;
     statQuote("spending-percentiles", S.nSp >= MIN_ASSET_GROUP
       ? `Median annual spending was ${spendLabel(p50)}. The middle half reported ${spendLabel(p25)}–${spendLabel(p75)}, and the middle 80% reported ${spendLabel(p10)}–${spendLabel(p90)}.`
@@ -4249,6 +4333,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
   const profileSelect = document.getElementById("compare-profile");
   const profileName = document.getElementById("compare-profile-name");
   const profileDelete = document.getElementById("compare-profile-delete");
+  const profileShowAll = document.getElementById("compare-all");
   const storageStatus = document.getElementById("compare-storage-status");
   const moneyUnits = { nw: 1e6, sp: 1e3, inc: 1e3, home: 1e6, investable: 1e6 };
   const comparisonKey = "ff-comparison";
@@ -4321,15 +4406,15 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       const figures = validFigures(item.figures);
       if (Object.keys(figures).length) profiles.push({ id: item.id, name: item.name.slice(0, 60), figures });
     }
-    return { active: stored.active, profiles };
+    return { active: stored.active, profiles, showAll: stored.showAll === true };
   }
 
   let savedProfiles = readProfiles();
   if (!savedProfiles) {
     const legacy = validFigures(savedComparisonFigures());
     savedProfiles = Object.keys(legacy).length
-      ? { active: "original", profiles: [{ id: "original", name: "My figures", figures: legacy }] }
-      : { active: "", profiles: [] };
+      ? { active: "original", profiles: [{ id: "original", name: "My figures", figures: legacy }], showAll: false }
+      : { active: "", profiles: [], showAll: false };
   }
 
   function saveProfiles() {
@@ -4343,19 +4428,18 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
   }
 
   function applyProfile() {
-    const activeProfile = savedProfiles.profiles.find(({ id }) => id === savedProfiles.active);
-    const figures = activeProfile?.figures ?? {};
+    syncPlottedProfiles();
+    const figures = selectedProfile?.figures ?? {};
     profileSelect.replaceChildren(new Option("New profile", ""));
     for (const { id, name } of savedProfiles.profiles) profileSelect.add(new Option(name, id));
-    profileSelect.value = activeProfile?.id ?? "";
-    profileDelete.hidden = !activeProfile;
-    profileName.value = activeProfile?.name ?? "";
+    profileSelect.value = selectedProfile?.id ?? "";
+    profileDelete.hidden = !selectedProfile;
+    profileName.value = selectedProfile?.name ?? "";
     for (const input of compareInputs) {
       const value = figures[input.dataset.compare];
       input.value = value == null ? "" : comparisonInputFormat.format(value);
     }
     clearComparisonError();
-    setComparisonFigures(figures);
     scenarioUseProfile.hidden = !scenarioInputs.some(({ dataset }) => figures[dataset.scenario] != null);
     return figures;
   }
@@ -4374,8 +4458,20 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     if (stored) savedProfiles.profiles = stored.profiles;
   }
 
-  function setComparisonFigures(figures) {
-    comparison = Object.fromEntries(Object.entries(figures).map(([field, value]) => [field, value / (moneyUnits[field] ?? 1)]));
+  function syncPlottedProfiles() {
+    const profiles = savedProfiles.profiles.map((profile) => ({
+      ...profile,
+      selected: profile.id === savedProfiles.active,
+      values: Object.fromEntries(Object.entries(profile.figures).map(([field, value]) => [field, value / (moneyUnits[field] ?? 1)])),
+    }));
+    selectedProfile = profiles.find((profile) => profile.selected) ?? null;
+    comparison = selectedProfile?.values ?? {};
+    plottedProfiles = savedProfiles.showAll
+      ? [...(selectedProfile ? [selectedProfile] : []), ...profiles.filter((profile) => !profile.selected)]
+      : selectedProfile ? [selectedProfile] : [];
+    profileShowAll.checked = savedProfiles.showAll;
+    document.getElementById("compare-all-control").hidden = profiles.length < 2 && !savedProfiles.showAll;
+    document.getElementById("compare-legend").hidden = plottedProfiles.length < 2;
   }
 
   function clearComparisonError() {
@@ -4398,31 +4494,34 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
   }
 
   function syncComparisonLinks() {
-    const { nw, sp, inc, age, home, investable } = comparison;
+    const { nw, sp, age, home, investable } = comparison;
     compareLinks.replaceChildren();
     const links = [
-      ["#h-dist", "Net worth and spending bands", nw != null || sp != null],
-      ["#h-scatter", "Spending vs net worth", comparisonAxes(nw, sp)],
-      ["#h-income", "Income and spending", inc != null || sp > 0],
-      ["#h-age", "Net worth by age", comparisonAxes(age, nw)],
-      ["#income-by-age", "Income by age", comparisonAxes(age, inc)],
-      ["#h-investable", "Investable assets", nw > 0 && investable != null],
-      ["#portfolio-break-even", "Escape velocity", sp != null],
-      ["#h-primary-home", "Primary-home value", nw > 0],
-      ["#h-real-estate", "Total residential real estate", nw > 0],
-      ["#h-ultra-spending", "Spending at higher net worth", nw >= ULTRA_BANDS[0][0]],
-      ["#highest-spending", "Highest-spending households", sp >= HIGH_SPEND_THRESHOLDS[0]],
+      ["#h-dist", "Net worth and spending bands", (r) => r.nw != null || r.sp != null],
+      ["#h-scatter", "Spending vs net worth", (r) => comparisonAxes(r.nw, r.sp)],
+      ["#h-income", "Income and spending", (r) => r.inc != null || r.sp > 0],
+      ["#h-age", "Net worth by age", (r) => comparisonAxes(r.age, r.nw)],
+      ["#income-by-age", "Income by age", (r) => comparisonAxes(r.age, r.inc)],
+      ["#h-investable", "Investable assets", (r) => r.nw > 0 && r.investable != null],
+      ["#portfolio-break-even", "Escape velocity", (r) => r.sp != null],
+      ["#h-primary-home", "Primary-home value", (r) => r.nw > 0],
+      ["#h-real-estate", "Total residential real estate", (r) => r.nw > 0],
+      ["#h-ultra-spending", "Spending at higher net worth", (r) => r.nw >= ULTRA_BANDS[0][0]],
+      ["#highest-spending", "Highest-spending households", (r) => r.sp >= HIGH_SPEND_THRESHOLDS[0]],
     ];
     for (const [target, label, available] of links) {
-      if (available) h("a", null, label, compareLinks).href = target;
+      if (plottedProfiles.some(({ values }) => available(values))) h("a", null, label, compareLinks).href = target;
     }
     compareLinks.hidden = !compareLinks.childElementCount;
-    compareStatus.hidden = !Object.keys(comparison).length;
+    compareStatus.hidden = !plottedProfiles.length;
     const needsNetWorth = !(nw > 0) && [age, home, investable].some((value) => value != null);
     const needsPositiveSpending = nw != null && sp != null && !comparisonAxes(nw, sp);
     const guidance = needsNetWorth ? "Enter positive net worth to plot age, home value or investable assets."
       : needsPositiveSpending ? "The spending scatterplot uses positive net worth and annual spending." : "";
-    compareStatus.textContent = (compareLinks.hidden ? "" : "Your figures are marked on these exhibits. ") + guidance;
+    const selection = selectedProfile ? `Selected profile: ${selectedProfile.name}.` : "";
+    const showing = savedProfiles.showAll && plottedProfiles.length
+      ? `Showing ${fmtN(plottedProfiles.length)} saved ${plottedProfiles.length === 1 ? "profile" : "profiles"}.` : "";
+    compareStatus.textContent = [selection, showing, guidance].filter(Boolean).join(" ");
     compareClear.hidden = compareStatus.hidden && compareInputs.every((input) => !input.value.trim());
   }
 
@@ -4457,11 +4556,12 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
   });
   compareForm.addEventListener("input", () => {
     clearComparisonError();
-    compareClear.hidden = !Object.keys(comparison).length && compareInputs.every((input) => !input.value.trim());
+    compareClear.hidden = !plottedProfiles.length && compareInputs.every((input) => !input.value.trim());
   });
   compareClear.addEventListener("click", () => {
     updateProfileList();
     savedProfiles.active = "";
+    savedProfiles.showAll = false;
     changeProfile();
     compareInputs[0].focus();
   });
@@ -4469,6 +4569,14 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     updateProfileList();
     savedProfiles.active = profileSelect.value;
     changeProfile();
+  });
+  profileShowAll.addEventListener("change", () => {
+    updateProfileList();
+    savedProfiles.showAll = profileShowAll.checked;
+    syncPlottedProfiles();
+    saveProfiles();
+    render();
+    syncComparisonLinks();
   });
   profileDelete.addEventListener("click", () => {
     updateProfileList();
