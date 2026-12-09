@@ -14,7 +14,8 @@ The page covers:
 - how much of reported net worth is investable and how total and investable wealth predict spending on the same household budgets;
 - how reported primary-home market values and documented ownership and renting vary by total net worth;
 - what households disclose about additional homes, residential rentals, and total residential property value and mortgage debt;
-- how spending varies at $20M–$50M and $50M+, with first-person accounts and a U.S. comparison.
+- how spending varies at $20M–$50M and $50M+, with first-person accounts and a U.S. comparison;
+- what forum posters would do differently in investing, spending, work and retirement, with source-linked cases.
 
 Charts, tables and summary figures can be filtered by household, kids, work status, cost of living and archived r/fatFIRE moderator verification. The sticky filter bar identifies the filled dot for figures that follow filters and the hollow dot for fixed figures. Hover, focus or tap a dot for sample or source details. The verification filter uses explicit evidence on source posts and comments. Spending and other survey figures are self-reported.
 

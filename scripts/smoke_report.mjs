@@ -55,6 +55,16 @@ function testPage() {
   const ultraRows = () => [...ultraTable.tBodies[0].rows];
   const ultraBenchmark = select('#ultra-scf-table').closest('.exhibit');
   const fixedUltraBenchmark = ultraBenchmark.textContent;
+  const mistakes = select('#h-mistakes');
+  const fixedMistakes = mistakes.textContent;
+  const mistakeGroups = [...mistakes.querySelectorAll('.mistake-cases')];
+  const mistakeContents = [...mistakes.querySelectorAll('.exhibit-contents a')];
+  verify(mistakeGroups.length === 4 && mistakeContents.length === mistakeGroups.length &&
+    mistakeGroups.every((group, index) =>
+      mistakeContents[index].hash === '#' + group.closest('.exhibit').id &&
+      [...group.children].every((item) => item.querySelector('a[href^="https://www.reddit.com/"]'))) &&
+    mistakes.querySelector('[data-stat-kind="fixed"]') && select('#h-method a[href="#h-mistakes"]'),
+    'The mistakes exhibit has subsection links, firsthand sources, and a fixed-scope methods note');
   const highestSpending = select('#highest-spending');
   const highestRows = () => [...select('#highest-spending-counts tbody').rows];
   const highestCases = select('#highest-spending-cases');
@@ -176,7 +186,7 @@ function testPage() {
       scopeDetail(ledgerBadge('k-wr')).includes(`${number(matching.filter(paired).length)} household`) &&
       summaryFinding.textContent === originalFinding && homeCosts.textContent === fixedHomeCosts &&
       trajectories.textContent === fixedTrajectories && spendingTrajectories.textContent === fixedSpendingTrajectories &&
-      retiredSpending.textContent === fixedRetiredSpending &&
+      retiredSpending.textContent === fixedRetiredSpending && mistakes.textContent === fixedMistakes &&
       usBenchmark.textContent === fixedUsBenchmark,
       'Live sample details change with filters while fixed findings and sourced examples stay stable');
     verify(!/NaN|Infinity/.test(select('#c-fit').textContent), 'Invalid comparison estimate');
@@ -806,19 +816,20 @@ function testPage() {
     getComputedStyle(toolbar).position === 'sticky' && !toolbar.querySelector('.contents-link'),
     'The sticky filter bar contains the match count and filter controls');
   const exhibitHeadings = [...document.querySelectorAll('.report-exhibit > .exhibit-heading')];
-  verify(exhibitHeadings.length === 14, 'Every exhibit uses its own sticky heading');
+  verify(exhibitHeadings.length === 15, 'Every exhibit uses its own sticky heading');
   const numberedEntries = [...document.querySelectorAll('#report-contents a')].filter((link) => /^\d+$/.test(link.querySelector('.tn').textContent));
   verify(numberedEntries.length === exhibitHeadings.length && numberedEntries.every((link, index) =>
     link.hash === '#' + exhibitHeadings[index].parentElement.id &&
     Number(link.querySelector('.tn').textContent) === index + 1 &&
     exhibitHeadings[index].querySelector('.eyebrow').textContent === 'Exhibit ' + (index + 1)),
     'The contents and sticky exhibit numbers are consecutive and match the report order');
-  verify(numberedEntries.slice(-5).map((link) => link.hash).join('|') ===
-    '#h-primary-home|#housing-tenure|#h-real-estate|#h-investable|#h-ultra-spending', 'The high-net-worth exhibit follows housing and investable assets');
+  verify(numberedEntries.slice(-6).map((link) => link.hash).join('|') ===
+    '#h-primary-home|#housing-tenure|#h-real-estate|#h-investable|#h-ultra-spending|#h-mistakes',
+    'The mistakes exhibit follows the high-net-worth exhibit');
   const sectionLinks = [...document.querySelectorAll('section > .exhibit-heading > .contents-link')];
-  verify(sectionLinks.length === 16 && sectionLinks.every((link) => link.hash === '#report-contents'),
+  verify(sectionLinks.length === 17 && sectionLinks.every((link) => link.hash === '#report-contents'),
     'Contents is available in every exhibit, Summary and Method');
-  for (const id of ['#h-age', '#h-primary-home', '#housing-tenure', '#h-real-estate', '#h-investable', '#h-ultra-spending']) {
+  for (const id of ['#h-age', '#h-primary-home', '#housing-tenure', '#h-real-estate', '#h-investable', '#h-ultra-spending', '#h-mistakes']) {
     const section = select(id);
     const heading = section.querySelector('.exhibit-heading');
     window.scrollTo(0, section.getBoundingClientRect().top + window.scrollY + 48);
@@ -828,7 +839,7 @@ function testPage() {
       'The exhibit’s own number, title and Contents link sit under the sticky toolbar');
   }
   select('#h-method').scrollIntoView();
-  verify(select('#h-ultra-spending .exhibit-heading').getBoundingClientRect().bottom <
+  verify(mistakes.querySelector('.exhibit-heading').getBoundingClientRect().bottom <
     toolbar.getBoundingClientRect().bottom, 'The last sticky heading leaves with its exhibit');
 }
 
