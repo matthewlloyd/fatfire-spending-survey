@@ -4,6 +4,9 @@
   "archive_comments": 1034,
   "archive_posts": 90,
   "cpi_factors": {
+    "2022": 1.137070936,
+    "2023": 1.092115756,
+    "2024": 1.060826413,
     "2025": 1.033628313,
     "2026": 1.0
   },
@@ -185,7 +188,13 @@
       ],
       "balance": 1700000,
       "balance_basis": "net_worth",
-      "note": "New York family with two children and another on the way. Income adds both salaries and the primary earner’s reported annual bonus. Both were still working at the time of the update."
+      "note": "New York family with two children and another on the way. Income adds both salaries and the primary earner’s reported annual bonus. Both were still working at the time of the update.",
+      "household": {
+        "rel": "couple",
+        "kids": true,
+        "work": "working",
+        "col": "VHCOL"
+      }
     },
     {
       "source": "https://www.reddit.com/r/HENRYfinance/comments/1n6vu2a/",
@@ -206,7 +215,12 @@
       "balance": 2000000,
       "balance_basis": "net_worth",
       "balance_bound": "below",
-      "note": "Early-30s couple in tech weighing a lower-stress job. They described net worth as approaching $2M."
+      "note": "Early-30s couple in tech weighing a lower-stress job. They described net worth as approaching $2M.",
+      "household": {
+        "rel": "couple",
+        "kids": false,
+        "work": "working"
+      }
     },
     {
       "source": "https://www.reddit.com/r/HENRYfinance/comments/1yiguqe/comment/19tz26hwpecxx/",
@@ -215,7 +229,160 @@
       "annual_spending": 180000,
       "balance": 8000000,
       "balance_basis": "net_worth",
-      "note": "A 37-year-old with three young children reported an $8M net worth and said they were considering retirement around $12M."
+      "note": "A 37-year-old with three young children reported an $8M net worth and said they were considering retirement around $12M.",
+      "household": {
+        "kids": true
+      }
+    },
+    {
+      "source": "https://www.reddit.com/r/HENRYfinance/comments/1ygzmq3/",
+      "month": "2026-12",
+      "spending_basis": "annual_rate",
+      "income": 750000,
+      "annual_spending": 100000,
+      "balance": [
+        2500000,
+        3000000
+      ],
+      "balance_basis": "net_worth",
+      "note": "Child-free NYC couple considering a career break. The $750K is current cash compensation. Net worth includes $500K–$1M of illiquid carry and co-investments, with $2M in cash, brokerage and retirement accounts before that.",
+      "household": {
+        "rel": "couple",
+        "kids": false,
+        "work": "working",
+        "col": "VHCOL"
+      }
+    },
+    {
+      "source": "https://www.reddit.com/r/HENRYfinance/comments/1ygzmq3/comment/19twac4jz9a1x/",
+      "month": "2026-12",
+      "spending_basis": "annual_rate",
+      "income": 900000,
+      "annual_spending": 100000,
+      "balance": 5000000,
+      "balance_basis": "net_worth",
+      "note": "New Jersey couple with a one-year-old. They replied to the NYC couple in the same discussion.",
+      "household": {
+        "rel": "couple",
+        "kids": true,
+        "work": "working"
+      }
+    },
+    {
+      "source": "https://www.reddit.com/r/HENRYfinance/comments/1nny2yl/comment/nfpf2tj/",
+      "month": "2025-09",
+      "spending_basis": "monthly_rate",
+      "income": [
+        300000,
+        400000
+      ],
+      "annual_spending": 60000,
+      "balance": 1200000,
+      "balance_basis": "net_worth",
+      "spending_bound": "below",
+      "note": "Couple expecting their first child in a medium-cost area. They spend slightly under $5K a month, including a $2K mortgage payment, and report $800K in liquid assets.",
+      "household": {
+        "rel": "couple",
+        "kids": false,
+        "work": "working",
+        "col": "MCOL"
+      }
+    },
+    {
+      "source": "https://www.reddit.com/r/HENRYfinance/comments/1i9czcb/",
+      "month": "2025-01",
+      "spending_basis": "monthly_rate",
+      "income": 700000,
+      "annual_spending": 228000,
+      "balance": 300000,
+      "balance_basis": "net_worth",
+      "excluded_principal": 14400,
+      "note": "Family in a very-high-cost area. The reported $19K monthly outflow includes $5K in childcare and $1,200 in accelerated car-loan payoff. The comparison uses $213,600 a year after subtracting the extra principal.",
+      "household": {
+        "rel": "couple",
+        "kids": true,
+        "work": "working",
+        "col": "VHCOL"
+      }
+    },
+    {
+      "source": "https://www.reddit.com/r/HENRYfinance/comments/1m7nzkj/",
+      "month": "2025-07",
+      "spending_basis": "annual_rate",
+      "income": 200000,
+      "annual_spending": 160000,
+      "balance": 1900000,
+      "balance_basis": "net_worth",
+      "note": "The author was laid off and the working partner's gross salary was $200K. The balance includes $200K in home equity.",
+      "household": {
+        "rel": "couple",
+        "kids": false,
+        "work": "working",
+        "col": "HCOL"
+      }
+    },
+    {
+      "source": "https://www.reddit.com/r/HENRYfinance/comments/1wza7hw/",
+      "month": "2026-10",
+      "spending_basis": "recorded_year",
+      "income": 384000,
+      "annual_spending": 240397.14,
+      "balance": 1142861.68,
+      "balance_basis": "net_worth",
+      "spending_year": 2025,
+      "comparison_exclusion": "The comparison omits this ledger because routine maintenance and large home improvements share a line and miscellaneous includes accounting offsets.",
+      "note": "Indianapolis-area family of five. Financial figures are for 2025, including year-end net worth and vested RSUs in income. Named spending categories exclude income taxes, savings and miscellaneous entries. They include $95,655 of home maintenance and improvements and $22,425 of mortgage principal."
+    },
+    {
+      "source": "https://www.reddit.com/r/HENRYfinance/comments/r17g5v/comment/jvtqyr7/",
+      "month": "2023-08",
+      "spending_basis": "monthly_rate",
+      "income": 300000,
+      "annual_spending": 72000,
+      "balance": 700000,
+      "balance_basis": "net_worth",
+      "note": "Los Angeles renter reporting about $6K in monthly expenses. Historical record outside the 2025–26 comparison.",
+      "household": {
+        "work": "working"
+      }
+    },
+    {
+      "source": "https://www.reddit.com/r/HENRYfinance/comments/r17g5v/comment/i2qntqz/",
+      "month": "2022-03",
+      "spending_basis": "annual_rate",
+      "income": 900000,
+      "annual_spending": 150000,
+      "balance": 3800000,
+      "balance_basis": "net_worth",
+      "note": "Pacific Northwest tech couple. The expense rate includes mortgage and daycare. Historical record outside the 2025–26 comparison.",
+      "household": {
+        "rel": "couple",
+        "kids": true,
+        "work": "working"
+      }
+    },
+    {
+      "source": "https://www.reddit.com/r/HENRYfinance/comments/196yegb/comment/khwxxil/",
+      "month": "2024-01",
+      "spending_basis": "recorded_year",
+      "income": 963000,
+      "annual_spending": 300000,
+      "balance": 3600000,
+      "balance_basis": "net_worth",
+      "spending_bound": "above",
+      "spending_year": 2023,
+      "note": "Child-free couple's 2023 year-end recap. Income includes side-business and rental income. Historical record outside the 2025–26 comparison.",
+      "household": {
+        "rel": "couple",
+        "kids": false,
+        "work": "working",
+        "col": "VHCOL"
+      }
     }
-  ]
+  ],
+  "followup_archive": {
+    "comments": 2475,
+    "threads": 34,
+    "posts": 64
+  }
 }

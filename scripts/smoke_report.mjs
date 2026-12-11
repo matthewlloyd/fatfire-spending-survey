@@ -54,6 +54,18 @@ function testPage() {
     henryBands.length === 3 && henryBands.every((row) => row.querySelectorAll('td small').length === 2) &&
     henrySources.length > 0 && henrySources.every((row) => row.querySelector('a[href^="https://www.reddit.com/r/HENRYfinance/"]')),
     'HENRYfinance comparison has income bands, firsthand sources, navigation and fixed scope');
+  const boundedHenrySource = henrySources.find((row) => row.querySelector('a[href$="/nfpf2tj/"]'));
+  verify(boundedHenrySource?.cells[2].firstChild.textContent === '≤$60,000' &&
+    henryBands[0].cells[1].firstChild.textContent === '$120K' &&
+    henryBands[0].cells[1].querySelector('small').textContent === '$92K–$155K · n=8',
+    'HENRYfinance comparison preserves the spending ceiling and uses the quartiles determined by it');
+  const henryPlot = select('#henry-wealth-chart');
+  const henryPlotPoints = window.HENRY_POINTS;
+  verify(select('#h-scatter a[href="#henry-wealth"]') && select('#h-chubby a[href="#henry-wealth"]') &&
+    henryPlotPoints.every(({ url }) => henryPlot.querySelector(`a[href="${url}"]`) && !select(`#scatter a[href="${url}"]`)) &&
+    henryPlotPoints.length === 11 && henryPlot.querySelectorAll('[data-point-bound]').length === 3 &&
+    henryPlot.querySelectorAll('[data-point-range]').length === 2,
+    'HENRYfinance points link to their sources in the cross-forum plot and show source bounds and ranges');
   const spendingTrajectories = select('#spending-trajectories');
   const fixedSpendingTrajectories = spendingTrajectories.textContent;
   const retiredSpending = select('#spending-headroom [data-stat-fixed]');
@@ -165,6 +177,12 @@ function testPage() {
       return row[f] === v;
     });
     const matching = records.filter(matches);
+    const henryVerified = buttons.some((button) => button.dataset.v === 'verified');
+    verify(select('#henry-wealth-results').hidden === henryVerified &&
+      select('#henry-wealth-verification').hidden !== henryVerified &&
+      (henryVerified ? !henryPlot.querySelector('svg') : select('#henry-wealth-count').textContent ===
+        `${number(matching.filter((r) => r.nw > 0 && r.sp > 0 && !r.liq && !r.plan).length)} r/fatFIRE · ${number(henryPlotPoints.filter(matches).length)} r/HENRYfinance`),
+    'HENRYfinance cross-forum plot follows the household filters and respects moderator verification');
     const balances = matching.filter((row) => row.assets);
     const budgets = balances.filter((row) => row.assets.spend);
     const homes = matching.filter((row) => row.primaryHome);

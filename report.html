@@ -735,7 +735,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     </div>
     <p class="compare-note" id="scatter-comparison" hidden></p>
     </div>
-    <p class="small"><a href="#h-ultra-spending">A closer look at spending above $20M</a> · <a href="#recurring-spending">How taxes and one-offs affect the spending figures</a></p>
+    <p class="small"><a href="#h-ultra-spending">A closer look at spending above $20M</a> · <a href="#recurring-spending">How taxes and one-offs affect the spending figures</a> · <a href="#henry-wealth">Compare with r/HENRYfinance</a></p>
 {{SPENDING_SOURCE_REVIEW}}
 {{SPENDING_QUANTILES}}
   </section>
@@ -792,10 +792,27 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
 {{HENRY_HOUSEHOLDS}}
       <h4>What the household records add</h4>
       <ul class="small">
+        <li><span data-stat-fixed="Two households reported these figures in the same discussion. Amounts as quoted."><strong>Similar spending at different balances.</strong> Two working couples each reported spending about $100K a year. One earned $750K in cash and estimated its net worth at $2.5M–$3M, including illiquid holdings. The other earned $900K, reported $5M in net worth and had a one-year-old.</span> <a href="https://www.reddit.com/r/HENRYfinance/comments/1ygzmq3/">First household</a> · <a href="https://www.reddit.com/r/HENRYfinance/comments/1ygzmq3/comment/19twac4jz9a1x/">Second household</a>.</li>
         <li><span data-stat-fixed="Two reports by the same household. Amounts as quoted."><strong>Spending as income stays high.</strong> One couple without children reported $12K a month in late 2024 and $234K over 12 months in late 2025, with $870K in income in both accounts. The earlier account gives a monthly rate and the later one gives a tracked total.</span> <a href="https://www.reddit.com/r/ChubbyFIRE/comments/1grjvtd/comment/lx6pei1/">2024 report</a> · <a href="https://www.reddit.com/r/HENRYfinance/comments/1p1eata/comment/npr8vi1/">2025 report</a>.</li>
         <li><span data-stat-fixed="Firsthand account. Amounts as quoted."><strong>What comes with a bigger home.</strong> A family paid $2M for a larger house and reported $1,500 a month for services such as cleaning, landscaping and pool care. They expected $1,200 a month for utilities and had already spent about $40K furnishing it.</span> <a href="https://www.reddit.com/r/HENRYfinance/comments/1xhq81e/">Home purchase follow-up</a> · <a href="#home-running-costs">Home running costs</a>.</li>
         <li><span data-stat-fixed="Firsthand portfolio history. Amounts as quoted."><strong>Where portfolio growth came from.</strong> One household reported adding $265K to investments and gaining about $200K on existing investments in 2023, alongside beginning and ending investment balances of about $900K and $1.37M.</span> <a href="https://www.reddit.com/r/HENRYfinance/comments/18ym16x/comment/kgdjbwp/">Portfolio history</a> · <a href="#h-panel">Household trajectories</a>.</li>
       </ul>
+    </div>
+    <div class="exhibit" id="henry-wealth" aria-labelledby="henry-wealth-title" tabindex="-1">
+      <div class="exhibit-cap"><h3 id="henry-wealth-title">Spending by net worth in r/HENRYfinance and r/fatFIRE</h3></div>
+      <p class="empty" id="henry-wealth-verification" hidden>The comparison requires both forums. The verification filter uses r/fatFIRE flair.</p>
+      <div id="henry-wealth-results">
+        <div class="exhibit-cap">
+          <div class="legend">
+            <span class="legend-item"><span class="legend-dot" style="background:var(--s1)"></span>r/fatFIRE</span>
+            <span class="legend-item"><span class="legend-dot" style="background:var(--s3)"></span>r/HENRYfinance</span>
+          </div>
+          <span class="small muted" data-stat-live="henry-wealth"><span id="henry-wealth-count"></span></span>
+        </div>
+        <div class="point-plot" id="henry-wealth-chart"></div>
+        <p class="small muted">Amounts are in 2026 U.S. dollars. Arrows mark reported limits and bars span reported ranges. Select a dot to open its source.</p>
+        <p class="compare-note" id="henry-wealth-comparison" hidden></p>
+      </div>
     </div>
   </section>
 
@@ -1376,6 +1393,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       <li><span><strong>Otherwise the households look alike.</strong> Median age is 40 against 38.5; 56% mention kids against 54%; 8% are single against 7%; 10% are retired against 13%. Because they have less, Chubby posters spend a larger share of their net worth each year: a median 3.4% against 2.8%.</span></li>
     </ol>
     <p class="small muted" data-stat-fixed="The quoted sensitivity check uses the original cross-forum analysis.">Both forums are self-selected, and people may pitch their numbers differently to each audience. Most Chubby posts date from 2023 on, because the forum was small before 2021, while the r/fatFIRE sample reaches back to 2016; restricting both forums to posts from 2023 on gives a similar gap, about 15%.</p>
+    <p class="small"><a href="#henry-wealth">See the r/HENRYfinance comparison</a>.</p>
   </section>
 
   <section class="report-exhibit" id="h-age" aria-labelledby="title-age" tabindex="-1">
@@ -1941,6 +1959,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
 <script>window.SPENDING_TRAJECTORY_POINTS = {{SPENDING_TRAJECTORY_POINTS}};</script>
 <script>window.DECOMP = {{DECOMP}};</script>
 <script>window.CHUBBY = {{CHUBBY}};</script>
+<script>window.HENRY_POINTS = {{HENRY_POINTS}};</script>
 <script>
 // FatFIRE spending survey: every chart and table is computed here from per-household records, so the filter bar
 // can rescope the whole page. Vanilla SVG/DOM, no libraries.
@@ -2310,9 +2329,9 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     const guides = overlays.filter((r) => r.guide && r.x > 0);
     if (!points.length && !profilePoints.length && !guides.length) return empty(root, "No paired observations match these filters.");
     const included = [...points, ...profilePoints];
-    const xValues = [...included, ...guides].map((r) => r.x);
+    const xValues = [...included, ...guides].flatMap((r) => r.xRange ?? [r.x]);
     const xs = pointScale(xValues, x);
-    const ys = pointScale(included.map((r) => r.y), y);
+    const ys = pointScale(included.flatMap((r) => r.yRange ?? [r.y]), y);
     const W = Math.max(160, root.clientWidth), H = Math.min(510, Math.max(300, W * 0.57));
     const m = { l: W < 480 ? 67 : 72, r: 20, t: 16, b: 43 };
     const X = (value) => m.l + xs.at(value) * (W - m.l - m.r);
@@ -2358,9 +2377,11 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
     const dots = points.map((r) => {
       const cx = X(r.x), cy = Y(r.y);
       const details = r.tip ?? [[x.format(r.x), x.title], [y.format(r.y), y.title]];
-      const link = surveyDot(svg, { cx, cy, r: radius, fill: r.color ?? defaultColor, stroke: surface,
+      const color = r.color ?? defaultColor, size = r.radius ?? radius;
+      if (r.xRange || r.yRange || r.xBound || r.yBound) drawPointLimits(svg, r, X, Y, color);
+      const link = surveyDot(svg, { cx, cy, r: size, fill: color, stroke: surface,
         "stroke-width": 1, "fill-opacity": points.length > 500 ? 0.62 : 0.8, "data-survey-point": "" }, r.url, details);
-      return { cx, cy, link, details };
+      return { cx, cy, link, details, size };
     });
     if (reference && referenceOverPoints) drawReference();
     if (curves.length) drawRegressionCurves(root, svg, curves, clipId, x.log, X, Y);
@@ -2387,7 +2408,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       const link = event.target.closest("[data-point-source]");
       const seen = link ? dots.find((dot) => dot.link === link) : event.target === hit ? nearest(event, 24) : null;
       if (!seen) return;
-      ring = el("circle", { cx: seen.cx, cy: seen.cy, r: radius + 3, fill: "none", stroke: ink, "stroke-width": 1.5, "pointer-events": "none" }, svg);
+      ring = el("circle", { cx: seen.cx, cy: seen.cy, r: seen.size + 3, fill: "none", stroke: ink, "stroke-width": 1.5, "pointer-events": "none" }, svg);
       showTip(event, seen.link ? [...seen.details, [null, "Open source on Reddit ↗"]] : seen.details);
     };
     svg.addEventListener("pointermove", hover);
@@ -2408,6 +2429,27 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       el("line", { x1: at, x2: at, y1: m.t, y2: H - m.b, stroke: "var(--compare)", "pointer-events": "none",
         "stroke-width": profile.selected ? 2 : 1.5, "stroke-dasharray": profile.selected ? "5 4" : "2 4" }, guide);
       comparisonLabel(guide, at, m.t + 12, W, profile.name, null, occupied, true);
+    }
+  }
+
+  function drawPointLimits(svg, point, X, Y, color) {
+    for (const [range, bound, scale, value, fixed, horizontal] of [
+      [point.xRange, point.xBound, X, point.x, Y(point.y), true],
+      [point.yRange, point.yBound, Y, point.y, X(point.x), false],
+    ]) {
+      const at = (along, across = 0) => horizontal ? `${along},${fixed + across}` : `${fixed + across},${along}`;
+      const stroke = { fill: "none", stroke: color, "stroke-width": 2, "pointer-events": "none" };
+      if (range) {
+        const [start, end] = range.map(scale);
+        const d = `M${at(start)}L${at(end)}M${at(start, -4)}L${at(start, 4)}M${at(end, -4)}L${at(end, 4)}`;
+        el("path", { ...stroke, d, "data-point-range": "" }, svg);
+      }
+      if (bound) {
+        const direction = (bound === "above" ? 1 : -1) * (horizontal ? 1 : -1);
+        const center = scale(value), end = center + direction * 13, wing = end - direction * 5;
+        const d = `M${at(center)}L${at(end)}M${at(wing, -4)}L${at(end)}L${at(wing, 4)}`;
+        el("path", { ...stroke, d, "data-point-bound": bound }, svg);
+      }
     }
   }
 
@@ -3244,7 +3286,44 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
 
   // ---------- Exhibit 8: r/ChubbyFIRE comparison ----------
   const CHUBBY = window.CHUBBY || [];
+  const HENRY_POINTS = window.HENRY_POINTS || [];
   const forumSpending = [...ALL, ...CHUBBY].filter(hasWealthAndSpending).map((r) => r.sp);
+  const forumSpendingPoints = (rows, name, color) => rows.map((r) => ({
+    x: r.nw, y: r.sp, color, url: r.url,
+    tip: [[fmtM(r.nw), "net worth"], [fmtK(r.sp), "annual spending"], [null, name]],
+  }));
+
+  function henryWealth(fatfire) {
+    const onlyVerified = verifiedOnly();
+    document.getElementById("henry-wealth-results").hidden = onlyVerified;
+    document.getElementById("henry-wealth-verification").hidden = !onlyVerified;
+    if (onlyVerified) {
+      document.getElementById("henry-wealth-chart").replaceChildren();
+      return;
+    }
+    const F = fatfire.filter((r) => comparisonAxes(r.nw, r.sp) && !r.liq && !r.plan);
+    const H = active() ? HENRY_POINTS.filter(match) : HENRY_POINTS;
+    const counts = `${fmtN(F.length)} r/fatFIRE · ${fmtN(H.length)} r/HENRYfinance`;
+    document.getElementById("henry-wealth-count").textContent = counts;
+    statSample("henry-wealth", `${counts} with total net worth and annual spending or a reported limit. The FatFIRE sample excludes projected budgets and liquid-only balances. The current filters use the household details available.`);
+    const amount = (value, range, bound, format) => range ? range.map(format).join("–") :
+      `${{ below: "≤", above: "≥" }[bound] ?? ""}${format(value)}`;
+    const points = H.map((r) => ({
+      x: r.nw, y: r.sp, xRange: r.nwRange, yRange: r.spRange, xBound: r.nwBound, yBound: r.spBound,
+      color: "var(--s3)", url: r.url, radius: 5.3,
+      tip: [[amount(r.nw, r.nwRange, r.nwBound, dollarLabel), "net worth"],
+        [amount(r.sp, r.spRange, r.spBound, spendLabel), r.spendingAdjusted ? "annual spending, excluding extra loan principal" : "annual spending"],
+        [null, `r/HENRYfinance · ${r.year}`]],
+    }));
+    const overlays = profileMarks(({ nw, sp }) => comparisonAxes(nw, sp) ? {
+      x: nw, y: sp, text: `${spendLabel(sp)} annual spending at ${dollarLabel(nw)} net worth.`,
+    } : null);
+    comparisonNote("henry-wealth-comparison", overlays);
+    pointPlot("henry-wealth-chart", [...forumSpendingPoints(F, "r/fatFIRE", "var(--s1)"), ...points], {
+      x: wealthAxis(), y: spendingAxis, overlays,
+    });
+  }
+
   const pctGap = (g) => (g == null ? "–" : (g >= 0 ? "+" : "−") + Math.abs(Math.round(g * 100)) + "%");
   function gapFit(F, C, withInc) {
     const keep = (r) => !withInc || r.inc > 0;
@@ -3322,15 +3401,11 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       text: `${spendLabel(sp)} annual spending at ${dollarLabel(nw)} net worth.`,
     } : null);
     comparisonNote("chubby-comparison", overlays);
-    const series = (rows, name, color) => rows.map((r) => ({
-      x: r.nw, y: r.sp, color, url: r.url,
-      tip: [[fmtM(r.nw), "net worth"], [fmtK(r.sp), "annual spending"], [null, name]],
-    }));
     const fits = g ? [
       regressionCurve("r/fatFIRE adjusted fit", F, (r) => r.nw, (nw) => g.predict(nw, 0), "var(--s1)"),
       regressionCurve("r/ChubbyFIRE adjusted fit", C, (r) => r.nw, (nw) => g.predict(nw, 1), "var(--s3)"),
     ] : [];
-    pointPlot("chubby-points", [...series(F, "r/fatFIRE", "var(--s1)"), ...series(C, "r/ChubbyFIRE", "var(--s3)")], {
+    pointPlot("chubby-points", [...forumSpendingPoints(F, "r/fatFIRE", "var(--s1)"), ...forumSpendingPoints(C, "r/ChubbyFIRE", "var(--s3)")], {
       x: wealthAxis(), y: spendingAxis, overlays, fits,
     });
 
@@ -4343,7 +4418,7 @@ body.filtered #fcount { color: var(--ink); font-weight: 500; }
       ? `Median annual spending was ${spendLabel(p50)}. The middle half reported ${spendLabel(p25)}–${spendLabel(p75)}, and the middle 80% reported ${spendLabel(p10)}–${spendLabel(p90)}.`
       : "Fewer than five selected households reported annual spending.",
       householdSample(S.nSp, "with annual spending reported"));
-    scatter(S); bandTable(S); incomeTables(S); categories(S); luxRange(S); profiles(S); panel(); decomp(); chubby(S.both); ageExhibit(recs);
+    scatter(S); bandTable(S); incomeTables(S); henryWealth(S.both); categories(S); luxRange(S); profiles(S); panel(); decomp(); chubby(S.both); ageExhibit(recs);
     highestSpending(recs, S.nSp);
     incomeByAge(recs);
     assetsExhibit(recs);

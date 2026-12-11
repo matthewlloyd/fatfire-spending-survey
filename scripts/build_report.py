@@ -112,43 +112,70 @@ def henry_household_tables(records, end):
     review = read_json(ROOT / "data" / "henry_households.json")
     reviewed_on = date.fromisoformat(review["reviewed_on"])
     scope = "Fixed comparison of source-reviewed r/HENRYfinance households and the working r/fatFIRE survey records."
-    row_scope = "Figures are as reported in the linked sources and do not follow the filters."
+    row_scope = "Source figures are in nominal dollars and do not follow the filters."
     spending_labels = {**SPENDING_BASES, "trailing_year": "Tracked 12 months"}
     balance_labels = {**BALANCE_BASES, "retirement_accounts": "Retirement accounts"}
     source_urls = set()
     eligible = []
+    plot_points = []
     details = []
 
     for row in review["records"]:
         source = row["source"]
         month = date.fromisoformat(row["month"] + "-01")
+        spending_year = row.get("spending_year")
         related = row.get("related_source")
         if (
             not forum_source_matches(source, "r/HENRYfinance")
             or source in source_urls
             or month > reviewed_on
             or ("balance" in row) != ("balance_basis" in row)
+            or (spending_year is not None) != (row["spending_basis"] == "recorded_year")
+            or (spending_year is not None and (type(spending_year) is not int or spending_year > month.year))
             or (related and not forum_source_matches(related, "r/ChubbyFIRE"))
         ):
             raise ValueError(f"Invalid or duplicate HENRYfinance household source: {source}")
         source_urls.add(source)
 
         spending = row["annual_spending"]
+        spending_bound = row.get("spending_bound")
         income = row.get("income")
         income_label = forum_amount(income, "USD") if income is not None else "–"
-        spend_label = forum_amount(spending, "USD")
+        spend_label = forum_amount(spending, "USD", spending_bound)
         balance_label = "–"
         if "balance" in row:
             amount = forum_amount(row["balance"], "USD", row.get("balance_bound"))
             basis = balance_labels[row["balance_basis"]]
             balance_label = f"{html.escape(amount)}<small>{html.escape(basis)}</small>"
-        basis = spending_labels[row["spending_basis"]]
+        basis = f"{spending_year} ledger" if spending_year else spending_labels[row["spending_basis"]]
         reason = row.get("comparison_exclusion")
-        if income is not None and not reason:
-            cpi = review["cpi_factors"][str(month.year)]
-            spend_midpoint = median(spending) if isinstance(spending, list) else spending
-            income_midpoint = median(income) if isinstance(income, list) else income
-            eligible.append((income_midpoint * cpi, spend_midpoint * cpi, source))
+        year = spending_year or month.year
+        cpi = review["cpi_factors"].get(str(year))
+        if cpi is not None and not reason:
+            spend_values = spending if isinstance(spending, list) else [spending]
+            principal = row.get("excluded_principal", 0)
+            if not 0 <= principal < min(spend_values):
+                raise ValueError(f"Invalid principal adjustment for HENRYfinance source: {source}")
+            real_spending = [(value - principal) * cpi for value in spend_values]
+            if income is not None and 2025 <= year <= 2026 and spending_bound != "above":
+                income_midpoint = median(income) if isinstance(income, list) else income
+                eligible.append((income_midpoint * cpi, median(real_spending), spending_bound, source))
+            if row.get("balance_basis") == "net_worth":
+                balance = row["balance"]
+                balances = balance if isinstance(balance, list) else [balance]
+                point = {"url": source, "year": year, **row.get("household", {})}
+                for key, values, bound in (
+                    ("nw", [value * cpi / 1_000_000 for value in balances], row.get("balance_bound")),
+                    ("sp", [value / 1_000 for value in real_spending], spending_bound),
+                ):
+                    point[key] = median(values)
+                    if len(values) > 1:
+                        point[f"{key}Range"] = values
+                    if bound:
+                        point[f"{key}Bound"] = bound
+                if principal:
+                    point["spendingAdjusted"] = True
+                plot_points.append(point)
         reason_text = f" {html.escape(reason)}" if reason else ""
         links = f'<a href="{html.escape(source)}">Source</a>'
         if related:
@@ -171,13 +198,22 @@ def henry_household_tables(records, end):
     counts = []
     main_thread = "/comments/1p1eata/"
 
-    def spending_cell(values):
-        count = len(values)
+    def spending_cell(values, ceilings=()):
+        count = len(values) + len(ceilings)
         if count < 5:
             return f'<td class="num">–<small>n={count} · fewer than 5</small></td>'
-        q1, _, q3 = quantiles(values, n=4, method="inclusive")
-        return (f'<td class="num strong">${median(values) / 1000:,.0f}K'
-                f'<small>${q1 / 1000:,.0f}K–${q3 / 1000:,.0f}K · n={count}</small></td>')
+        # Quartiles are monotone in each observation. These endpoints bracket
+        # the statistics without assigning a point estimate to a bounded case.
+        lower = quantiles(values + [0] * len(ceilings), n=4, method="inclusive")
+        upper = quantiles([*values, *ceilings], n=4, method="inclusive") if ceilings else lower
+        q1, middle, _ = lower
+        _, upper_middle, q3 = upper
+        median_label = f"${middle / 1000:,.0f}K"
+        if middle != upper_middle:
+            median_label += f"–${upper_middle / 1000:,.0f}K"
+        interval = " · possible middle-half range" if lower[::2] != upper[::2] else ""
+        return (f'<td class="num strong">{median_label}'
+                f'<small>${q1 / 1000:,.0f}K–${q3 / 1000:,.0f}K · n={count}{interval}</small></td>')
 
     for label, low, high in (("$250K–<$500K", 250, 500), ("$500K–<$1M", 500, 1000), ("$1M–<$2M", 1000, 2000)):
         henry_group = [row for row in eligible if low * 1_000 <= row[0] < high * 1_000]
@@ -186,12 +222,14 @@ def henry_household_tables(records, end):
         wealth = f'${median(row["nw"] for row in ff_group):.1f}M' if len(ff_group) >= 5 else "–"
         comparisons.append(
             f'<tr><th scope="row">{html.escape(label)}</th>'
-            + spending_cell([row[1] for row in henry_group])
+            + spending_cell([spend for _, spend, bound, _ in henry_group if bound is None],
+                            [spend for _, spend, bound, _ in henry_group if bound == "below"])
             + spending_cell([row["sp"] * 1_000 for row in ff_group])
             + f'<td class="num">{wealth}</td></tr>'
         )
-    main_count = sum(main_thread in row[2] for row in counts)
+    main_count = sum(main_thread in source for _, _, _, source in counts)
     balance_count = sum("balance" in row for row in review["records"])
+    followup = review["followup_archive"]
     dataset = "https://github.com/matthewlloyd/fatfire-spending-survey/blob/main/data/henry_households.json"
     return f"""
       <p class="small" data-stat-fixed="{scope}">Median spending is shown above the middle half and sample size in each cell. The r/HENRYfinance rows give a small comparison of households with similar incomes. Few gave a wealth figure, so the table describes spending by income and cannot measure the effect of wealth.</p>
@@ -200,15 +238,15 @@ def henry_household_tables(records, end):
           <th scope="col" class="num">r/fatFIRE<small>Annual spending</small></th><th scope="col" class="num">r/fatFIRE<small>Median net worth</small></th></tr></thead>
         <tbody>{''.join(comparisons)}</tbody>
       </table></div>
-      <p class="small muted" data-stat-fixed="{scope}">The {readable(reviewed_on)} pass screened {review['archive_comments']:,} readable archive comments across {review['archive_threads']} threads and {review['archive_posts']} posts from a targeted net-worth query. It retained {len(details)} household records, of which {balance_count} give a balance. {len(counts)} met the spending and income criteria above, and {main_count} of them came from <a href="https://www.reddit.com/r/HENRYfinance/comments/1p1eata/">one annual-spending discussion</a>. The comparison samples are self-selected and can differ in age, children, and location.</p>
-      <p class="small muted" data-stat-fixed="{scope}">Both columns use 2026 U.S. dollars and 2025–26 reports. I adjusted for inflation by posting year, used midpoints of stated ranges and annualized monthly rates. For HENRYfinance I skipped reported totals that bundled large one-offs or income tax with ordinary spending. One repeat household already counted in the ChubbyFIRE survey appears only in the ledger. r/fatFIRE uses working households with net worth, income and spending reported through {readable(end)}, excluding projected budgets and liquid-only balances.</p>
+      <p class="small muted" data-stat-fixed="{scope}">The {readable(reviewed_on)} review includes {len(details)} HENRYfinance households. {balance_count} give a net worth or other balance. {len(counts)} qualify for the comparison, including {main_count} from <a href="https://www.reddit.com/r/HENRYfinance/comments/1p1eata/">one annual-spending discussion</a>. The follow-up screened {followup['comments']:,} comments across {followup['threads']} other threads and {followup['posts']} further archived posts, alongside indexed Reddit searches. The samples are self-selected and can differ in age, children and location.</p>
+      <p class="small muted" data-stat-fixed="{scope}">Both columns use 2026 U.S. dollars and 2025–26 figures. I annualized monthly rates and used midpoints of reported ranges. Where a household gave only a spending ceiling, I computed quartiles with spending at zero and at the ceiling. I removed separately disclosed extra car-loan principal and skipped totals that bundled large one-offs or income tax with ordinary spending. r/fatFIRE uses working households reporting all three figures through {readable(end)}, excluding projected budgets and liquid-only balances.</p>
       <details class="exhibit-notes"><summary>Reviewed household records</summary>
-        <p class="small muted"><span data-stat-fixed="{row_scope}">Amounts here are in U.S. dollars as quoted. A dash means the source did not give a comparable figure.</span> <a href="{dataset}">Source data</a>.</p>
+        <p class="small muted"><span data-stat-fixed="{row_scope}">Amounts are in U.S. dollars for the period stated. The notes identify ledger subtotals, estimated balances and older records. A dash means the source did not give a figure.</span> <a href="{dataset}">Source data</a>.</p>
         <div class="table-wrap"><table id="henry-household-table" aria-label="Source-reviewed HENRYfinance household records">
           <thead><tr><th scope="col">Report date</th><th scope="col" class="num">Pre-tax income</th><th scope="col" class="num">Annual spending</th><th scope="col" class="num">Balance</th><th scope="col">Context and source</th></tr></thead>
           <tbody>{''.join(details)}</tbody>
         </table></div>
-      </details>"""
+      </details>""", plot_points
 
 
 def forum_household_tables():
@@ -1082,6 +1120,7 @@ def render(through):
     asset_shares = [r["assets"]["investable"] / r["assets"]["total"] for r in records if r.get("assets")]
     categories = [r.get("cat") or {} for r in records if (r["nw"] or 0) >= 10]
     big_ticket = {key: [cat[key] for cat in categories if cat.get(key, 0) > 0] for key in ("travel", "kids", "charity")}
+    henry_tables, henry_points = henry_household_tables(records, end)
     values = {
         "DATA": script_json(data),
         "PANEL": script_json(panel),
@@ -1093,7 +1132,8 @@ def render(through):
         "COUNT_CHUBBY_ALL": f"{BASELINE_CHUBBY_TOTAL + added_chubby:,}",
         "COUNT_VERIFIED": f"{sum(row.get('verified') is True for row in records):,}",
         "FORUM_HOUSEHOLDS": forum_household_tables(),
-        "HENRY_HOUSEHOLDS": henry_household_tables(records, end),
+        "HENRY_HOUSEHOLDS": henry_tables,
+        "HENRY_POINTS": script_json(henry_points),
         "US_POPULATION_BENCHMARK": us_population_benchmark(end),
         "US_SPENDING_BENCHMARK": us_spending_benchmark(end),
         **household_followup(end),
