@@ -45,6 +45,15 @@ function testPage() {
     sourceRecords.every((row) => row.querySelector('a[href^="https://"]')) &&
     forumReview.querySelector('[data-stat-kind="fixed"]'),
     'The supplemental forum counts reconcile to their fixed, source-linked spending records');
+  const henry = select('#henry-spending');
+  const fixedHenry = henry.textContent;
+  const henryBands = [...henry.querySelectorAll('#henry-income-table tbody tr')];
+  const henrySources = [...henry.querySelectorAll('#henry-household-table tbody tr')];
+  verify(henry.closest('#h-income') && select('#h-income .exhibit-contents a[href="#henry-spending"]') &&
+    forumReview.querySelector('a[href="#henry-spending"]') && henry.querySelector('[data-stat-kind="fixed"]') &&
+    henryBands.length === 3 && henryBands.every((row) => row.querySelectorAll('td small').length === 2) &&
+    henrySources.length > 0 && henrySources.every((row) => row.querySelector('a[href^="https://www.reddit.com/r/HENRYfinance/"]')),
+    'HENRYfinance comparison has income bands, firsthand sources, navigation and fixed scope');
   const spendingTrajectories = select('#spending-trajectories');
   const fixedSpendingTrajectories = spendingTrajectories.textContent;
   const retiredSpending = select('#spending-headroom [data-stat-fixed]');
@@ -186,7 +195,7 @@ function testPage() {
       scopeDetail(ledgerBadge('k-wr')).includes(`${number(matching.filter(paired).length)} household`) &&
       summaryFinding.textContent === originalFinding && homeCosts.textContent === fixedHomeCosts &&
       trajectories.textContent === fixedTrajectories && spendingTrajectories.textContent === fixedSpendingTrajectories &&
-      retiredSpending.textContent === fixedRetiredSpending && mistakes.textContent === fixedMistakes &&
+      retiredSpending.textContent === fixedRetiredSpending && mistakes.textContent === fixedMistakes && henry.textContent === fixedHenry &&
       usBenchmark.textContent === fixedUsBenchmark,
       'Live sample details change with filters while fixed findings and sourced examples stay stable');
     verify(!/NaN|Infinity/.test(select('#c-fit').textContent), 'Invalid comparison estimate');

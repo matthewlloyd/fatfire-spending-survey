@@ -1,0 +1,221 @@
+{
+  "reviewed_on": "2026-12-11",
+  "archive_threads": 13,
+  "archive_comments": 1034,
+  "archive_posts": 90,
+  "cpi_factors": {
+    "2025": 1.033628313,
+    "2026": 1.0
+  },
+  "records": [
+    {
+      "source": "https://www.reddit.com/r/HENRYfinance/comments/1p1eata/comment/npqybdr/",
+      "month": "2025-11",
+      "spending_basis": "annual_rate",
+      "income": 250000,
+      "annual_spending": 85000,
+      "note": "Single household in a very-high-cost city. Work covers several meals and household expenses."
+    },
+    {
+      "source": "https://www.reddit.com/r/HENRYfinance/comments/1p1eata/comment/nppkofe/",
+      "month": "2025-11",
+      "spending_basis": "annual_rate",
+      "income": 300000,
+      "annual_spending": 108000,
+      "note": "Medium-cost area. Travel made up 23% of spending, including some deposits for the following year."
+    },
+    {
+      "source": "https://www.reddit.com/r/HENRYfinance/comments/1p1eata/comment/nppdgb9/",
+      "month": "2025-11",
+      "spending_basis": "annual_rate",
+      "income": 400000,
+      "annual_spending": 150000,
+      "note": "Couple without children in a very-high-cost area. Outlays included travel, dining, a dog with high care needs, and graduate school."
+    },
+    {
+      "source": "https://www.reddit.com/r/HENRYfinance/comments/1p1eata/comment/nqmr29n/",
+      "month": "2025-11",
+      "spending_basis": "annual_rate",
+      "income": 400000,
+      "annual_spending": 90000,
+      "note": "Two young children. Daycare accounted for $41K. The estimate for after a future home purchase is separate."
+    },
+    {
+      "source": "https://www.reddit.com/r/HENRYfinance/comments/1och6pa/",
+      "month": "2025-10",
+      "spending_basis": "annual_rate",
+      "income": 430000,
+      "annual_spending": 150000,
+      "balance": 1800000,
+      "balance_basis": "investable",
+      "note": "Both spouses earned income in a very-high-cost area. They reported saving about $100K a year and receiving family gifts."
+    },
+    {
+      "source": "https://www.reddit.com/r/HENRYfinance/comments/1p1eata/comment/nppdqy0/",
+      "month": "2025-11",
+      "spending_basis": "annual_rate",
+      "income": 450000,
+      "annual_spending": 125000,
+      "note": "Three children in a medium-cost area. The household cited camps and an annual home project as optional expenses."
+    },
+    {
+      "source": "https://www.reddit.com/r/HENRYfinance/comments/1wa6ie9/",
+      "month": "2026-09",
+      "spending_basis": "annual_rate",
+      "income": 450000,
+      "annual_spending": 180000,
+      "balance": 1600000,
+      "balance_basis": "retirement_accounts",
+      "note": "Chicago-area family of four. Mortgage payments account for $60K of reported annual spending. The retirement-account balance excludes a separately stated 529 balance."
+    },
+    {
+      "source": "https://www.reddit.com/r/HENRYfinance/comments/1p1eata/comment/nps8rke/",
+      "month": "2025-11",
+      "spending_basis": "annual_rate",
+      "income": 525000,
+      "annual_spending": 157000,
+      "note": "The edited budget gives $73K for housing and utilities and about $9K for debt payments, mostly medical-school loans."
+    },
+    {
+      "source": "https://www.reddit.com/r/HENRYfinance/comments/1p1eata/comment/npyg1qy/",
+      "month": "2025-11",
+      "spending_basis": "annual_rate",
+      "income": 535000,
+      "annual_spending": 200000,
+      "note": "Family of four in a medium-cost area. Housing and vacations were the largest expenses."
+    },
+    {
+      "source": "https://www.reddit.com/r/HENRYfinance/comments/1p1eata/comment/nppcp9f/",
+      "month": "2025-11",
+      "spending_basis": "annual_rate",
+      "income": 650000,
+      "annual_spending": 100000,
+      "related_source": "https://www.reddit.com/r/ChubbyFIRE/comments/1l85f32/",
+      "comparison_exclusion": "A follow-up on a household already counted in the r/ChubbyFIRE survey.",
+      "note": "Seattle household without children. They spend one to two months a year abroad and use points for much of their travel."
+    },
+    {
+      "source": "https://www.reddit.com/r/HENRYfinance/comments/1p1eata/comment/nppowln/",
+      "month": "2025-11",
+      "spending_basis": "monthly_rate",
+      "income": 750000,
+      "annual_spending": [
+        156000,
+        180000
+      ],
+      "note": "Los Angeles household without children. The $13K–$15K monthly rate includes a $4,500 mortgage payment."
+    },
+    {
+      "source": "https://www.reddit.com/r/HENRYfinance/comments/1p1eata/comment/nqss45q/",
+      "month": "2025-11",
+      "spending_basis": "annual_rate",
+      "income": 800000,
+      "annual_spending": [
+        130000,
+        150000
+      ],
+      "note": "Couple without children in a very-high-cost area. About $80K went to the home."
+    },
+    {
+      "source": "https://www.reddit.com/r/HENRYfinance/comments/1p1eata/comment/npr8vi1/",
+      "month": "2025-11",
+      "spending_basis": "trailing_year",
+      "income": 870000,
+      "annual_spending": 234000,
+      "related_source": "https://www.reddit.com/r/ChubbyFIRE/comments/1grjvtd/comment/lx6pei1/",
+      "note": "Couple without children. Their previous 12 months included $66K in rent and utilities, $44K for travel and $38K for dining."
+    },
+    {
+      "source": "https://www.reddit.com/r/HENRYfinance/comments/1p1eata/comment/nppifju/",
+      "month": "2025-11",
+      "spending_basis": "annual_rate",
+      "income": 1100000,
+      "annual_spending": 170000,
+      "note": "Reported $400K in taxes and $530K in savings separately. Paid-off home. Travel was $30K and cleaner and errands were $15K."
+    },
+    {
+      "source": "https://www.reddit.com/r/HENRYfinance/comments/1p1eata/comment/nps8n6x/",
+      "month": "2025-11",
+      "spending_basis": "monthly_rate",
+      "income": 1200000,
+      "annual_spending": 420000,
+      "note": "Southern California household averaging $35K a month."
+    },
+    {
+      "source": "https://www.reddit.com/r/HENRYfinance/comments/1yiguqe/comment/19tyzx6hz22v5/",
+      "month": "2026-12",
+      "spending_basis": "monthly_rate",
+      "income": [
+        1300000,
+        1400000
+      ],
+      "annual_spending": [
+        420000,
+        480000
+      ],
+      "note": "Couple reported $35K–$40K a month and highlighted trips, first-class flights and restaurants. Their $10M figure was a goal."
+    },
+    {
+      "source": "https://www.reddit.com/r/HENRYfinance/comments/1xhq81e/comment/19rsbkekth5k1/",
+      "month": "2026-10",
+      "spending_basis": "annual_rate",
+      "income": 1400000,
+      "annual_spending": 250000,
+      "balance": 6200000,
+      "balance_basis": "investable",
+      "note": "Working couple with two children. They reported $6.2M in liquid investments, kept their long-time primary home, and own a condo occupied by a parent."
+    },
+    {
+      "source": "https://www.reddit.com/r/HENRYfinance/comments/1p1eata/comment/nprvy0a/",
+      "month": "2025-11",
+      "spending_basis": "annual_rate",
+      "income": 1750000,
+      "annual_spending": 500000,
+      "comparison_exclusion": "Spending includes a separately disclosed one-time car purchase.",
+      "note": "Household without children. Listed $80K for vacations, $50K for two clubs, $82K on a second-home mortgage and a $100K car purchase."
+    },
+    {
+      "source": "https://www.reddit.com/r/HENRYfinance/comments/1n35xg2/",
+      "month": "2025-08",
+      "spending_basis": "annual_rate",
+      "income": 1055000,
+      "annual_spending": [
+        260000,
+        300000
+      ],
+      "balance": 1700000,
+      "balance_basis": "net_worth",
+      "note": "New York family with two children and another on the way. Income adds both salaries and the primary earner’s reported annual bonus. Both were still working at the time of the update."
+    },
+    {
+      "source": "https://www.reddit.com/r/HENRYfinance/comments/1n6vu2a/",
+      "month": "2025-09",
+      "spending_basis": "monthly_rate",
+      "income": 1050000,
+      "annual_spending": 312000,
+      "balance": 2400000,
+      "balance_basis": "net_worth",
+      "comparison_exclusion": "Income includes illiquid equity and spending includes accelerated debt payments.",
+      "note": "Bay Area family with three children. The $26K monthly rate included $3,600 in home-equity loan payments, and compensation included illiquid pre-IPO equity."
+    },
+    {
+      "source": "https://www.reddit.com/r/HENRYfinance/comments/1yiguqe/",
+      "month": "2026-12",
+      "spending_basis": "annual_rate",
+      "annual_spending": 130000,
+      "balance": 2000000,
+      "balance_basis": "net_worth",
+      "balance_bound": "below",
+      "note": "Early-30s couple in tech weighing a lower-stress job. They described net worth as approaching $2M."
+    },
+    {
+      "source": "https://www.reddit.com/r/HENRYfinance/comments/1yiguqe/comment/19tz26hwpecxx/",
+      "month": "2026-12",
+      "spending_basis": "annual_rate",
+      "annual_spending": 180000,
+      "balance": 8000000,
+      "balance_basis": "net_worth",
+      "note": "A 37-year-old with three young children reported an $8M net worth and said they were considering retirement around $12M."
+    }
+  ]
+}

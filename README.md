@@ -91,6 +91,8 @@ Exhibit 1 uses `data/us_population_benchmark.json` for the fixed comparison with
 
 `data/forum_households.json` contains the December 9 supplemental source review for **Which other forums have useful records?** It pairs firsthand spending with net worth or another stated balance where available, keeps the original currency, and distinguishes recorded years from reported rates and annualized monthly expenses. Amounts can be single figures, reported ranges, or marked bounds. **Earlier survey source** identifies a follow-up on a household already counted in the comparison survey. The supplemental corpus stays separate from the survey fits and filter counts. Archived keyword hits were reviewed against public Reddit pages. Indexed sources were used for targeted searches and are marked where the full page was unavailable. The archive screen dates and the number of source texts screened by subreddit are in the extract.
 
+`data/henry_households.json` contains the December 11 r/HENRYfinance review. The ledger displays original USD figures and spending periods, plus the kind of wealth balance when stated. The fixed comparison in Exhibit 3 restates the 2025 figures in the survey’s 2026 dollars and compares annual spending in the same income bands with working r/fatFIRE households. Each row links to the public source. The extract records archive coverage and any reason a case was left out of the comparison.
+
 ## Rebuilding and publishing
 
 Run from the repository root with Python 3.10 or newer:
